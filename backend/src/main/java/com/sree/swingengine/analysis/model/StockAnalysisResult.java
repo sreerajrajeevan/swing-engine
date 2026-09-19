@@ -2,6 +2,7 @@ package com.sree.swingengine.analysis.model;
 
 import com.sree.swingengine.analysis.momentum.MomentumAnalysisResult;
 import com.sree.swingengine.analysis.overall.OverallScoreResult;
+import com.sree.swingengine.analysis.risk.RiskAnalysisResult;
 import com.sree.swingengine.analysis.trend.TrendAnalysisResult;
 import com.sree.swingengine.analysis.volume.VolumeAnalysisResult;
 import com.sree.swingengine.entity.Stock;
@@ -23,6 +24,8 @@ public class StockAnalysisResult {
     private MomentumAnalysisResult momentum;
 
     private VolumeAnalysisResult volume;
+
+    private RiskAnalysisResult risk;
 
     private OverallScoreResult overall;
 

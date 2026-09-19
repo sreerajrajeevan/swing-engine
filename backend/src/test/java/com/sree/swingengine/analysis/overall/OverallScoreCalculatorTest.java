@@ -40,7 +40,7 @@ class OverallScoreCalculatorTest {
     @Test
     void clampsOutOfRangeScoresAndclassifiesExactBoundaries() {
         OverallScoreResult low = calculator.calculate(trend(-10), momentum(0), volume(0));
-        OverallScoreResult strong = calculator.calculate(trend(100), momentum(100), volume(38));
+        OverallScoreResult strong = calculator.calculate(trend(100), momentum(60), volume(38));
         OverallScoreResult capped = calculator.calculate(trend(101), momentum(200), volume(100));
 
         assertThat(low.getProvisionalScore()).isZero();
@@ -65,7 +65,7 @@ class OverallScoreCalculatorTest {
     }
 
     @Test
-    void producesACompleteFinalScoreOnlyWhenFutureRiskScoreIsProvided() {
+    void producesACompleteFinalScoreWhenAllFourComponentsAreProvided() {
         OverallScoreResult result = calculator.calculate(trend(80), momentum(60), volume(40), 50);
 
         assertThat(result.getWeightedBreakdown()).containsEntry("Risk", 7.5);
@@ -73,6 +73,19 @@ class OverallScoreCalculatorTest {
         assertThat(result.getFinalScore()).isEqualTo(60.5);
         assertThat(result.getRiskScore()).isEqualTo(50);
         assertThat(result.getStrength()).isEqualTo(OverallScoreStrength.NEUTRAL);
+    }
+
+    @Test
+    void requiresAllComponentsEvenWhenRiskIsPresent() {
+        assertThat(calculator.calculate(null, momentum(100), volume(100), 100).getFinalScore()).isNull();
+        assertThat(calculator.calculate(trend(100), null, volume(100), 100).getFinalScore()).isNull();
+        assertThat(calculator.calculate(trend(100), momentum(100), null, 100).getFinalScore()).isNull();
+    }
+
+    @Test
+    void zeroRiskIsAvailableAndMaximumFinalScoreIsOneHundred() {
+        assertThat(calculator.calculate(trend(100), momentum(100), volume(100), 0).getFinalScore()).isEqualTo(85.0);
+        assertThat(calculator.calculate(trend(100), momentum(100), volume(100), 100).getFinalScore()).isEqualTo(100.0);
     }
 
     private TrendAnalysisResult trend(int score) { return TrendAnalysisResult.builder().score(score).build(); }

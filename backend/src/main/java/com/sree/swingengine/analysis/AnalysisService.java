@@ -6,6 +6,7 @@ import com.sree.swingengine.analysis.model.StockAnalysisResult;
 import com.sree.swingengine.analysis.overall.OverallScoreCalculator;
 import com.sree.swingengine.analysis.overall.OverallScoreResult;
 import com.sree.swingengine.analysis.trend.TrendAnalysisResult;
+import com.sree.swingengine.analysis.risk.RiskAnalyzer;
 import com.sree.swingengine.analysis.trend.TrendAnalyzer;
 import com.sree.swingengine.analysis.volume.VolumeAnalyzer;
 import com.sree.swingengine.entity.Stock;
@@ -30,6 +31,7 @@ public class AnalysisService {
     private final TrendAnalyzer trendAnalyzer;
     private final MomentumAnalyzer momentumAnalyzer;
     private final VolumeAnalyzer volumeAnalyzer;
+    private final RiskAnalyzer riskAnalyzer;
     private final OverallScoreCalculator overallScoreCalculator;
 
     public void analyzeStocks() {
@@ -54,15 +56,7 @@ public class AnalysisService {
 
                 if (trend.getScore() >= MINIMUM_SCORE) {
 
-                    shortlisted.add(
-                            StockAnalysisResult.builder()
-                                    .stock(stock)
-                                    .trend(trend)
-                                    .momentum(analysis.getMomentum())
-                                    .volume(analysis.getVolume())
-                                    .overall(analysis.getOverall())
-                                    .build()
-                    );
+                    shortlisted.add(analysis);
                 }
 
             } catch (Exception ex) {
@@ -82,20 +76,22 @@ public class AnalysisService {
         printSummary(shortlisted, stocks.size(), success, failed, start);
     }
 
-    private StockAnalysisResult analyze(Stock stock) {
+    public StockAnalysisResult analyze(Stock stock) {
 
         AnalysisContext context = contextFactory.build(stock);
 
         TrendAnalysisResult trend = trendAnalyzer.analyze(context);
         var momentum = momentumAnalyzer.analyze(context);
         var volume = volumeAnalyzer.analyze(context);
-        OverallScoreResult overall = overallScoreCalculator.calculate(trend, momentum, volume);
+        var risk = riskAnalyzer.analyze(context);
+        OverallScoreResult overall = overallScoreCalculator.calculate(trend, momentum, volume, risk.getScore());
 
         return StockAnalysisResult.builder()
                 .stock(stock)
                 .trend(trend)
                 .momentum(momentum)
                 .volume(volume)
+                .risk(risk)
                 .overall(overall)
                 .build();
     }
@@ -110,7 +106,7 @@ public class AnalysisService {
 
         log.info("");
         log.info("==============================================================");
-        log.info("       SWING ENGINE - TREND, MOMENTUM & VOLUME ANALYSIS");
+        log.info("       SWING ENGINE - TREND, MOMENTUM, VOLUME & RISK ANALYSIS");
         log.info("==============================================================");
         log.info("");
 
@@ -126,7 +122,7 @@ public class AnalysisService {
                     "Trend",
                     "Trend Strength",
                     "Momentum",
-                    "Momentum Strength", "Volume", "Volume Strength", "Overall (pre-risk)"));
+                    "Momentum Strength", "Volume", "Volume Strength", "Overall final"));
 
             log.info("--------------------------------------------------------------");
 
@@ -134,14 +130,14 @@ public class AnalysisService {
 
             for (StockAnalysisResult result : shortlisted) {
 
-                log.info(String.format("%-5d %-18s %-7d %-14s %-10d %-14s %-8d %-14s %-14.2f",
+                log.info(String.format("%-5d %-18s %-7d %-14s %-10d %-14s %-8d %-14s %-14s",
                         rank++,
                         result.getStock().getSymbol(),
                         result.getTrend().getScore(),
                         result.getTrend().getStrength(),
                         result.getMomentum().getScore(),
                         result.getMomentum().getStrength(), result.getVolume().getScore(), result.getVolume().getStrength(),
-                        result.getOverall().getProvisionalScore()));
+                        result.getOverall().getFinalScore() == null ? "UNAVAILABLE" : result.getOverall().getFinalScore()));
 
                 result.getTrend().getScoreBreakdown()
                         .forEach((key, value) ->
@@ -154,6 +150,12 @@ public class AnalysisService {
                 result.getVolume().getScoreBreakdown()
                         .forEach((key, value) -> log.info("      Volume - {} : {}", key, value));
 
+                log.info("      Risk suitability: {} ({})", result.getRisk().getScore(), result.getRisk().getStrength());
+                result.getRisk().getScoreBreakdown()
+                        .forEach((key, value) -> log.info("      Risk - {} : {}", key, value));
+                result.getRisk().getReasons().forEach(reason -> log.info("      Risk - {}", reason));
+                result.getOverall().getWeightedBreakdown()
+                        .forEach((key, value) -> log.info("      Weighted {} : {}", key, value));
                 log.info("");
             }
         }

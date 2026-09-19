@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Composite V1 score. Before Risk Analyzer exists, provisionalScore is deliberately
- * limited to the 85 points available from Trend, Momentum, and Volume. Once riskScore
- * is supplied, finalScore is the complete score on the intended 100-point scale.
+ * Composite V1 score. When risk is unavailable, provisionalScore is deliberately
+ * limited to the 85 points available from Trend, Momentum, and Volume. When all four components
+ * are supplied, finalScore is the complete score on the intended 100-point scale.
  */
 @Data
 @Builder
@@ -34,7 +34,7 @@ public class OverallScoreResult {
     /** Provisional score expressed on a 100-point scale for comparison only. */
     private double provisionalScoreNormalized;
 
-    /** Complete 100-point score. Null until a Risk Analyzer provides a score. */
+    /** Complete 100-point score. Null unless all four component scores are available. */
     private Double finalScore;
 
     private OverallScoreStrength strength;

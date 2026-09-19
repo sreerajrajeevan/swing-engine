@@ -27,19 +27,19 @@ class VolumeAnalyzerTest {
     @Test void usesSavedRelativeVolumeWithoutPriceAndFallsBackWhenMissing() {
         DailyIndicator saved = indicator(LocalDate.of(2026, 9, 4), "1200");
         VolumeAnalysisResult savedResult = analyze(null, saved, null, null);
-        assertThat(savedResult.getScoreBreakdown()).containsEntry("Relative volume", 40);
+        assertThat(savedResult.getScoreBreakdown()).containsEntry("Relative volume", 45);
 
         DailyIndicator fallback = indicator(LocalDate.of(2026, 9, 4), "1200"); fallback.setRelativeVolume(null);
         VolumeAnalysisResult fallbackResult = analyze(price(LocalDate.of(2026, 9, 4), "105", 1500), fallback, null, null);
-        assertThat(fallbackResult.getScoreBreakdown()).containsEntry("Relative volume", 30);
+        assertThat(fallbackResult.getScoreBreakdown()).containsEntry("Relative volume", 34);
     }
 
     @Test void appliesRelativeVolumeBoundaries() {
         assertThat(relativeVolume(".9999")).isZero();
-        assertThat(relativeVolume("1")).isEqualTo(10);
-        assertThat(relativeVolume("1.2")).isEqualTo(20);
-        assertThat(relativeVolume("1.5")).isEqualTo(30);
-        assertThat(relativeVolume("2")).isEqualTo(40);
+        assertThat(relativeVolume("1")).isEqualTo(11);
+        assertThat(relativeVolume("1.2")).isEqualTo(23);
+        assertThat(relativeVolume("1.5")).isEqualTo(34);
+        assertThat(relativeVolume("2")).isEqualTo(45);
     }
 
     @Test void awardsObvOnlyWhenItRisesFromLatestEarlierSession() {
@@ -48,7 +48,7 @@ class VolumeAnalyzerTest {
         DailyIndicator current = indicator(LocalDate.of(2026, 9, 4), "1200");
         assertThat(analyze(null, current, null, List.of(old, current, latestEarlier)).getScoreBreakdown()).doesNotContainKey("OBV");
         current.setObv(BigDecimal.valueOf(1400));
-        assertThat(analyze(null, current, null, List.of(old, current, latestEarlier)).getScoreBreakdown()).containsEntry("OBV", 25);
+        assertThat(analyze(null, current, null, List.of(old, current, latestEarlier)).getScoreBreakdown()).containsEntry("OBV", 30);
     }
 
     @Test void confirmsPriceOnlyWhenItRisesOnStrictlyAboveAverageVolume() {
@@ -58,13 +58,13 @@ class VolumeAnalyzerTest {
         DailyPrice equalVolume = price(LocalDate.of(2026, 9, 4), "101", 1000);
         DailyPrice falling = price(LocalDate.of(2026, 9, 4), "99", 1500);
         DailyPrice confirmed = price(LocalDate.of(2026, 9, 4), "101", 1500);
-        assertThat(analyze(equalVolume, indicator, List.of(previous, equalVolume), null).getScore()).isEqualTo(10);
-        assertThat(analyze(falling, indicator, List.of(previous, falling), null).getScore()).isEqualTo(30);
-        assertThat(analyze(confirmed, indicator, List.of(previous, confirmed), null).getScore()).isEqualTo(50);
+        assertThat(analyze(equalVolume, indicator, List.of(previous, equalVolume), null).getScore()).isEqualTo(11);
+        assertThat(analyze(falling, indicator, List.of(previous, falling), null).getScore()).isEqualTo(34);
+        assertThat(analyze(confirmed, indicator, List.of(previous, confirmed), null).getScore()).isEqualTo(59);
     }
 
-    @Test void appliesMfiBoundariesAndHandlesMissingValuesAndZeroSmaSafely() {
-        assertThat(mfi("39.99")).isZero(); assertThat(mfi("40")).isEqualTo(8); assertThat(mfi("50")).isEqualTo(15); assertThat(mfi("80")).isEqualTo(6); assertThat(mfi("90")).isZero();
+    @Test void neverScoresMfiAndHandlesMissingValuesAndZeroSmaSafely() {
+        assertThat(mfi("39.99")).isZero(); assertThat(mfi("40")).isZero(); assertThat(mfi("50")).isZero(); assertThat(mfi("80")).isZero(); assertThat(mfi("90")).isZero();
         DailyIndicator missing = DailyIndicator.builder().tradingDate(LocalDate.now()).volumeSma20(BigDecimal.ZERO).build();
         assertThat(analyze(price(LocalDate.now(), "100", 1000), missing, null, null).getScore()).isZero();
     }
@@ -83,8 +83,8 @@ class VolumeAnalyzerTest {
         VolumeAnalysisResult result = analyze(currentPrice, current,
                 java.util.Arrays.asList(null, sameDay, earlier, currentPrice),
                 java.util.Arrays.asList(null, sameDayIndicator, earlierIndicator, current));
-        assertThat(result.getScoreBreakdown()).containsEntry("OBV", 25)
-                .containsEntry("Price-volume confirmation", 20);
+        assertThat(result.getScoreBreakdown()).containsEntry("OBV", 30)
+                .containsEntry("Price-volume confirmation", 25);
     }
 
     @Test void doesNotUseFallbackForZeroOrNegativeAverageVolume() {

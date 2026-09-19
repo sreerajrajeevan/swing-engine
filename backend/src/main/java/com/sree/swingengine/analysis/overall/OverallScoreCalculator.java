@@ -27,7 +27,7 @@ public class OverallScoreCalculator {
 
     /**
      * The risk score is intentionally an input rather than a fallback calculation.
-     * A future Risk Analyzer can provide its normalized 0-100 suitability score here.
+     * Risk Analyzer provides its normalized 0-100 suitability score, or null when unavailable.
      */
     public OverallScoreResult calculate(TrendAnalysisResult trend,
                                         MomentumAnalysisResult momentum,
@@ -51,8 +51,12 @@ public class OverallScoreCalculator {
             reasons.add("Risk score unavailable; provisional score excludes the reserved 15% risk weight");
         } else {
             double riskContribution = addComponent("Risk", riskValue, RISK_WEIGHT, weightedBreakdown, reasons);
-            finalScore = round(provisional + riskContribution);
-            classificationScore = finalScore;
+            if (trendValue != null && momentumValue != null && volumeValue != null) {
+                finalScore = round(provisional + riskContribution);
+                classificationScore = finalScore;
+            } else {
+                reasons.add("Final score unavailable; all four component scores are required");
+            }
         }
 
         return OverallScoreResult.builder()
