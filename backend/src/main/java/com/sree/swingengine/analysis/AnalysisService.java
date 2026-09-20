@@ -33,6 +33,7 @@ public class AnalysisService {
     private final VolumeAnalyzer volumeAnalyzer;
     private final RiskAnalyzer riskAnalyzer;
     private final OverallScoreCalculator overallScoreCalculator;
+    private final com.sree.swingengine.analysis.strategy.StrategyAnalyzer strategyAnalyzer;
 
     public void analyzeStocks() {
 
@@ -78,7 +79,12 @@ public class AnalysisService {
 
     public StockAnalysisResult analyze(Stock stock) {
 
-        AnalysisContext context = contextFactory.build(stock);
+        return analyze(stock, java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")).minusDays(1));
+    }
+
+    /** Explicit as-of date supports completed same-day sessions and causal historical evaluation. */
+    public StockAnalysisResult analyze(Stock stock, java.time.LocalDate evaluationDate) {
+        AnalysisContext context = contextFactory.build(stock, evaluationDate);
 
         TrendAnalysisResult trend = trendAnalyzer.analyze(context);
         var momentum = momentumAnalyzer.analyze(context);
@@ -92,6 +98,8 @@ public class AnalysisService {
                 .momentum(momentum)
                 .volume(volume)
                 .risk(risk)
+                .strategy(strategyAnalyzer.analyze(context, evaluationDate, contextFactory.latestSession(evaluationDate),
+                        trend, momentum, risk))
                 .overall(overall)
                 .build();
     }
@@ -150,6 +158,8 @@ public class AnalysisService {
                 result.getVolume().getScoreBreakdown()
                         .forEach((key, value) -> log.info("      Volume - {} : {}", key, value));
 
+                log.info("      Strategy: {} / {} / {} — {}", result.getStrategy().getStatus(),
+                        result.getStrategy().getSetup(), result.getStrategy().getScore(), result.getStrategy().getReasons());
                 log.info("      Risk suitability: {} ({})", result.getRisk().getScore(), result.getRisk().getStrength());
                 result.getRisk().getScoreBreakdown()
                         .forEach((key, value) -> log.info("      Risk - {} : {}", key, value));

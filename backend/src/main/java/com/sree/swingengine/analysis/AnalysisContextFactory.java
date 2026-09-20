@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Component
 @RequiredArgsConstructor
@@ -20,11 +22,22 @@ public class AnalysisContextFactory {
 
     public AnalysisContext build(Stock stock) {
 
+        return build(stock, LocalDate.now(ZoneId.of("Asia/Kolkata")).minusDays(1));
+    }
+
+    public LocalDate latestSession(LocalDate asOf) {
+        return dailyPriceRepository.findTopByTradingDateLessThanEqualOrderByTradingDateDesc(asOf)
+                .map(DailyPrice::getTradingDate).orElse(null);
+    }
+
+    public AnalysisContext build(Stock stock, LocalDate asOf) {
         List<DailyPrice> prices =
-                dailyPriceRepository.findByStockOrderByTradingDateAsc(stock);
+                dailyPriceRepository.findByStockOrderByTradingDateAsc(stock).stream()
+                        .filter(row -> !row.getTradingDate().isAfter(asOf)).toList();
 
         List<DailyIndicator> indicators =
-                dailyIndicatorRepository.findByStockOrderByTradingDateAsc(stock);
+                dailyIndicatorRepository.findByStockOrderByTradingDateAsc(stock).stream()
+                        .filter(row -> !row.getTradingDate().isAfter(asOf)).toList();
 
         if (prices.isEmpty()) {
             throw new IllegalStateException(

@@ -22,7 +22,7 @@ class AnalysisServiceTest {
         var repository = mock(StockRepository.class);
         var factory = mock(AnalysisContextFactory.class);
         var service = new AnalysisService(repository, factory, new TrendAnalyzer(), new MomentumAnalyzer(),
-                new VolumeAnalyzer(), new RiskAnalyzer(), new OverallScoreCalculator());
+                new VolumeAnalyzer(), new RiskAnalyzer(), new OverallScoreCalculator(), new com.sree.swingengine.analysis.strategy.StrategyAnalyzer());
         var stock = new Stock();
         var date = LocalDate.of(2026, 9, 18);
         var prices = new ArrayList<DailyPrice>();
@@ -32,15 +32,26 @@ class AnalysisServiceTest {
         }
         var context = AnalysisContext.builder().stock(stock).priceHistory(prices).currentPrice(prices.getLast())
                 .currentIndicator(DailyIndicator.builder().tradingDate(date).atr14(BigDecimal.valueOf(2)).build()).build();
-        when(factory.build(stock)).thenReturn(context);
+        when(factory.build(eq(stock), any(LocalDate.class))).thenReturn(context);
+        when(factory.latestSession(any())).thenReturn(date);
         var result = service.analyze(stock);
         assertThat(result.getStock()).isSameAs(stock);
         assertThat(result.getRisk().getScore()).isEqualTo(100);
         assertThat(result.getOverall().getFinalScore()).isEqualTo(15.0);
         assertThat(result.getOverall().getWeightedBreakdown()).containsEntry("Risk", 15.0);
+        context.getCurrentPrice().setOpen(BigDecimal.valueOf(50));
+        context.getCurrentPrice().setLow(BigDecimal.valueOf(49));
+        var guarded = service.analyze(stock);
+        assertThat(guarded.getRisk().getScore()).isNull();
+        assertThat(guarded.getRisk().getReasons().getFirst()).contains("Unverified price discontinuity");
+        assertThat(guarded.getOverall().getFinalScore()).isNull();
+        assertThat(guarded.getOverall().getWeightedBreakdown()).doesNotContainKey("Risk");
+        context.getCurrentPrice().setOpen(BigDecimal.valueOf(100));
+        context.getCurrentPrice().setLow(BigDecimal.valueOf(99));
         context.getCurrentIndicator().setAtr14(null);
         var unavailable = service.analyze(stock);
         assertThat(unavailable.getRisk().getScore()).isNull();
+        assertThat(unavailable.getStrategy().getReasons()).contains("Risk UNAVAILABLE");
         assertThat(unavailable.getOverall().getFinalScore()).isNull();
         assertThat(unavailable.getOverall().getWeightedBreakdown()).doesNotContainKey("Risk");
     }

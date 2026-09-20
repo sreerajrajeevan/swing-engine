@@ -29,4 +29,6 @@ public class StockAnalysisResult {
 
     private OverallScoreResult overall;
 
+    private com.sree.swingengine.analysis.strategy.StrategyAnalysisResult strategy;
+
 }

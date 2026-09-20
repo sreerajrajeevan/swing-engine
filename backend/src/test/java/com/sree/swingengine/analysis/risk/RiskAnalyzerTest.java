@@ -3,6 +3,9 @@ package com.sree.swingengine.analysis.risk;
 import com.sree.swingengine.analysis.common.AnalysisContext;
 import com.sree.swingengine.entity.DailyIndicator;
 import com.sree.swingengine.entity.DailyPrice;
+import com.sree.swingengine.market.indicator.calculator.AtrCalculator;
+import com.sree.swingengine.market.indicator.calculator.TrueRangeCalculator;
+import com.sree.swingengine.market.indicator.calculator.WilderSmoothingCalculator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -104,10 +107,10 @@ class RiskAnalyzerTest {
         context = context(); context.getPriceHistory().add(price(date.minusDays(1))); unavailable(context);
     }
 
-    @Test void ignoresInvalidOldBarsOutsideWindowButRejectsZeroRangeBaseline() {
+    @Test void rejectsInvalidAtrSourceHistoryAndZeroRangeBaseline() {
         var context = context();
         var old = price(date.minusDays(21)); old.setClose(BigDecimal.ZERO); context.getPriceHistory().add(old);
-        assertThat(analyzer.analyze(context).getScore()).isEqualTo(100);
+        unavailable(context);
         context = context();
         for (var bar : context.getPriceHistory()) { bar.setHigh(BigDecimal.valueOf(100)); bar.setLow(BigDecimal.valueOf(100)); }
         unavailable(context);
@@ -129,10 +132,132 @@ class RiskAnalyzerTest {
 
     @Test void validExtremeRiskCanScoreZero() {
         var context = context(); context.getCurrentIndicator().setAtr14(BigDecimal.TEN);
-        var current = context.getCurrentPrice(); current.setOpen(BigDecimal.valueOf(110)); current.setHigh(BigDecimal.valueOf(130));
+        var current = context.getCurrentPrice(); current.setOpen(BigDecimal.valueOf(109)); current.setHigh(BigDecimal.valueOf(140));
         var result = analyzer.analyze(context);
         assertThat(result.getScore()).isZero();
         assertThat(result.getStrength()).isEqualTo(RiskStrength.VERY_WEAK);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"90", "110", "50", "150", "200", "66.6667"})
+    void quarantinesUnexplainedGapsInBothDirections(String open) {
+        var context = context();
+        var bar = context.getCurrentPrice();
+        bar.setOpen(new BigDecimal(open));
+        bar.setHigh(bar.getOpen().max(bar.getClose()).add(BigDecimal.ONE));
+        bar.setLow(bar.getOpen().min(bar.getClose()).subtract(BigDecimal.ONE));
+        unavailable(context);
+        assertThat(analyzer.analyze(context).getReasons().getFirst()).contains("Unverified price discontinuity", date.toString());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"90.0001", "109.9999"})
+    void gapsJustBelowQuarantineRemainAssessed(String open) {
+        var context = context();
+        var bar = context.getCurrentPrice();
+        bar.setOpen(new BigDecimal(open));
+        bar.setHigh(bar.getOpen().max(bar.getClose()).add(BigDecimal.ONE));
+        bar.setLow(bar.getOpen().min(bar.getClose()).subtract(BigDecimal.ONE));
+        assertThat(analyzer.analyze(context).getScore()).isNotNull();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"80,true", "120,true", "80.0001,false", "119.9999,false"})
+    void closeDiscontinuityBoundary(String close, boolean quarantined) {
+        var context = context();
+        var bar = context.getCurrentPrice();
+        bar.setClose(new BigDecimal(close));
+        bar.setHigh(bar.getClose().max(bar.getOpen()).add(BigDecimal.ONE));
+        bar.setLow(bar.getClose().min(bar.getOpen()).subtract(BigDecimal.ONE));
+        assertThat(analyzer.analyze(context).getScore() == null).isEqualTo(quarantined);
+    }
+
+    @Test void quarantinePersistsBeyondScoringWindowButNeverUsesFutureEvents() {
+        var context = context();
+        var old = price(date.minusDays(22));
+        old.setOpen(BigDecimal.valueOf(200)); old.setClose(BigDecimal.valueOf(200));
+        old.setHigh(BigDecimal.valueOf(201)); old.setLow(BigDecimal.valueOf(199));
+        context.getPriceHistory().add(old);
+        context.getPriceHistory().add(price(date.minusDays(21)));
+        unavailable(context);
+        // The same discontinuity after T must have no effect, even with invalid future OHLC.
+        old.setTradingDate(date.plusDays(1)); old.setLow(null);
+        assertThat(analyzer.analyze(context).getScore()).isEqualTo(100);
+    }
+
+    @Test void rejectsFloatingPointUnderflowOverflowAndInvalidHistoricalFields() {
+        for (var value : new BigDecimal[]{new BigDecimal("1e-400"), new BigDecimal("1e400"), BigDecimal.ZERO, BigDecimal.ONE.negate()}) {
+            var context = context(); context.getCurrentIndicator().setAtr14(value); unavailable(context);
+            context = context(); context.getPriceHistory().getFirst().setClose(value); unavailable(context);
+        }
+        var context = context(); context.getPriceHistory().getFirst().setHigh(null); unavailable(context);
+        context = context(); context.getPriceHistory().getFirst().setLow(BigDecimal.valueOf(102)); unavailable(context);
+    }
+
+    @Test void usesExactlyFifteenBaselineAndFiveRecentRangesIncludingCurrent() {
+        var context = context();
+        // Index 15 is the last baseline range; index 16 is the first recent range.
+        context.getPriceHistory().get(15).setHigh(BigDecimal.valueOf(103));
+        context.getPriceHistory().get(16).setHigh(BigDecimal.valueOf(105));
+        var result = analyzer.analyze(context);
+        assertThat(result.getRangeExpansionRatio()).isCloseTo((14.0 / 5) / (32.0 / 15), org.assertj.core.data.Offset.offset(1e-12));
+    }
+
+    @Test void wilderAtrAndRiskAreCausalAcrossEveryHistoricalPrefix() {
+        var atrCalculator = new AtrCalculator(new TrueRangeCalculator(), new WilderSmoothingCalculator());
+        var prices = new ArrayList<DailyPrice>();
+        for (int i = 0; i < 60; i++) {
+            var bar = price(date.plusDays(i));
+            bar.setHigh(BigDecimal.valueOf(101 + i % 5));
+            prices.add(bar);
+        }
+        var allAtr = atrCalculator.calculate(prices, 14);
+        assertThat(allAtr.get(12)).isNull();
+        // First 14 true ranges: 2,3,4,5,6 repeated, then 2,3,4,5 = 54.
+        assertThat(allAtr.get(13)).isEqualByComparingTo(new BigDecimal("3.8571428571"));
+        assertThat(allAtr.get(14)).isEqualByComparingTo(new BigDecimal("4.0102040816"));
+        for (int i = 20; i < prices.size(); i++) {
+            var prefix = prices.subList(0, i + 1);
+            var prefixAtr = atrCalculator.calculate(prefix, 14).getLast();
+            assertThat(prefixAtr).isEqualByComparingTo(allAtr.get(i));
+            var context = AnalysisContext.builder().currentPrice(prices.get(i)).priceHistory(prefix)
+                    .currentIndicator(DailyIndicator.builder().tradingDate(prices.get(i).getTradingDate()).atr14(prefixAtr).build()).build();
+            var expected = analyzer.analyze(context);
+            context.setPriceHistory(prices);
+            assertThat(analyzer.analyze(context)).isEqualTo(expected);
+        }
+    }
+
+    @Test void consistentlyScaledHistoryHasNoArtificialCorporateActionGap() {
+        var context = context();
+        var factor = new BigDecimal("0.5");
+        for (var bar : context.getPriceHistory()) {
+            bar.setOpen(bar.getOpen().multiply(factor)); bar.setHigh(bar.getHigh().multiply(factor));
+            bar.setLow(bar.getLow().multiply(factor)); bar.setClose(bar.getClose().multiply(factor));
+        }
+        context.getCurrentIndicator().setAtr14(BigDecimal.ONE);
+        assertThat(analyzer.analyze(context).getScore()).isEqualTo(100);
+    }
+
+    @Test void historicalDiscontinuityQuarantinesEvenWhenCurrentBarIsOrdinary() {
+        var context = context();
+        var bar = context.getPriceHistory().get(8);
+        bar.setOpen(BigDecimal.valueOf(89)); bar.setLow(BigDecimal.valueOf(88));
+        unavailable(context);
+    }
+
+    @Test void exactTwoPercentGapAtDecimalPricesKeepsInclusiveTier() {
+        // Historical MSUMI boundary: 48.00 -> 48.96 is exactly 2%, not 2.0000000000000018%.
+        var context = context();
+        for (var bar : context.getPriceHistory()) {
+            bar.setOpen(new BigDecimal("48.00")); bar.setClose(new BigDecimal("48.00"));
+            bar.setHigh(new BigDecimal("49.00")); bar.setLow(new BigDecimal("47.00"));
+        }
+        context.getCurrentPrice().setOpen(new BigDecimal("48.96"));
+        context.getCurrentIndicator().setAtr14(new BigDecimal("0.96"));
+        var result = analyzer.analyze(context);
+        assertThat(result.getMaximumGapPercent()).isEqualTo(2.0);
+        assertThat(result.getScoreBreakdown()).containsEntry("Overnight gaps", 15);
     }
 
     private void unavailable(AnalysisContext context) {

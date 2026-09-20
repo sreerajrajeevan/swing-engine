@@ -6,6 +6,7 @@ import com.sree.swingengine.entity.DailyPrice;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -20,6 +21,9 @@ import java.util.TreeMap;
 @Component
 public class RiskAnalyzer implements Analyzer<RiskAnalysisResult> {
     private static final int PRIOR_SESSIONS = 20;
+    // Data-quality quarantine, not calibrated market-risk thresholds or action detection.
+    private static final BigDecimal UNEXPLAINED_GAP = new BigDecimal("0.10");
+    private static final BigDecimal UNEXPLAINED_CLOSE_CHANGE = new BigDecimal("0.20");
 
     @Override
     public RiskAnalysisResult analyze(AnalysisContext context) {
@@ -52,28 +56,44 @@ public class RiskAnalyzer implements Analyzer<RiskAnalysisResult> {
             return unavailable("At least 20 distinct prior price sessions are required");
         }
         List<DailyPrice> bars = new ArrayList<>(history.values());
-        bars = new ArrayList<>(bars.subList(bars.size() - PRIOR_SESSIONS, bars.size()));
-        if (bars.stream().anyMatch(bar -> duplicates.contains(bar.getTradingDate()) || !validBar(bar))) {
-            return unavailable("Recent history contains duplicate dates or invalid OHLC");
+        if (!duplicates.isEmpty() || bars.stream().anyMatch(bar -> !validBar(bar))) {
+            return unavailable("ATR source history contains duplicate dates or invalid OHLC");
         }
         bars.add(current);
-        double baseline = 0;
-        double recent = 0;
-        double maxGap = 0;
+        // Wilder ATR retains earlier shocks. Do not release quarantine just because an
+        // unexplained event has rolled out of the 20-session scoring window.
         for (int i = 1; i < bars.size(); i++) {
             var bar = bars.get(i);
-            double previousClose = bars.get(i - 1).getClose().doubleValue();
-            double high = bar.getHigh().doubleValue();
-            double low = bar.getLow().doubleValue();
-            double trueRange = Math.max(high - low, Math.max(Math.abs(high - previousClose), Math.abs(low - previousClose)));
-            double rangePercent = 100 * trueRange / previousClose;
-            if (i <= 15) baseline += rangePercent; else recent += rangePercent;
-            maxGap = Math.max(maxGap, 100 * Math.abs(bar.getOpen().doubleValue() - previousClose) / previousClose);
+            var previousClose = bars.get(i - 1).getClose();
+            if (bar.getOpen().subtract(previousClose).abs().compareTo(previousClose.multiply(UNEXPLAINED_GAP)) >= 0
+                    || bar.getClose().subtract(previousClose).abs()
+                    .compareTo(previousClose.multiply(UNEXPLAINED_CLOSE_CHANGE)) >= 0) {
+                return unavailable("Unverified price discontinuity on " + bar.getTradingDate()
+                        + "; verify corporate actions and rebuild consistent prices and ATR history");
+            }
         }
-        if (baseline <= 0) return unavailable("Prior 15-session true-range baseline must be positive");
-        double expansion = (recent / 5) / (baseline / 15);
-        double atrPercent = 100 * indicator.getAtr14().doubleValue() / current.getClose().doubleValue();
-        if (!Double.isFinite(expansion) || !Double.isFinite(atrPercent) || !Double.isFinite(maxGap)) {
+        bars = new ArrayList<>(bars.subList(bars.size() - PRIOR_SESSIONS - 1, bars.size()));
+        BigDecimal baseline = BigDecimal.ZERO;
+        BigDecimal recent = BigDecimal.ZERO;
+        BigDecimal maximumGap = BigDecimal.ZERO;
+        for (int i = 1; i < bars.size(); i++) {
+            var bar = bars.get(i);
+            var previousClose = bars.get(i - 1).getClose();
+            var trueRange = bar.getHigh().subtract(bar.getLow())
+                    .max(bar.getHigh().subtract(previousClose).abs())
+                    .max(bar.getLow().subtract(previousClose).abs());
+            var rangePercent = trueRange.multiply(BigDecimal.valueOf(100)).divide(previousClose, MathContext.DECIMAL128);
+            if (i <= 15) baseline = baseline.add(rangePercent); else recent = recent.add(rangePercent);
+            maximumGap = maximumGap.max(bar.getOpen().subtract(previousClose).abs()
+                    .multiply(BigDecimal.valueOf(100)).divide(previousClose, MathContext.DECIMAL128));
+        }
+        if (baseline.signum() <= 0) return unavailable("Prior 15-session true-range baseline must be positive");
+        // (recent / 5) / (baseline / 15) = 3 * recent / baseline.
+        double expansion = recent.multiply(BigDecimal.valueOf(3)).divide(baseline, MathContext.DECIMAL128).doubleValue();
+        double atrPercent = indicator.getAtr14().multiply(BigDecimal.valueOf(100))
+                .divide(current.getClose(), MathContext.DECIMAL128).doubleValue();
+        double maxGap = maximumGap.doubleValue();
+        if (!Double.isFinite(expansion) || !Double.isFinite(atrPercent) || atrPercent <= 0 || !Double.isFinite(maxGap)) {
             return unavailable("Volatility metrics are not finite");
         }
         Map<String, Integer> breakdown = new LinkedHashMap<>();
@@ -95,7 +115,7 @@ public class RiskAnalyzer implements Analyzer<RiskAnalysisResult> {
     }
 
     private boolean positive(BigDecimal value) {
-        return value != null && value.signum() > 0 && Double.isFinite(value.doubleValue());
+        return value != null && value.signum() > 0 && value.doubleValue() > 0 && Double.isFinite(value.doubleValue());
     }
 
     private boolean validBar(DailyPrice bar) {
