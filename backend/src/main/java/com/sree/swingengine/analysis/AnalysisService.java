@@ -35,6 +35,8 @@ public class AnalysisService {
     private final OverallScoreCalculator overallScoreCalculator;
     private final com.sree.swingengine.analysis.strategy.StrategyAnalyzer strategyAnalyzer;
 
+    private final com.sree.swingengine.analysis.planning.TradePlanner tradePlanner;
+
     public void analyzeStocks() {
 
         List<Stock> stocks = stockRepository.findAll();
@@ -92,14 +94,18 @@ public class AnalysisService {
         var risk = riskAnalyzer.analyze(context);
         OverallScoreResult overall = overallScoreCalculator.calculate(trend, momentum, volume, risk.getScore());
 
+        var latestSession = contextFactory.latestSession(evaluationDate);
+        var strategy = strategyAnalyzer.analyze(context, evaluationDate, latestSession, trend, momentum, risk);
+        var tradePlan = tradePlanner.plan(context, evaluationDate, latestSession, strategy, risk);
+
         return StockAnalysisResult.builder()
                 .stock(stock)
                 .trend(trend)
                 .momentum(momentum)
                 .volume(volume)
                 .risk(risk)
-                .strategy(strategyAnalyzer.analyze(context, evaluationDate, contextFactory.latestSession(evaluationDate),
-                        trend, momentum, risk))
+                .strategy(strategy)
+                .tradePlan(tradePlan)
                 .overall(overall)
                 .build();
     }
@@ -160,6 +166,7 @@ public class AnalysisService {
 
                 log.info("      Strategy: {} / {} / {} — {}", result.getStrategy().getStatus(),
                         result.getStrategy().getSetup(), result.getStrategy().getScore(), result.getStrategy().getReasons());
+                log.info("      Trade plan: {}", result.getTradePlan());
                 log.info("      Risk suitability: {} ({})", result.getRisk().getScore(), result.getRisk().getStrength());
                 result.getRisk().getScoreBreakdown()
                         .forEach((key, value) -> log.info("      Risk - {} : {}", key, value));

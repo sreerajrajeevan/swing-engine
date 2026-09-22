@@ -38,3 +38,18 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// Explicit read-only audit; never part of check/test and never refreshes market data.
+// Usage: ./gradlew validateStoredPlans -PasOf=2026-09-22 [-PdbProperties=/path/to/properties]
+tasks.register('validateStoredPlans', JavaExec) {
+    group = 'verification'
+    description = 'Audit stored strategy/trade plans without starting Spring or refreshing data'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/StrategyPlanningValidation.java').absolutePath
+    doFirst {
+        if (!project.hasProperty('asOf')) throw new GradleException('Explicit -PasOf=YYYY-MM-DD is required')
+        args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath,
+                project.property('asOf')]
+    }
+}

@@ -3,6 +3,7 @@ package com.sree.swingengine.analysis.strategy;
 /** V1 heuristic thresholds, not optimized or validated for profitability. */
 public final class StrategyRules {
     private StrategyRules() {}
+    public static final int MAX_SESSION_AGE_DAYS = 7;
     public static final int RESISTANCE_SESSIONS = 20, PULLBACK_SESSIONS = 5;
     public static final int TREND_MIN = 70, MOMENTUM_MIN = 50;
     public static final double BREAK_MIN_ATR = 0.10, BREAK_MAX_ATR = 1.50;

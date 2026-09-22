@@ -31,4 +31,6 @@ public class StockAnalysisResult {
 
     private com.sree.swingengine.analysis.strategy.StrategyAnalysisResult strategy;
 
+    private com.sree.swingengine.analysis.planning.TradePlan tradePlan;
+
 }

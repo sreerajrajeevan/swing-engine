@@ -120,6 +120,10 @@ class StrategyAnalyzerTest {
         assertThat(analyzer.analyze(fixture(), date.plusDays(1), date.plusDays(1), trend, momentum, risk).getStatus()).isEqualTo(Status.NOT_ELIGIBLE);
         assertThat(analyzer.analyze(fixture(), date, null, trend, momentum, risk).getStatus()).isEqualTo(Status.NOT_ELIGIBLE);
     }
+    @Test void globallyOldSnapshotIsNotEligibleBeyondSevenDays() {
+        assertThat(analyzer.analyze(fixture(), date.plusDays(7), date, trend, momentum, risk).getStatus()).isEqualTo(Status.DETECTED);
+        assertThat(analyzer.analyze(fixture(), date.plusDays(8), date, trend, momentum, risk).getStatus()).isEqualTo(Status.NOT_ELIGIBLE);
+    }
     @Test void sameDayAndNonTradingEvaluationDateUseStoredSession() {
         assertThat(run(fixture()).getStatus()).isEqualTo(Status.DETECTED);
         var r = analyzer.analyze(fixture(), date.plusDays(2), date, trend, momentum, risk);
@@ -164,6 +168,14 @@ class StrategyAnalyzerTest {
         var result = run(c);
         assertThat(result.getSetup()).isEqualTo(Setup.BREAKOUT);
         assertThat(result.getReasons()).contains("Both qualified: higher score wins; equal scores favor BREAKOUT");
+    }
+    @Test void inactiveOrNonTradingStockCannotQualify() {
+        var c = fixture();
+        c.setStock(Stock.builder().symbol("TEST").active(false).build());
+        assertThat(run(c).getStatus()).isEqualTo(Status.NOT_ELIGIBLE);
+        c.getStock().setActive(true);
+        c.getCurrentPrice().setVolume(0L);
+        assertThat(run(c).getStatus()).isEqualTo(Status.NOT_ELIGIBLE);
     }
     @Test void noneHasNoInventedScoreOrStrength() {
         var c = fixture(); trend.setScore(0); var result = run(c);

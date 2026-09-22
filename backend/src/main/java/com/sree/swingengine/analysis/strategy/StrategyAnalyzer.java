@@ -24,7 +24,13 @@ public class StrategyAnalyzer {
                 : context.getCurrentPrice().getTradingDate();
         if (risk == null || risk.getScore() == null || risk.getStrength() == RiskStrength.UNAVAILABLE)
             return empty(Status.NOT_ELIGIBLE, evaluationDate, tradingDate, "Risk UNAVAILABLE");
+        if (context != null && context.getStock() != null && !Boolean.TRUE.equals(context.getStock().getActive()))
+            return empty(Status.NOT_ELIGIBLE, evaluationDate, tradingDate, "Inactive or unknown stock eligibility");
+        if (context != null && context.getCurrentPrice() != null
+                && (context.getCurrentPrice().getVolume() == null || context.getCurrentPrice().getVolume() <= 0))
+            return empty(Status.NOT_ELIGIBLE, evaluationDate, tradingDate, "No traded volume on evaluation session");
         if (evaluationDate == null || latestSession == null || latestSession.isAfter(evaluationDate)
+                || latestSession.isBefore(evaluationDate.minusDays(MAX_SESSION_AGE_DAYS))
                 || !latestSession.equals(tradingDate))
             return empty(Status.NOT_ELIGIBLE, evaluationDate, tradingDate, "Missing or stale price session");
         if (context.getPriceHistory() == null || context.getIndicatorHistory() == null)

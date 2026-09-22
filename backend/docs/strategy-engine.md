@@ -4,7 +4,8 @@ Long-only, daily-bar setup detection for a proposed 3–20 trading-session horiz
 Breakouts capture resistance clearance; pullbacks capture continuation after a retracement.
 These two complementary structures keep V1 small and explainable. Thresholds are heuristics,
 not optimized parameters, probabilities, recommendations or evidence of profitability.
-No entry, stop, target, sizing, execution, portfolio or backtest logic is included.
+Strategy itself contains no entry/stop/target logic. The separate [Trade Planning V1](trade-planning.md)
+consumes its result; sizing, execution, portfolio and backtesting remain deferred.
 
 ## Eligibility and causality
 
@@ -21,10 +22,13 @@ Confirmation results passed directly to StrategyAnalyzer must come from the same
 
 There is no exchange calendar in this project. The latest stored market-wide price date <= cutoff
 is the session reference; a symbol must have a price on that date. Missing reference or stale
-symbol yields NOT_ELIGIBLE. Weekends use the latest stored session. A globally stale database
-cannot be detected by this relative freshness check; upstream refresh remains necessary.
+symbol yields NOT_ELIGIBLE. Weekends use the latest stored session. A shared seven-calendar-day maximum reference age additionally rejects globally old snapshots.
+This conservative grace period is not an exchange calendar; missing sessions within it remain
+undetectable and unusually long closures can be rejected. Upstream freshness remains necessary.
 No symbol/date is hardcoded. No market refresh is triggered by analysis.
 
+Inactive/unknown stock eligibility (when a stock is supplied) and absent/zero current volume
+also block setups. These are suspension proxies, not a suspension feed.
 Risk null score or UNAVAILABLE strength blocks setups (including the existing risk quarantine).
 Need 21 distinct valid OHLCV bars, and aligned positive EMA20/50 for the last six bars, plus
 positive current ATR14 and stored relative volume. Invalid/duplicate required rows, missing
