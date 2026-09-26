@@ -3,6 +3,9 @@ package com.sree.swingengine.analysis.risk;
 import com.sree.swingengine.analysis.common.AnalysisContext;
 import com.sree.swingengine.entity.DailyIndicator;
 import com.sree.swingengine.entity.DailyPrice;
+import com.sree.swingengine.entity.Stock;
+import com.sree.swingengine.market.corporate.CorporateAction;
+import com.sree.swingengine.market.corporate.CorporateActionCatalog;
 import com.sree.swingengine.market.indicator.calculator.AtrCalculator;
 import com.sree.swingengine.market.indicator.calculator.TrueRangeCalculator;
 import com.sree.swingengine.market.indicator.calculator.WilderSmoothingCalculator;
@@ -246,6 +249,29 @@ class RiskAnalyzerTest {
         unavailable(context);
     }
 
+    @Test void verifiedMechanicalActionResetsRiskAfterTwentyPostActionSessions() {
+        var actionDate=date.minusDays(20);
+        var action=new CorporateAction("ACTION",actionDate,CorporateAction.Type.BONUS,"1:1 bonus","official",actionDate.minusDays(10));
+        var result=new RiskAnalyzer(new CorporateActionCatalog(List.of(action))).analyze(actionContext(actionDate));
+        assertThat(result.getStrength()).isNotEqualTo(RiskStrength.UNAVAILABLE);
+        assertThat(result.getAtrPercent()).isEqualTo(4.0);
+        assertThat(result.getMaximumGapPercent()).isZero();
+    }
+
+    @Test void unverifiedDiscontinuityStaysQuarantinedAndFutureMetadataCannotAffectToday() {
+        unavailableResult(new RiskAnalyzer(new CorporateActionCatalog(List.of())).analyze(actionContext(date.minusDays(20))));
+        var future=new CorporateAction("ACTION",date.plusDays(1),CorporateAction.Type.SPLIT,"future split","official",date.minusDays(1));
+        unavailableResult(new RiskAnalyzer(new CorporateActionCatalog(List.of(future))).analyze(actionContext(date)));
+    }
+
+    @Test void verifiedActionRequiresCausalPostActionWarmup() {
+        var actionDate=date.minusDays(5);
+        var action=new CorporateAction("ACTION",actionDate,CorporateAction.Type.SPLIT,"split","official",actionDate.minusDays(3));
+        var result=new RiskAnalyzer(new CorporateActionCatalog(List.of(action))).analyze(actionContext(actionDate));
+        assertThat(result.getStrength()).isEqualTo(RiskStrength.UNAVAILABLE);
+        assertThat(result.getReasons().getFirst()).contains("20 post-action sessions",actionDate.toString());
+    }
+
     @Test void exactTwoPercentGapAtDecimalPricesKeepsInclusiveTier() {
         // Historical MSUMI boundary: 48.00 -> 48.96 is exactly 2%, not 2.0000000000000018%.
         var context = context();
@@ -266,6 +292,23 @@ class RiskAnalyzerTest {
         assertThat(result.getStrength()).isEqualTo(RiskStrength.UNAVAILABLE);
         assertThat(result.getScoreBreakdown()).isEmpty();
         assertThat(result.getReasons()).isNotEmpty();
+    }
+
+    private void unavailableResult(RiskAnalysisResult result) {
+        assertThat(result.getScore()).isNull();
+        assertThat(result.getStrength()).isEqualTo(RiskStrength.UNAVAILABLE);
+    }
+
+    private AnalysisContext actionContext(LocalDate actionDate) {
+        var prices=new ArrayList<DailyPrice>();
+        for(int i=40;i>=0;i--) {
+            var day=date.minusDays(i);var level=day.isBefore(actionDate)?new BigDecimal("100"):new BigDecimal("50");
+            prices.add(DailyPrice.builder().tradingDate(day).open(level).close(level)
+                    .high(level.add(BigDecimal.ONE)).low(level.subtract(BigDecimal.ONE)).build());
+        }
+        return AnalysisContext.builder().stock(Stock.builder().symbol("ACTION").active(true).build())
+                .currentPrice(prices.getLast()).priceHistory(prices)
+                .currentIndicator(DailyIndicator.builder().tradingDate(date).atr14(new BigDecimal("99")).build()).build();
     }
 
     private AnalysisContext context() {

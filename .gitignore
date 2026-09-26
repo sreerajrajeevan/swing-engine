@@ -2,4 +2,5 @@
 .gradle
 Build
 Out
-*.iml*.hprof
+*.iml
+*.hprof

@@ -3,6 +3,12 @@ package com.sree.swingengine.analysis.risk;
 import com.sree.swingengine.analysis.common.AnalysisContext;
 import com.sree.swingengine.analysis.common.Analyzer;
 import com.sree.swingengine.entity.DailyPrice;
+import com.sree.swingengine.market.corporate.CorporateAction;
+import com.sree.swingengine.market.corporate.CorporateActionCatalog;
+import com.sree.swingengine.market.indicator.calculator.AtrCalculator;
+import com.sree.swingengine.market.indicator.calculator.TrueRangeCalculator;
+import com.sree.swingengine.market.indicator.calculator.WilderSmoothingCalculator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -24,6 +30,14 @@ public class RiskAnalyzer implements Analyzer<RiskAnalysisResult> {
     // Data-quality quarantine, not calibrated market-risk thresholds or action detection.
     private static final BigDecimal UNEXPLAINED_GAP = new BigDecimal("0.10");
     private static final BigDecimal UNEXPLAINED_CLOSE_CHANGE = new BigDecimal("0.20");
+    private final CorporateActionCatalog corporateActions;
+
+    public RiskAnalyzer() { this(CorporateActionCatalog.loadDefault()); }
+
+    @Autowired
+    public RiskAnalyzer(CorporateActionCatalog corporateActions) {
+        this.corporateActions = java.util.Objects.requireNonNull(corporateActions);
+    }
 
     @Override
     public RiskAnalysisResult analyze(AnalysisContext context) {
@@ -60,6 +74,7 @@ public class RiskAnalyzer implements Analyzer<RiskAnalysisResult> {
             return unavailable("ATR source history contains duplicate dates or invalid OHLC");
         }
         bars.add(current);
+        String symbol = context.getStock() == null ? null : context.getStock().getSymbol();
         // Wilder ATR retains earlier shocks. Do not release quarantine just because an
         // unexplained event has rolled out of the 20-session scoring window.
         for (int i = 1; i < bars.size(); i++) {
@@ -68,9 +83,21 @@ public class RiskAnalyzer implements Analyzer<RiskAnalysisResult> {
             if (bar.getOpen().subtract(previousClose).abs().compareTo(previousClose.multiply(UNEXPLAINED_GAP)) >= 0
                     || bar.getClose().subtract(previousClose).abs()
                     .compareTo(previousClose.multiply(UNEXPLAINED_CLOSE_CHANGE)) >= 0) {
+                if (corporateActions.verifiedAction(symbol, bar.getTradingDate()).isPresent()) continue;
                 return unavailable("Unverified price discontinuity on " + bar.getTradingDate()
                         + "; verify corporate actions and rebuild consistent prices and ATR history");
             }
+        }
+        CorporateAction latestAction = corporateActions.latestActionOnOrBefore(symbol, current.getTradingDate()).orElse(null);
+        BigDecimal atr = indicator.getAtr14();
+        if (latestAction != null) {
+            bars = bars.stream().filter(bar -> !bar.getTradingDate().isBefore(latestAction.effectiveDate())).toList();
+            if (bars.size() < PRIOR_SESSIONS + 1)
+                return unavailable("At least 20 post-action sessions are required after verified "
+                        + latestAction.type() + " on " + latestAction.effectiveDate());
+            atr = new AtrCalculator(new TrueRangeCalculator(), new WilderSmoothingCalculator())
+                    .calculate(bars, 14).getLast();
+            if (!positive(atr)) return unavailable("Positive post-action ATR14 is required");
         }
         bars = new ArrayList<>(bars.subList(bars.size() - PRIOR_SESSIONS - 1, bars.size()));
         BigDecimal baseline = BigDecimal.ZERO;
@@ -90,7 +117,7 @@ public class RiskAnalyzer implements Analyzer<RiskAnalysisResult> {
         if (baseline.signum() <= 0) return unavailable("Prior 15-session true-range baseline must be positive");
         // (recent / 5) / (baseline / 15) = 3 * recent / baseline.
         double expansion = recent.multiply(BigDecimal.valueOf(3)).divide(baseline, MathContext.DECIMAL128).doubleValue();
-        double atrPercent = indicator.getAtr14().multiply(BigDecimal.valueOf(100))
+        double atrPercent = atr.multiply(BigDecimal.valueOf(100))
                 .divide(current.getClose(), MathContext.DECIMAL128).doubleValue();
         double maxGap = maximumGap.doubleValue();
         if (!Double.isFinite(expansion) || !Double.isFinite(atrPercent) || atrPercent <= 0 || !Double.isFinite(maxGap)) {

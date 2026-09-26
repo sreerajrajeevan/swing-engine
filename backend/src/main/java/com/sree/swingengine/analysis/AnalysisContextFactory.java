@@ -4,9 +4,10 @@ import com.sree.swingengine.analysis.common.AnalysisContext;
 import com.sree.swingengine.entity.DailyIndicator;
 import com.sree.swingengine.entity.DailyPrice;
 import com.sree.swingengine.entity.Stock;
+import com.sree.swingengine.market.calendar.NseTradingCalendar;
 import com.sree.swingengine.repository.DailyIndicatorRepository;
 import com.sree.swingengine.repository.DailyPriceRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -14,11 +15,23 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 @Component
-@RequiredArgsConstructor
 public class AnalysisContextFactory {
 
     private final DailyPriceRepository dailyPriceRepository;
     private final DailyIndicatorRepository dailyIndicatorRepository;
+    private final NseTradingCalendar calendar;
+
+    public AnalysisContextFactory(DailyPriceRepository prices, DailyIndicatorRepository indicators) {
+        this(prices, indicators, NseTradingCalendar.loadDefault());
+    }
+
+    @Autowired
+    public AnalysisContextFactory(DailyPriceRepository prices, DailyIndicatorRepository indicators,
+                                  NseTradingCalendar calendar) {
+        this.dailyPriceRepository = prices;
+        this.dailyIndicatorRepository = indicators;
+        this.calendar = calendar;
+    }
 
     public AnalysisContext build(Stock stock) {
 
@@ -26,8 +39,8 @@ public class AnalysisContextFactory {
     }
 
     public LocalDate latestSession(LocalDate asOf) {
-        return dailyPriceRepository.findTopByTradingDateLessThanEqualOrderByTradingDateDesc(asOf)
-                .map(DailyPrice::getTradingDate).orElse(null);
+        try { return calendar.latestSessionOnOrBefore(asOf); }
+        catch (IllegalArgumentException outsideCoverage) { return null; }
     }
 
     public AnalysisContext build(Stock stock, LocalDate asOf) {

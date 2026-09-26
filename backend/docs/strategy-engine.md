@@ -20,11 +20,10 @@ The factory filters both histories at the cutoff **before all component analyzer
 Strategy independently excludes later rows and uses only prior bars for resistance and touches.
 Confirmation results passed directly to StrategyAnalyzer must come from the same as-of context.
 
-There is no exchange calendar in this project. The latest stored market-wide price date <= cutoff
-is the session reference; a symbol must have a price on that date. Missing reference or stale
-symbol yields NOT_ELIGIBLE. Weekends use the latest stored session. A shared seven-calendar-day maximum reference age additionally rejects globally old snapshots.
-This conservative grace period is not an exchange calendar; missing sessions within it remain
-undetectable and unusually long closures can be rejected. Upstream freshness remains necessary.
+The versioned NSE equity calendar supplies the latest expected session at the cutoff; a symbol
+must have a price on that date. Missing reference or stale symbol yields NOT_ELIGIBLE. Weekends,
+exchange holidays, and long official closures use the preceding canonical session. Missing an
+expected session is stale. Dates outside the calendar's 2025-2026 coverage fail closed.
 No symbol/date is hardcoded. No market refresh is triggered by analysis.
 
 Inactive/unknown stock eligibility (when a stock is supplied) and absent/zero current volume

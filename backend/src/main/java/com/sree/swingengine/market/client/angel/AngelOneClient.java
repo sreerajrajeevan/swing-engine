@@ -41,6 +41,16 @@ public class AngelOneClient {
                 .uri(properties.getInstrumentMasterEndpoint()).retrieve()
                 .body(String.class);
     }
+    /**
+     * The configured ONE_DAY response contains OHLCV but no final/closed marker or
+     * publication watermark. A returned bar alone cannot prove same-day finality.
+     * Fail closed until a source-backed finality contract is implemented; do not
+     * replace this with a clock check or an operator toggle.
+     */
+    public boolean isDailySessionFinal(String symbolToken, LocalDate session) {
+        return false;
+    }
+
     public AngelHistoricalCandleResponse downloadHistoricalCandles(
             String symbolToken,
             LocalDate from,

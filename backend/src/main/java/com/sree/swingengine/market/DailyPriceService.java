@@ -5,33 +5,56 @@ import com.sree.swingengine.entity.Stock;
 import com.sree.swingengine.market.client.angel.AngelOneClient;
 import com.sree.swingengine.market.client.angel.dto.AngelHistoricalCandleResponse;
 import com.sree.swingengine.market.mapper.CandleMapper;
+import com.sree.swingengine.market.calendar.NseTradingCalendar;
 import com.sree.swingengine.repository.DailyPriceRepository;
 import com.sree.swingengine.repository.StockRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
+import com.sree.swingengine.market.calendar.CompletedNseSessionSelector;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class DailyPriceService {
 
     private final AngelOneClient angelOneClient;
     private final StockRepository stockRepository;
     private final DailyPriceRepository dailyPriceRepository;
     private final CandleMapper candleMapper;
+    private final NseTradingCalendar tradingCalendar;
+    private final CompletedNseSessionSelector sessionSelector;
+
+    public DailyPriceService(AngelOneClient angelOneClient, StockRepository stockRepository,
+            DailyPriceRepository dailyPriceRepository, CandleMapper candleMapper) {
+        this(angelOneClient, stockRepository, dailyPriceRepository, candleMapper, NseTradingCalendar.loadDefault());
+    }
+
+    public DailyPriceService(AngelOneClient angelOneClient, StockRepository stockRepository,
+            DailyPriceRepository dailyPriceRepository, CandleMapper candleMapper,
+            NseTradingCalendar tradingCalendar) {
+        this(angelOneClient, stockRepository, dailyPriceRepository, candleMapper, tradingCalendar,
+                new CompletedNseSessionSelector(tradingCalendar));
+    }
+
+    @Autowired
+    public DailyPriceService(AngelOneClient angelOneClient, StockRepository stockRepository,
+            DailyPriceRepository dailyPriceRepository, CandleMapper candleMapper,
+            NseTradingCalendar tradingCalendar, CompletedNseSessionSelector sessionSelector) {
+        this.sessionSelector = sessionSelector;
+        this.angelOneClient = angelOneClient;
+        this.stockRepository = stockRepository;
+        this.dailyPriceRepository = dailyPriceRepository;
+        this.candleMapper = candleMapper;
+        this.tradingCalendar = tradingCalendar;
+    }
 
     public void loadDailyPrices(boolean fullSync) {
 
-        // Conservatively ingest only prior calendar days in exchange time. The provider
-        // supplies the trading calendar (no synthetic weekend/holiday candles).
-        LocalDate toDate = LocalDate.now(ZoneId.of("Asia/Kolkata")).minusDays(1);
         long startTime = System.currentTimeMillis();
 
         List<Stock> stocks = stockRepository.findAll();
@@ -50,7 +73,10 @@ public class DailyPriceService {
 
             try {
 
-                syncStock(stock, fullSync, toDate);
+                LocalDate target = sessionSelector.select(date ->
+                        angelOneClient.isDailySessionFinal(stock.getSymbolToken(), date));
+                log.info("{} refresh target: {}", stock.getSymbol(), target);
+                syncStock(stock, fullSync, target);
                 success++;
 
             } catch (Exception ex) {
@@ -142,6 +168,8 @@ public class DailyPriceService {
         var dates = new HashSet<LocalDate>();
         for (DailyPrice price : prices) {
             if (price.getTradingDate().isBefore(fromDate) || price.getTradingDate().isAfter(toDate)
+                    || (!price.getTradingDate().isBefore(tradingCalendar.coverageStart())
+                        && !tradingCalendar.isTradingSession(price.getTradingDate()))
                     || !dates.add(price.getTradingDate())) {
                 throw new IllegalStateException("Duplicate or out-of-range candle date");
             }

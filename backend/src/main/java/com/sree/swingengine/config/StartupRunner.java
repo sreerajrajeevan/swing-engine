@@ -7,6 +7,8 @@ import com.sree.swingengine.market.DailyPriceService;
 import com.sree.swingengine.market.MasterStockService;
 import com.sree.swingengine.market.indicator.IndicatorService;
 import com.sree.swingengine.market.session.AngelSessionManager;
+import com.sree.swingengine.paper.PaperDailyOrchestrator;
+import com.sree.swingengine.paper.PaperPerformanceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -22,13 +24,17 @@ public class StartupRunner implements CommandLineRunner {
     private final AngelInstrumentService angelInstrumentService;
     private final IndicatorService indicatorService;
     private final AnalysisService analysisService;
+    private final PaperDailyOrchestrator paperDailyOrchestrator;
+    private final PaperPerformanceService paperPerformanceService;
     public StartupRunner(ApplicationProperties applicationProperties,
                          MasterStockService masterStockService,
                          DailyPriceService dailyPriceService,
                          AngelSessionManager angelSessionManager,
                          AngelInstrumentService angelInstrumentService,
                          IndicatorService indicatorService,
-                         AnalysisService analysisService) {
+                         AnalysisService analysisService,
+                         PaperDailyOrchestrator paperDailyOrchestrator,
+                         PaperPerformanceService paperPerformanceService) {
         this.applicationProperties = applicationProperties;
         this.masterStockService = masterStockService;
         this.dailyPriceService = dailyPriceService;
@@ -36,6 +42,8 @@ public class StartupRunner implements CommandLineRunner {
         this.angelInstrumentService = angelInstrumentService;
         this.indicatorService = indicatorService;
         this.analysisService = analysisService;
+        this.paperDailyOrchestrator = paperDailyOrchestrator;
+        this.paperPerformanceService = paperPerformanceService;
     }
 
     @Override
@@ -89,6 +97,8 @@ public class StartupRunner implements CommandLineRunner {
                 analysisService.analyzeStocks();
 
             }
+            case PAPER_TRADING -> paperDailyOrchestrator.runDaily();
+            case PAPER_PERFORMANCE -> log.info("\n{}",paperPerformanceService.report().format());
         }
     }
 }

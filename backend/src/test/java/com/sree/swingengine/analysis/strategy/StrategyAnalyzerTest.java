@@ -120,9 +120,9 @@ class StrategyAnalyzerTest {
         assertThat(analyzer.analyze(fixture(), date.plusDays(1), date.plusDays(1), trend, momentum, risk).getStatus()).isEqualTo(Status.NOT_ELIGIBLE);
         assertThat(analyzer.analyze(fixture(), date, null, trend, momentum, risk).getStatus()).isEqualTo(Status.NOT_ELIGIBLE);
     }
-    @Test void globallyOldSnapshotIsNotEligibleBeyondSevenDays() {
-        assertThat(analyzer.analyze(fixture(), date.plusDays(7), date, trend, momentum, risk).getStatus()).isEqualTo(Status.DETECTED);
-        assertThat(analyzer.analyze(fixture(), date.plusDays(8), date, trend, momentum, risk).getStatus()).isEqualTo(Status.NOT_ELIGIBLE);
+    @Test void snapshotBecomesStaleAtTheNextExpectedExchangeSession() {
+        assertThat(analyzer.analyze(fixture(), date.plusDays(2), date, trend, momentum, risk).getStatus()).isEqualTo(Status.DETECTED);
+        assertThat(analyzer.analyze(fixture(), date.plusDays(3), date, trend, momentum, risk).getStatus()).isEqualTo(Status.NOT_ELIGIBLE);
     }
     @Test void sameDayAndNonTradingEvaluationDateUseStoredSession() {
         assertThat(run(fixture()).getStatus()).isEqualTo(Status.DETECTED);

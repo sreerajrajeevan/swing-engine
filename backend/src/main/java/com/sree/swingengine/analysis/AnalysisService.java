@@ -88,18 +88,23 @@ public class AnalysisService {
     public StockAnalysisResult analyze(Stock stock, java.time.LocalDate evaluationDate) {
         AnalysisContext context = contextFactory.build(stock, evaluationDate);
 
+        return analyze(context, evaluationDate, contextFactory.latestSession(evaluationDate));
+    }
+
+    /** Shared pipeline; caller must provide a causal context and an authoritative session. */
+    public StockAnalysisResult analyze(AnalysisContext context, java.time.LocalDate evaluationDate,
+                                       java.time.LocalDate latestSession) {
         TrendAnalysisResult trend = trendAnalyzer.analyze(context);
         var momentum = momentumAnalyzer.analyze(context);
         var volume = volumeAnalyzer.analyze(context);
         var risk = riskAnalyzer.analyze(context);
         OverallScoreResult overall = overallScoreCalculator.calculate(trend, momentum, volume, risk.getScore());
 
-        var latestSession = contextFactory.latestSession(evaluationDate);
         var strategy = strategyAnalyzer.analyze(context, evaluationDate, latestSession, trend, momentum, risk);
         var tradePlan = tradePlanner.plan(context, evaluationDate, latestSession, strategy, risk);
 
         return StockAnalysisResult.builder()
-                .stock(stock)
+                .stock(context.getStock())
                 .trend(trend)
                 .momentum(momentum)
                 .volume(volume)

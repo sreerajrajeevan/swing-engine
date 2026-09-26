@@ -53,3 +53,115 @@ tasks.register('validateStoredPlans', JavaExec) {
                 project.property('asOf')]
     }
 }
+
+// Opt-in bounded replay; all friction assumptions must be supplied explicitly.
+tasks.register('backtestStored', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    group = 'verification'
+    description = 'Bounded read-only Backtesting V1 replay of stored history'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/BacktestingValidation.java').absolutePath
+    doFirst {
+        def required = ['start', 'end', 'maxStocks', 'costMode', 'entryBps', 'exitBps', 'feeBps']
+        required.each { if (!project.hasProperty(it)) throw new GradleException("Explicit -P${it} is required") }
+        args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath] +
+                required.collect { project.property(it) }
+    }
+}
+
+// Read-only provenance audit, independent of Spring and external market APIs.
+tasks.register('auditHistoricalData', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/HistoricalDataAudit.java').absolutePath
+    args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath]
+    if (project.hasProperty('metadataOnly')) args 'metadata'
+}
+
+// Fixed predeclared validation; see docs/historical-validation-predeclared.md.
+tasks.register('validateHistoricalData', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/HistoricalValidation.java').absolutePath
+    args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath]
+}
+
+// Explicit evidence-backed price repair and causal indicator rebuild; no market refresh.
+tasks.register('repairAuthoritativeData', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    group = 'verification'
+    description = 'Apply the versioned authoritative repair manifest idempotently'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/RepairAuthoritativeData.java').absolutePath
+}
+
+// Read-only comparison with the versioned NSE equity-session calendar.
+tasks.register('auditNseCalendar', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    group = 'verification'
+    description = 'Audit stored historical rows against canonical NSE sessions'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/NseCalendarAudit.java').absolutePath
+    args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath]
+}
+
+// Locked chronological diagnostics: detailed TRAIN data, counts-only VALIDATION/HOLDOUT.
+tasks.register('diagnoseStrategyTrain', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    group = 'verification'
+    description = 'Run frozen Baseline V1 TRAIN diagnostics with locked holdout'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/StrategyDiagnostics.java').absolutePath
+    args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath]
+}
+
+// Four frozen TRAIN-derived gates, independently evaluated on VALIDATION only.
+// No configurable dates or holdout unlock. Does not start Spring or refresh data.
+tasks.register('validateFrozenCandidates', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/ValidateFrozenCandidates.java').absolutePath
+    args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath]
+}
+
+// TRAIN-only V2 research; DEVELOPMENT is the only initial access mode.
+tasks.register('trainV2Research', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/TrainV2Research.java').absolutePath
+    args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath,
+            project.findProperty('v2Phase') ?: 'development']
+}
+
+// Fixed DEVELOPMENT-only audit of Baseline V1 breakout setup and execution mechanics.
+tasks.register('auditDevelopmentBreakoutMechanics', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/DevelopmentBreakoutMechanics.java').absolutePath
+    args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath]
+}
+
+// Frozen Breakout V3: DEVELOPMENT first, then one separately claimed FORWARD-2 run.
+tasks.register('breakoutV3Research', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/BreakoutV3Research.java').absolutePath
+    args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath,
+            project.findProperty('v3Phase') ?: 'development']
+}

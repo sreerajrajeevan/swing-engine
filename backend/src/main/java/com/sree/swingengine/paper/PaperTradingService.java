@@ -1,0 +1,47 @@
+package com.sree.swingengine.paper;
+
+import com.sree.swingengine.analysis.AnalysisService;
+import com.sree.swingengine.analysis.risk.RiskStrength;
+import com.sree.swingengine.analysis.strategy.StrategyAnalysisResult.Setup;
+import com.sree.swingengine.repository.StockRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.util.*;
+
+@Slf4j @Service
+public class PaperTradingService {
+    private static final List<PaperSignalStatus> ACTIVE=List.of(PaperSignalStatus.WAITING_FOR_ENTRY,PaperSignalStatus.FILLED);
+    private final StockRepository stocks;private final AnalysisService analysis;private final PaperJournalService journalService;
+    private final PaperExecutionService execution;private final PaperSignalRepository signals;private final PaperTradingProperties properties;
+    public PaperTradingService(StockRepository stocks,AnalysisService analysis,PaperJournalService journalService,
+                               PaperExecutionService execution,PaperSignalRepository signals,PaperTradingProperties properties){
+        this.stocks=stocks;this.analysis=analysis;this.journalService=journalService;this.execution=execution;this.signals=signals;this.properties=properties;}
+
+    public PaperDailySummary processSession(LocalDate session){
+        Objects.requireNonNull(session);var journal=journalService.openOrGet(session);var profile=properties.accountProfile().orElse(null);
+        int ok=0,failed=0,newSignals=0,breakouts=0,pullbacks=0,actionable=0,riskUnavailable=0,stale=0;
+        var universe=stocks.findAll().stream().sorted(Comparator.comparing(s->s.getSymbol()==null?"":s.getSymbol())).toList();
+        for(var stock:universe){try{
+            var a=analysis.analyze(stock,session);ok++;
+            if(a.getRisk()==null||a.getRisk().getStrength()==RiskStrength.UNAVAILABLE){riskUnavailable++;continue;}
+            var p=a.getTradePlan();
+            if(p==null||p.getStatus()!=com.sree.swingengine.analysis.planning.TradePlan.Status.ACTIONABLE){
+                if(p!=null&&p.getInvalidationReason()!=null&&p.getInvalidationReason().contains("stale"))stale++;continue;}
+            var capture=journalService.capture(journal,a,profile);
+            if(capture.created()){actionable++;newSignals++;if(p.getSetup()==Setup.BREAKOUT)breakouts++;if(p.getSetup()==Setup.PULLBACK)pullbacks++;}
+        }catch(RuntimeException e){failed++;log.warn("Paper analysis failed for {} on {}",stock.getSymbol(),session,e);}}
+        int filled=0,targets=0,stops=0,expired=0,timeouts=0;
+        for(var signal:signals.findByStatusIn(ACTIVE).stream().filter(s->s.getStrategyVersion()==StrategyVersion.production()
+                &&!s.getEvaluationDate().isBefore(journal.getStartSession())&&!s.getEvaluationDate().isAfter(session)).toList()){
+            var u=execution.update(signal,session);
+            if(u.result()!=null&&u.before()==PaperSignalStatus.WAITING_FOR_ENTRY&&u.result().filled()
+                    &&session.equals(u.result().entryDate()))filled++;
+            if(u.before()!=u.after())switch(u.after()){
+                case TARGET_HIT->targets++;case STOPPED->stops++;case ENTRY_EXPIRED->expired++;case TIMEOUT->timeouts++;default->{} }
+        }
+        journalService.markProcessed(journal,session);
+        return new PaperDailySummary(session,universe.size(),ok,failed,newSignals,breakouts,pullbacks,actionable,
+                filled,targets,stops,expired,timeouts,(int)signals.countByStatusIn(ACTIVE),riskUnavailable,stale);
+    }
+}

@@ -140,11 +140,11 @@ class TradePlannerTest {
         var p=planner.plan(c,date,date,strategy(c),RiskAnalysisResult.builder().strength(RiskStrength.UNAVAILABLE).build());
         assertThat(p.getStatus()).isEqualTo(UNAVAILABLE); assertThat(p.getEntryPrice()).isNull();
     }
-    @Test void staleSymbolAndGloballyOldDataAreBlocked() {
+    @Test void staleSymbolAndMissedExpectedExchangeSessionAreBlocked() {
         var c=fixture(false);
         assertThat(planner.plan(c,date.plusDays(1),date.plusDays(1),strategy(c),risk).getStatus()).isEqualTo(NOT_ACTIONABLE);
-        assertThat(planner.plan(c,date.plusDays(8),date,reference(BREAKOUT,date.plusDays(8)),risk).getStatus()).isEqualTo(NOT_ACTIONABLE);
-        assertThat(planner.plan(c,date.plusDays(7),date,reference(BREAKOUT,date.plusDays(7)),risk).getStatus()).isEqualTo(ACTIONABLE);
+        assertThat(planner.plan(c,date.plusDays(3),date,reference(BREAKOUT,date.plusDays(3)),risk).getStatus()).isEqualTo(NOT_ACTIONABLE);
+        assertThat(planner.plan(c,date.plusDays(2),date,reference(BREAKOUT,date.plusDays(2)),risk).getStatus()).isEqualTo(ACTIONABLE);
     }
     @Test void inactiveAndZeroVolumeAreBlockedIndependentlyOfStrategyReference() {
         var c=fixture(false); var s=strategy(c); c.getStock().setActive(false);

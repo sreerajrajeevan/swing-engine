@@ -26,16 +26,6 @@ public class SupertrendCalculator {
         List<BigDecimal> atr =
                 atrCalculator.calculate(prices, period);
 
-// Print last 20 ATR values
-        for (int i = Math.max(0, atr.size() - 20); i < atr.size(); i++) {
-            if (atr.get(i) != null) {
-                System.out.println(
-                        prices.get(i).getTradingDate()
-                                + " ATR=" + atr.get(i)
-                );
-            }
-        }
-
         List<BigDecimal> basicUpperBand = new ArrayList<>();
         List<BigDecimal> basicLowerBand = new ArrayList<>();
 
@@ -64,12 +54,6 @@ public class SupertrendCalculator {
                     hl2.subtract(atrMultiplier)
             );
         }
-        System.out.println("Basic Upper Last : "
-                + basicUpperBand.get(basicUpperBand.size() - 1));
-
-        System.out.println("Basic Lower Last : "
-                + basicLowerBand.get(basicLowerBand.size() - 1));
-
         // Final bands and trend logic will be added next.
         List<BigDecimal> finalUpperBand = new ArrayList<>();
         List<BigDecimal> finalLowerBand = new ArrayList<>();
@@ -119,12 +103,6 @@ public class SupertrendCalculator {
             }
         }
 
-        System.out.println("Final Upper Last : "
-                + finalUpperBand.get(finalUpperBand.size() - 1));
-
-        System.out.println("Final Lower Last : "
-                + finalLowerBand.get(finalLowerBand.size() - 1));
-
         List<BigDecimal> supertrend = new ArrayList<>();
         List<String> direction = new ArrayList<>();
         boolean isUpTrend = false;
@@ -172,29 +150,7 @@ public class SupertrendCalculator {
                 direction.add("SELL");
             }
 
-            System.out.println(
-                    prices.get(i).getTradingDate()
-                            + " Close=" + close
-                            + " Upper=" + currentUpper
-                            + " Lower=" + currentLower
-                            + " Trend=" + (isUpTrend ? "BUY" : "SELL")
-                            + " ST=" + supertrend.get(i)
-            );
-            System.out.println(
-                    prices.get(i).getTradingDate()
-                            + " Close=" + prices.get(i).getClose()
-                            + " BU=" + basicUpperBand.get(i)
-                            + " BL=" + basicLowerBand.get(i)
-                            + " FU=" + finalUpperBand.get(i)
-                            + " FL=" + finalLowerBand.get(i)
-            );
         }
-
-        System.out.println("Supertrend Last : "
-                + supertrend.get(supertrend.size() - 1));
-
-        System.out.println("Direction Last  : "
-                + direction.get(direction.size() - 1));
 
         return SupertrendResult.builder()
                 .supertrend(supertrend)

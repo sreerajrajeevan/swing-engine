@@ -7,6 +7,8 @@ import com.sree.swingengine.analysis.risk.RiskAnalysisResult;
 import com.sree.swingengine.analysis.risk.RiskStrength;
 import com.sree.swingengine.entity.DailyPrice;
 import com.sree.swingengine.entity.DailyIndicator;
+import com.sree.swingengine.market.calendar.NseTradingCalendar;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -16,6 +18,13 @@ import static com.sree.swingengine.analysis.strategy.StrategyAnalysisResult.*;
 
 @Component
 public class StrategyAnalyzer {
+    private final NseTradingCalendar calendar;
+
+    public StrategyAnalyzer() { this(NseTradingCalendar.loadDefault()); }
+
+    @Autowired
+    public StrategyAnalyzer(NseTradingCalendar calendar) { this.calendar = Objects.requireNonNull(calendar); }
+
     /** Confirmations must be computed from this same as-of context, as AnalysisService does. */
     public StrategyAnalysisResult analyze(AnalysisContext context, LocalDate evaluationDate,
             LocalDate latestSession, TrendAnalysisResult trend, MomentumAnalysisResult momentum,
@@ -30,8 +39,7 @@ public class StrategyAnalyzer {
                 && (context.getCurrentPrice().getVolume() == null || context.getCurrentPrice().getVolume() <= 0))
             return empty(Status.NOT_ELIGIBLE, evaluationDate, tradingDate, "No traded volume on evaluation session");
         if (evaluationDate == null || latestSession == null || latestSession.isAfter(evaluationDate)
-                || latestSession.isBefore(evaluationDate.minusDays(MAX_SESSION_AGE_DAYS))
-                || !latestSession.equals(tradingDate))
+                || !latestSession.equals(tradingDate) || !isLatestExpectedSession(latestSession, evaluationDate))
             return empty(Status.NOT_ELIGIBLE, evaluationDate, tradingDate, "Missing or stale price session");
         if (context.getPriceHistory() == null || context.getIndicatorHistory() == null)
             return empty(Status.NOT_ELIGIBLE, evaluationDate, tradingDate, "Required history missing");
@@ -109,6 +117,11 @@ public class StrategyAnalyzer {
                     "Rising EMA20/50, prior 1–3 ATR retracement to support, recovery above prior high and EMA20");
         }
         return select(breakout, pullback, evaluationDate, tradingDate);
+    }
+
+    private boolean isLatestExpectedSession(LocalDate latestSession, LocalDate evaluationDate) {
+        try { return calendar.isLatestExpectedSession(latestSession, evaluationDate); }
+        catch (IllegalArgumentException outsideCoverage) { return false; }
     }
 
     /** Higher setup quality wins; exact ties favor BREAKOUT. */

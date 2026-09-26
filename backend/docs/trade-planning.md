@@ -23,10 +23,9 @@ ATR14, and a detected Strategy reference matching the evaluation and trading dat
 Invalid/missing/duplicate required history => UNAVAILABLE; invalid long price relationships =>
 NOT_ACTIONABLE. A rejected calculated plan retains its levels for inspection.
 
-The symbol date must equal the latest stored market-wide date <= evaluation cutoff. A new
-conservative shared guard rejects that reference when it is more than **7 calendar days** old.
-This bounds global staleness but is not an exchange calendar: missing sessions within the grace
-period can escape detection and an unusually long exchange closure can be falsely rejected.
+The symbol date must equal the canonical latest NSE equity session on or before the evaluation
+cutoff. Missing an expected exchange session is stale, while weekends, holidays, and long official
+closures correctly retain the preceding session.
 `active=false` and zero volume are available suspension proxies; no live suspension feed exists.
 An unflagged suspension with a previously traded bar on the reference session is unknowable here.
 

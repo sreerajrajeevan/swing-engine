@@ -1,0 +1,27 @@
+package com.sree.swingengine.paper;
+
+import com.sree.swingengine.market.DailyPriceService;
+import com.sree.swingengine.market.calendar.CompletedNseSessionSelector;
+import com.sree.swingengine.market.indicator.IndicatorService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+@Slf4j @Service
+public class PaperDailyOrchestrator {
+    private final DailyPriceService prices;private final IndicatorService indicators;private final CompletedNseSessionSelector sessions;
+    private final PaperTradingService paper;private final PaperTradingProperties properties;
+    public PaperDailyOrchestrator(DailyPriceService prices,IndicatorService indicators,CompletedNseSessionSelector sessions,
+                                  PaperTradingService paper,PaperTradingProperties properties){
+        this.prices=prices;this.indicators=indicators;this.sessions=sessions;this.paper=paper;this.properties=properties;}
+    public PaperDailySummary runDaily(){
+        if(!properties.isEnabled())throw new IllegalStateException("Paper trading is disabled; set paper.trading.enabled=true explicitly");
+        if(properties.getEnabledFromSession()==null)
+            throw new IllegalStateException("Set paper.trading.enabled-from-session to the first genuinely prospective NSE session");
+        // Angel One cannot currently prove same-day finality, so this orchestration fails closed to the prior confirmed session.
+        var target=sessions.select(date->false);
+        if(target.isBefore(properties.getEnabledFromSession()))
+            throw new IllegalStateException("Paper journal is not enabled until "+properties.getEnabledFromSession());
+        prices.loadDailyPrices(false);indicators.calculateIndicators();
+        var summary=paper.processSession(target);log.info("\n{}",summary.format());return summary;
+    }
+}

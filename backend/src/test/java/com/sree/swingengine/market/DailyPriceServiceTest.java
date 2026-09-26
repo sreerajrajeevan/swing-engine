@@ -1,6 +1,7 @@
 package com.sree.swingengine.market;
 
 import com.sree.swingengine.entity.*;
+import com.sree.swingengine.market.calendar.*;
 import com.sree.swingengine.market.client.angel.AngelOneClient;
 import com.sree.swingengine.market.client.angel.dto.AngelHistoricalCandleResponse;
 import com.sree.swingengine.market.mapper.CandleMapper;
@@ -16,9 +17,14 @@ class DailyPriceServiceTest {
     AngelOneClient client = mock(AngelOneClient.class);
     StockRepository stocks = mock(StockRepository.class);
     DailyPriceRepository prices = mock(DailyPriceRepository.class);
-    DailyPriceService service = new DailyPriceService(client, stocks, prices, new CandleMapper());
+    NseTradingCalendar calendar = NseTradingCalendar.loadDefault();
+    DailyPriceService service = serviceAt("2026-09-24T09:00:00Z");
+    DailyPriceService serviceAt(String instant) {
+        return new DailyPriceService(client, stocks, prices, new CandleMapper(), calendar,
+                new CompletedNseSessionSelector(calendar, Clock.fixed(Instant.parse(instant), ZoneOffset.UTC)));
+    }
     Stock stock = Stock.builder().symbol("TEST").symbolToken("123").build();
-    LocalDate yesterday = LocalDate.now(ZoneId.of("Asia/Kolkata")).minusDays(1);
+    LocalDate yesterday = LocalDate.of(2026,9,23);
 
     @BeforeEach void setup() {
         when(stocks.findAll()).thenReturn(List.of(stock));
@@ -80,5 +86,32 @@ class DailyPriceServiceTest {
         when(prices.findByStockAndTradingDate(stock,yesterday)).thenReturn(Optional.of(DailyPrice.builder().tradingDate(yesterday).build()));
         service.loadDailyPrices(true);
         verify(prices).saveAll(argThat(rows -> !rows.iterator().hasNext()));
+    }
+    @Test void afterCloseWithoutSourceFinalityRequestsOnlyPreviousSession() {
+        response(true,List.of(candle(yesterday)));
+        serviceAt("2026-09-24T12:00:00Z").loadDailyPrices(false);
+        verify(client).downloadHistoricalCandles("123",yesterday,yesterday);
+        verify(prices).saveAll(argThat(rows -> rows.iterator().next().getTradingDate().equals(yesterday)));
+    }
+    @Test void sourceConfirmedCompleteCurrentDayCanBeAppendedAfterClose() {
+        var today=yesterday.plusDays(1);
+        when(client.isDailySessionFinal("123",today)).thenReturn(true);
+        response(true,List.of(candle(yesterday),candle(today)));
+        serviceAt("2026-09-24T12:00:00Z").loadDailyPrices(false);
+        verify(client).downloadHistoricalCandles("123",yesterday,today);
+        verify(prices).saveAll(argThat(rows -> {
+            var list=new ArrayList<DailyPrice>();rows.forEach(list::add);
+            return list.size()==2 && list.getLast().getTradingDate().equals(today);
+        }));
+    }
+    @Test void configuredAngelAdapterCannotClaimFinalityFromClockAlone() {
+        var adapter=new AngelOneClient(null,null,null,null);
+        org.assertj.core.api.Assertions.assertThat(adapter.isDailySessionFinal("123",yesterday.plusDays(1))).isFalse();
+    }
+    @Test void rejectsNonSessionRowsInsideRequestedRange() {
+        when(prices.findTopByStockOrderByTradingDateDesc(stock)).thenReturn(Optional.of(
+                DailyPrice.builder().tradingDate(LocalDate.of(2026,9,18)).build()));
+        response(true,List.of(candle(LocalDate.of(2026,9,19))));
+        service.loadDailyPrices(false);verify(prices,never()).saveAll(any());
     }
 }

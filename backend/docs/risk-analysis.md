@@ -2,6 +2,10 @@
 
 Risk scores observed daily-price volatility suitability from 0–100: higher means lower observed volatility risk. This is neither a probability of profit nor a measure of complete investment risk, trade permission, direction, or liquidity. No strategy, entry, stop, target, position sizing, or backtesting engine is included.
 
+The later [corporate-action and NSE calendar integrity phase](corporate-action-calendar-data-integrity.md)
+supersedes this document's original no-calendar/no-action-catalog assumptions. Scoring thresholds
+remain unchanged.
+
 ## Formulas and unchanged scoring thresholds
 
 | Component | Metric | Inclusive upper limits → points |
@@ -27,12 +31,16 @@ The 50/25/25 allocation and scoring thresholds remain **heuristics**, unchanged 
 - Dated, valid current OHLC and a positive same-date ATR14; at least 20 distinct strictly prior sessions.
 - OHLC must be positive, finite in double representation, and low ≤ open/close ≤ high. All supplied prior OHLC and dates must be valid and unique because they are treated as ATR source history.
 - Callers must supply the complete available price prefix used to produce ATR. `AnalysisContextFactory` currently loads full history. Truncating the prefix can hide an older contaminated ATR source; there is no persisted ATR provenance to detect this.
-- Risk sorts a copy and ignores dated future and same-date history copies. The current bar is authoritative. Undated/null history cannot be assigned to a safe window and is rejected. Weekend/holiday date gaps are allowed; missing exchange sessions cannot be detected without a calendar.
+- Risk sorts a copy and ignores dated future and same-date history copies. The current bar is authoritative. Undated/null history cannot be assigned to a safe window and is rejected. Session freshness now uses the versioned NSE calendar.
 - Risk for T uses only bars dated ≤ T and ATR dated T. `IndicatorService`, `TrueRangeCalculator`, `WilderSmoothingCalculator` and `AtrCalculator` were inspected; their ATR path is causal. Prefix tests compare full-series ATR at T with recomputation through T, and confirm future history cannot change risk.
 - T's close/high/low are only known after the session closes. This is an end-of-day score, not a same-session entry signal. The current loader can request today's candle; ingestion has no completed-session marker, so callers must wait for the completed daily candle.
 - The historical audit joins ATR on the exact stock/date, feeds strict prefixes, and caps dates at an explicit as-of date. It uses today's database snapshot, not archived data vintages. Later vendor revisions and retroactive corporate-action adjustments mean this is not proof of point-in-time data availability.
 
-## Corporate-action policy
+## Earlier corporate-action policy (superseded 2026-09-24)
+
+The following records the conservative policy used for the earlier audit. The current verified-action
+segmentation, exact HEG repair, and remaining limitations are documented in
+[corporate-action-calendar-data-integrity.md](corporate-action-calendar-data-integrity.md).
 
 `AngelOneClient` requests NSE ONE_DAY candles. `CandleMapper` copies their OHLCV directly; `DailyPriceService` performs no adjustment. `DailyPrice` and `DailyIndicator` contain no adjustment factors, action calendar, verification flag or source vintage. No reliable machine-readable action information exists in the project.
 

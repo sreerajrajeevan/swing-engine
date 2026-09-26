@@ -5,6 +5,8 @@ import com.sree.swingengine.analysis.risk.RiskAnalysisResult;
 import com.sree.swingengine.analysis.risk.RiskStrength;
 import com.sree.swingengine.analysis.strategy.StrategyAnalysisResult;
 import com.sree.swingengine.entity.DailyPrice;
+import com.sree.swingengine.market.calendar.NseTradingCalendar;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -17,6 +19,13 @@ import static com.sree.swingengine.analysis.strategy.StrategyRules.*;
 /** Produces conditional next-session candidates, never fills or another analysis score. */
 @Component
 public class TradePlanner {
+    private final NseTradingCalendar calendar;
+
+    public TradePlanner() { this(NseTradingCalendar.loadDefault()); }
+
+    @Autowired
+    public TradePlanner(NseTradingCalendar calendar) { this.calendar = Objects.requireNonNull(calendar); }
+
     /** Strategy and risk must originate from this same as-of context. */
     public TradePlan plan(AnalysisContext c, LocalDate evaluationDate, LocalDate latestSession,
                           StrategyAnalysisResult strategy, RiskAnalysisResult risk) {
@@ -32,8 +41,7 @@ public class TradePlanner {
         if (!Boolean.TRUE.equals(c.getStock().getActive()))
             return reject(out, NOT_ACTIONABLE, "Inactive or unknown stock eligibility");
         if (evaluationDate == null || latestSession == null || latestSession.isAfter(evaluationDate)
-                || latestSession.isBefore(evaluationDate.minusDays(MAX_SESSION_AGE_DAYS))
-                || !latestSession.equals(date))
+                || !latestSession.equals(date) || !isLatestExpectedSession(latestSession, evaluationDate))
             return reject(out, NOT_ACTIONABLE, "Missing or stale price session");
         if (strategy == null) return reject(out, UNAVAILABLE, "Strategy unavailable");
         if (strategy.getStatus() != StrategyAnalysisResult.Status.DETECTED
@@ -125,6 +133,11 @@ public class TradePlanner {
                 : reward1.compareTo(distance.multiply(MIN_REWARD_RISK)) < 0 ? "Target 1 reward/risk below 1.50" : null;
         return out.status(invalid == null ? ACTIONABLE : NOT_ACTIONABLE).invalidationReason(invalid)
                 .calculationBreakdown(Collections.unmodifiableMap(details)).reasons(List.copyOf(reasons)).build();
+    }
+
+    private boolean isLatestExpectedSession(LocalDate latestSession, LocalDate evaluationDate) {
+        try { return calendar.isLatestExpectedSession(latestSession, evaluationDate); }
+        catch (IllegalArgumentException outsideCoverage) { return false; }
     }
     private TradePlan reject(TradePlan.TradePlanBuilder out, TradePlan.Status status, String reason) {
         return out.status(status).invalidationReason(reason).reasons(List.of(reason)).build();
