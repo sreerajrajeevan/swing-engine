@@ -1,0 +1,15 @@
+{
+  "hypothesis_id": "BREAKOUT-V5-CONTINUATION-SAMPLE-LIMITED-V1",
+  "status": "SAMPLE_LIMITED_NOT_SELECTED",
+  "selection_gates": "unchanged from protocol.md",
+  "confirmation": "CONTINUATION",
+  "rules": "BASE_20D_TRAILING_5D_MIN_3ATR_MAX_2_SEPARATED_BASE_TOUCHES_025ATR_T1_CONFIRM_CLOSE_ABOVE_SIGNAL_HIGH_T2_ACTUAL_OPEN_ABOVE_RESISTANCE_STOP025_1TO3ATR_TARGET2R3R_OVERHEAD60_MIN15R_COST5_5_10_HOLD20",
+  "original_dataset": "NSE-RESEARCH-2023PREFIX-V1",
+  "original_dataset_manifest_sha256": "d47f50a9844f3c65b117a7fd03d58007b6744fb6459813fb77408303ca9ec6c3",
+  "implementation_sha256": "78561a6f29b47540858cd42491d856311ccc45929d11051a1f20934e34337a1d",
+  "protocol_sha256": "03bdd713caa84c92102e588d2c26f51597b2233560ac3926175d5d1a2b9f83a9",
+  "pre_outcome_source_lock_sha256": "fa84ee72863aab19bb08774ce67e0d0d15b4691270c11fac0b5f1a04c28d76c2",
+  "development_result_sha256": "85d32987c346e4b51ef2fe9ea4aacc436df024a501d9e757d526ea004c0028b9",
+  "frozen_before_2023_strategy_outcomes": true,
+  "note": "Preserved for a later independent confirmation. This freeze does not select or promote the hypothesis and does not relax any V5 gate."
+}
