@@ -34,15 +34,15 @@ jobs:
         working-directory: backend
         shell: bash
     steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
       - name: Require the development branch
         run: |
           if [[ "$GITHUB_REF" != "refs/heads/build-with-ai" ]]; then
             echo "::error title=Wrong branch::Run this preparation workflow on build-with-ai only."
             exit 1
           fi
-
-      - name: Check out selected branch
-        uses: actions/checkout@v4
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
