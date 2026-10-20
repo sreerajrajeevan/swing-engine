@@ -10,6 +10,7 @@ import com.sree.swingengine.repository.DailyPriceRepository;
 import com.sree.swingengine.repository.StockRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -28,6 +29,9 @@ public class DailyPriceService {
     private final CandleMapper candleMapper;
     private final NseTradingCalendar tradingCalendar;
     private final CompletedNseSessionSelector sessionSelector;
+    /** Optional bound for a fresh operational database; unset preserves the existing five-year bootstrap. */
+    @Value("${marketdata.initial-lookback-days:0}")
+    private int initialLookbackDays;
 
     public DailyPriceService(AngelOneClient angelOneClient, StockRepository stockRepository,
             DailyPriceRepository dailyPriceRepository, CandleMapper candleMapper) {
@@ -135,7 +139,9 @@ public class DailyPriceService {
                         .getTradingDate()
                         .plusDays(1);
             } else {
-                fromDate = toDate.minusYears(5);
+                fromDate = initialLookbackDays > 0
+                        ? toDate.minusDays(initialLookbackDays)
+                        : toDate.minusYears(5);
             }
         }
 
