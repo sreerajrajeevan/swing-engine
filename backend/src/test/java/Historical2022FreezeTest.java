@@ -2,6 +2,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sree.swingengine.backtest.data.FrozenResearchDataset;
 import com.sree.swingengine.market.calendar.NseTradingCalendar;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 import java.nio.file.*;
 import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.*;
@@ -10,6 +11,8 @@ class Historical2022FreezeTest {
  static final String PIN="70858ecbde60a1c876d446414dfb469c426976f0bb918b77f6d76dd304ffffe4";
 
  @Test void frozenManifestPayloadSourcesAndBoundariesVerify() throws Exception {
+  Assumptions.assumeTrue(Files.exists(FreezeResearchDataset2022.ROOT.resolve("manifest.json")),
+          "Frozen historical snapshots are intentionally kept outside the public source repository");
   FreezeResearchDataset2022.verify(FreezeResearchDataset2022.ROOT,PIN,Path.of("."));
   var manifest=new ObjectMapper().readTree(FreezeResearchDataset2022.ROOT.resolve("manifest.json").toFile());
   assertThat(manifest.path("confirmation_start").asText()).isEqualTo("2023-01-03");
