@@ -1,0 +1,195 @@
+name: BASELINE_V1 paper trading (manual only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Validate only, initialize a new cloud database, or run one prospective paper cycle
+        required: true
+        type: choice
+        default: validate-only
+        options:
+          - validate-only
+          - bootstrap-operational-data
+          - manual-paper-cycle
+      confirm_paper_cycle:
+        description: Required confirmation before the manual PAPER_TRADING mode can run
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baseline-v1-paper-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  manual-operation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    steps:
+      - name: Require the development branch
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/build-with-ai" ]]; then
+            echo "::error title=Wrong branch::Run this preparation workflow on build-with-ai only."
+            exit 1
+          fi
+
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run full test and check suite
+        run: ./gradlew test check
+
+      - name: Test automation preflight rules
+        run: python3 -m unittest discover -s tools/tests -p 'test_paper_preflight.py' -v
+
+      - name: Prepare empty cloud schema
+        if: ${{ inputs.operation == 'bootstrap-operational-data' }}
+        env:
+          SPRING_PROFILES_ACTIVE: paper-bootstrap
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in PAPER_BOOTSTRAP_DB_URL PAPER_BOOTSTRAP_DB_USERNAME PAPER_BOOTSTRAP_DB_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then echo "::error title=Missing secret::Set $name in repository Actions secrets."; exit 1; fi
+          done
+          if [[ "$PAPER_BOOTSTRAP_DB_URL" != *"sslmode=require"* ]]; then
+            echo "::error title=TLS required::PAPER_BOOTSTRAP_DB_URL must include sslmode=require."; exit 1
+          fi
+          ./gradlew bootRun --args='--application.mode=NONE'
+
+      - name: Load current stock universe into the new cloud database
+        if: ${{ inputs.operation == 'bootstrap-operational-data' }}
+        env:
+          SPRING_PROFILES_ACTIVE: paper-bootstrap
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+        run: ./gradlew bootRun --args='--application.mode=LOAD_NIFTY500'
+
+      - name: Attach Angel One symbol tokens
+        if: ${{ inputs.operation == 'bootstrap-operational-data' }}
+        env:
+          SPRING_PROFILES_ACTIVE: paper-bootstrap
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
+        run: |
+          set -euo pipefail
+          for name in ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET ANGEL_CLIENT_PUBLIC_IP; do
+            if [[ -z "${!name:-}" ]]; then echo "::error title=Missing secret::Set $name in repository Actions secrets."; exit 1; fi
+          done
+          ./gradlew bootRun --args='--application.mode=SYNC_SYMBOL_TOKENS'
+
+      - name: Seed bounded price and indicator warmup
+        if: ${{ inputs.operation == 'bootstrap-operational-data' }}
+        env:
+          SPRING_PROFILES_ACTIVE: paper-bootstrap
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
+        run: |
+          set -euo pipefail
+          for name in ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET ANGEL_CLIENT_PUBLIC_IP; do
+            if [[ -z "${!name:-}" ]]; then echo "::error title=Missing secret::Set $name in repository Actions secrets."; exit 1; fi
+          done
+          ./gradlew bootRun --args='--application.mode=DATA_REFRESH'
+
+      - name: Preflight current NSE date and cutoff
+        id: preflight
+        if: ${{ inputs.operation == 'manual-paper-cycle' && inputs.confirm_paper_cycle }}
+        run: python3 tools/paper_preflight.py --calendar src/main/resources/market-data/nse-equity-sessions-2022-2026.csv --write-env "$GITHUB_ENV"
+
+      - name: Require runtime and market-data secrets with TLS
+        if: ${{ inputs.operation == 'manual-paper-cycle' && inputs.confirm_paper_cycle }}
+        env:
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
+        run: |
+          set -euo pipefail
+          for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET ANGEL_CLIENT_PUBLIC_IP; do
+            if [[ -z "${!name:-}" ]]; then echo "::error title=Missing secret::Set $name in repository Actions secrets."; exit 1; fi
+          done
+          if [[ "$PAPER_DB_URL" != *"sslmode=require"* ]]; then
+            echo "::error title=TLS required::PAPER_DB_URL must include sslmode=require."; exit 1
+          fi
+
+      - name: Recheck cutoff and run one prospective BASELINE_V1 paper cycle
+        id: paper
+        if: ${{ inputs.operation == 'manual-paper-cycle' && inputs.confirm_paper_cycle }}
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
+        run: |
+          set -euo pipefail
+          python3 tools/paper_preflight.py --calendar src/main/resources/market-data/nse-equity-sessions-2022-2026.csv --expect-session "$PAPER_EVALUATION_SESSION"
+          ./gradlew bootRun --args="--application.mode=PAPER_TRADING --paper.trading.enabled=true --paper.trading.enabled-from-session=$PAPER_EVALUATION_SESSION --paper.trading.schedule-enabled=false" 2>&1 | tee "$RUNNER_TEMP/paper-cycle.log"
+
+      - name: Write safe run summary
+        if: always()
+        env:
+          OPERATION: ${{ inputs.operation }}
+          CONFIRM_PAPER_CYCLE: ${{ inputs.confirm_paper_cycle }}
+          JOB_RESULT: ${{ job.status }}
+          PAPER_STEP_RESULT: ${{ steps.paper.outcome }}
+        run: |
+          {
+            echo "## BASELINE_V1 paper automation preparation"
+            echo "- Branch: ${GITHUB_REF_NAME}"
+            echo "- Requested operation: ${OPERATION}"
+            echo "- Workflow result: ${JOB_RESULT}"
+            echo "- PAPER_TRADING step: ${PAPER_STEP_RESULT:-not run}"
+            if [[ "${OPERATION}" == "manual-paper-cycle" && "${CONFIRM_PAPER_CYCLE}" != "true" ]]; then
+              echo "- Paper cycle: NOT RUN (confirmation was false)."
+            elif [[ -f "$RUNNER_TEMP/paper-cycle.log" ]]; then
+              echo "- Paper cycle result:"
+              sed -n '/PAPER TRADING DAILY SUMMARY/,$p' "$RUNNER_TEMP/paper-cycle.log" | head -20
+            elif [[ "${OPERATION}" == "bootstrap-operational-data" ]]; then
+              echo "- Bootstrap: completed or failed in the step logs; paper trading was not invoked."
+            else
+              echo "- Paper cycle: NOT RUN."
+            fi
+            echo "- Automatic schedule: disabled; this workflow has no schedule trigger."
+            echo "- Credentials: never printed in this summary."
+          } >> "$GITHUB_STEP_SUMMARY"
