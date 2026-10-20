@@ -1,0 +1,897 @@
+{
+  "accessible_period": [
+    {
+      "first_accessible_eligible_session": "2016-01-07",
+      "last_accessible_eligible_session": "2023-01-02"
+    }
+  ],
+  "action_source_classifications": [
+    {
+      "observations": 566,
+      "source_classification": "THIRD_PARTY_ACTION_HINT",
+      "upstream_source": "api"
+    },
+    {
+      "observations": 8,
+      "source_classification": "THIRD_PARTY_ACTION_HINT",
+      "upstream_source": "manual"
+    },
+    {
+      "observations": 2085,
+      "source_classification": "THIRD_PARTY_ACTION_HINT",
+      "upstream_source": "pr"
+    },
+    {
+      "observations": 219,
+      "source_classification": "PRICE_INFERRED_DIAGNOSTIC_ONLY",
+      "upstream_source": "price"
+    },
+    {
+      "observations": 2,
+      "source_classification": "THIRD_PARTY_ACTION_HINT",
+      "upstream_source": "ref"
+    },
+    {
+      "observations": 24371,
+      "source_classification": "THIRD_PARTY_ACTION_HINT",
+      "upstream_source": "seed"
+    }
+  ],
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V2",
+  "fingerprint": "864e79d273787780108376e9fa7324e4add9300f919a1f6cc31830a306b1ecf2",
+  "notes": [
+    "Inactive/disappearing identity segments are not verified delistings.",
+    "Coverage gaps are calendar-day diagnostics, not canonical missing-session certification.",
+    "No strategy outcomes were queried; protected raw samples are omitted."
+  ],
+  "unexplained_unprotected_discontinuity_samples": [
+    {
+      "close_ratio": "0.03373292444940061333",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.03624198494563702258",
+      "prior_close": "179.350000000000",
+      "prior_date": "2022-01-12",
+      "raw_close": "6.050000000000",
+      "raw_open": "6.500000000000",
+      "same_identity": false,
+      "symbol": "SBC",
+      "trade_date": "2022-03-29"
+    },
+    {
+      "close_ratio": "0.05244381020335354977",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.05434653347603757878",
+      "prior_close": "420.450000000000",
+      "prior_date": "2024-02-07",
+      "raw_close": "22.050000000000",
+      "raw_open": "22.850000000000",
+      "same_identity": false,
+      "symbol": "LAL",
+      "trade_date": "2024-05-13"
+    },
+    {
+      "close_ratio": "0.06198558210819095192",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.06198558210819095192",
+      "prior_close": "880.850000000000",
+      "prior_date": "2019-08-05",
+      "raw_close": "54.600000000000",
+      "raw_open": "54.600000000000",
+      "same_identity": true,
+      "symbol": "GFLLIMITED",
+      "trade_date": "2019-08-22"
+    },
+    {
+      "close_ratio": "0.06543916397113709878",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.06543916397113709878",
+      "prior_close": "401.900000000000",
+      "prior_date": "2021-10-13",
+      "raw_close": "26.300000000000",
+      "raw_open": "26.300000000000",
+      "same_identity": false,
+      "symbol": "DRCSYSTEMS",
+      "trade_date": "2022-08-08"
+    },
+    {
+      "close_ratio": "0.11111111111111111111",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.07936507936507936508",
+      "prior_close": "3.150000000000",
+      "prior_date": "2017-04-24",
+      "raw_close": "0.350000000000",
+      "raw_open": "0.250000000000",
+      "same_identity": true,
+      "symbol": "INTEGRA",
+      "trade_date": "2019-12-23"
+    },
+    {
+      "close_ratio": "0.08940122740089567092",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.08940122740089567092",
+      "prior_close": "301.450000000000",
+      "prior_date": "2020-01-20",
+      "raw_close": "26.950000000000",
+      "raw_open": "26.950000000000",
+      "same_identity": true,
+      "symbol": "SUVEN",
+      "trade_date": "2020-02-03"
+    },
+    {
+      "close_ratio": "0.09052453468697123519",
+      "mechanical_ratio_hint": "PRICE_RATIO_0.1",
+      "open_ratio": "0.09503666102650874224",
+      "prior_close": "177.300000000000",
+      "prior_date": "2021-06-08",
+      "raw_close": "16.050000000000",
+      "raw_open": "16.850000000000",
+      "same_identity": false,
+      "symbol": "KARDA",
+      "trade_date": "2021-09-13"
+    },
+    {
+      "close_ratio": "0.09954519249247325604",
+      "mechanical_ratio_hint": "PRICE_RATIO_0.1",
+      "open_ratio": "0.10202207844895693208",
+      "prior_close": "468.330000000000",
+      "prior_date": "2024-02-01",
+      "raw_close": "46.620000000000",
+      "raw_open": "47.780000000000",
+      "same_identity": false,
+      "symbol": "HDFCNIFBAN",
+      "trade_date": "2024-02-02"
+    },
+    {
+      "close_ratio": "0.09987215351704408805",
+      "mechanical_ratio_hint": "PRICE_RATIO_0.1",
+      "open_ratio": "0.10378349641143782990",
+      "prior_close": "790.010000000000",
+      "prior_date": "2024-02-01",
+      "raw_close": "78.900000000000",
+      "raw_open": "81.990000000000",
+      "same_identity": false,
+      "symbol": "HDFCSENSEX",
+      "trade_date": "2024-02-02"
+    },
+    {
+      "close_ratio": "0.10064984905081103208",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.11896842859335823569",
+      "prior_close": "195.430000000000",
+      "prior_date": "2024-02-29",
+      "raw_close": "19.670000000000",
+      "raw_open": "23.250000000000",
+      "same_identity": false,
+      "symbol": "LOWVOLIETF",
+      "trade_date": "2024-03-01"
+    },
+    {
+      "close_ratio": "0.10164006766198426123",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.11987938515849084357",
+      "prior_close": "135.970000000000",
+      "prior_date": "2024-02-29",
+      "raw_close": "13.820000000000",
+      "raw_open": "16.300000000000",
+      "same_identity": false,
+      "symbol": "NV20IETF",
+      "trade_date": "2024-03-01"
+    },
+    {
+      "close_ratio": "0.10253567296567682221",
+      "mechanical_ratio_hint": "PRICE_RATIO_0.1",
+      "open_ratio": "0.10166795217894330891",
+      "prior_close": "207.440000000000",
+      "prior_date": "2024-02-29",
+      "raw_close": "21.270000000000",
+      "raw_open": "21.090000000000",
+      "same_identity": false,
+      "symbol": "AUTOIETF",
+      "trade_date": "2024-03-01"
+    },
+    {
+      "close_ratio": "0.10228598591244976449",
+      "mechanical_ratio_hint": "PRICE_RATIO_0.1",
+      "open_ratio": "0.10276133269953761722",
+      "prior_close": "231.410000000000",
+      "prior_date": "2024-02-29",
+      "raw_close": "23.670000000000",
+      "raw_open": "23.780000000000",
+      "same_identity": false,
+      "symbol": "PVTBANIETF",
+      "trade_date": "2024-03-01"
+    },
+    {
+      "close_ratio": "0.10416666666666666667",
+      "mechanical_ratio_hint": "PRICE_RATIO_0.1",
+      "open_ratio": "0.10416666666666666667",
+      "prior_close": "4.800000000000",
+      "prior_date": "2017-03-16",
+      "raw_close": "0.500000000000",
+      "raw_open": "0.500000000000",
+      "same_identity": true,
+      "symbol": "GLFL",
+      "trade_date": "2020-02-10"
+    },
+    {
+      "close_ratio": "0.11234936345434626572",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.11081309105562061627",
+      "prior_close": "15882.600000000000",
+      "prior_date": "2021-07-14",
+      "raw_close": "1784.400000000000",
+      "raw_open": "1760.000000000000",
+      "same_identity": false,
+      "symbol": "TIDEWATER",
+      "trade_date": "2021-10-18"
+    },
+    {
+      "close_ratio": "0.11193029490616621984",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.12064343163538873995",
+      "prior_close": "74.600000000000",
+      "prior_date": "2022-01-27",
+      "raw_close": "8.350000000000",
+      "raw_open": "9.000000000000",
+      "same_identity": false,
+      "symbol": "GODHA",
+      "trade_date": "2022-06-21"
+    },
+    {
+      "close_ratio": "0.14583333333333333333",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.12500000000000000000",
+      "prior_close": "2.400000000000",
+      "prior_date": "2018-06-18",
+      "raw_close": "0.350000000000",
+      "raw_open": "0.300000000000",
+      "same_identity": true,
+      "symbol": "EUROMULTI",
+      "trade_date": "2020-03-04"
+    },
+    {
+      "close_ratio": "0.14166666666666666667",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.13333333333333333333",
+      "prior_close": "6.000000000000",
+      "prior_date": "2018-06-22",
+      "raw_close": "0.850000000000",
+      "raw_open": "0.800000000000",
+      "same_identity": true,
+      "symbol": "WSI",
+      "trade_date": "2019-12-23"
+    },
+    {
+      "close_ratio": "0.13726541554959785523",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.13372654155495978552",
+      "prior_close": "466.250000000000",
+      "prior_date": "2017-03-29",
+      "raw_close": "64.000000000000",
+      "raw_open": "62.350000000000",
+      "same_identity": false,
+      "symbol": "BEARDSELL",
+      "trade_date": "2017-05-30"
+    },
+    {
+      "close_ratio": "0.16216216216216216216",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.13513513513513513514",
+      "prior_close": "1.850000000000",
+      "prior_date": "2019-02-25",
+      "raw_close": "0.300000000000",
+      "raw_open": "0.250000000000",
+      "same_identity": true,
+      "symbol": "CCCL",
+      "trade_date": "2020-08-10"
+    },
+    {
+      "close_ratio": "0.15789473684210526316",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.18421052631578947368",
+      "prior_close": "1.900000000000",
+      "prior_date": "2018-12-21",
+      "raw_close": "0.300000000000",
+      "raw_open": "0.350000000000",
+      "same_identity": true,
+      "symbol": "ROHITFERRO",
+      "trade_date": "2020-03-04"
+    },
+    {
+      "close_ratio": "0.17293432203389830508",
+      "mechanical_ratio_hint": "PRICE_RATIO_0.2",
+      "open_ratio": "0.19729872881355932203",
+      "prior_close": "188.800000000000",
+      "prior_date": "2020-03-05",
+      "raw_close": "32.650000000000",
+      "raw_open": "37.250000000000",
+      "same_identity": true,
+      "symbol": "BORORENEW",
+      "trade_date": "2020-03-23"
+    },
+    {
+      "close_ratio": "0.17500000000000000000",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.18750000000000000000",
+      "prior_close": "4.000000000000",
+      "prior_date": "2018-03-16",
+      "raw_close": "0.700000000000",
+      "raw_open": "0.750000000000",
+      "same_identity": true,
+      "symbol": "ALPSINDUS",
+      "trade_date": "2020-03-06"
+    },
+    {
+      "close_ratio": "0.17557251908396946565",
+      "mechanical_ratio_hint": null,
+      "open_ratio": "0.17557251908396946565",
+      "prior_close": "6.550000000000",
+      "prior_date": "2019-01-07",
+      "raw_close": "1.150000000000",
+      "raw_open": "1.150000000000",
+      "same_identity": true,
+      "symbol": "DNAMEDIA",
+      "trade_date": "2019-04-02"
+    },
+    {
+      "close_ratio": "0.19101123595505617978",
+      "mechanical_ratio_hint": "PRICE_RATIO_0.2",
+      "open_ratio": "0.19101123595505617978",
+      "prior_close": "4.450000000000",
+      "prior_date": "2018-01-17",
+      "raw_close": "0.850000000000",
+      "raw_open": "0.850000000000",
+      "same_identity": true,
+      "symbol": "PRADIP",
+      "trade_date": "2019-06-26"
+    }
+  ],
+  "yearly_growth_and_source_coverage": [
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 138,
+        "year": 2015
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 1723,
+        "snapshot_start_cohort": 1497,
+        "year": 2015
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 52,
+        "year": 2015
+      },
+      "observed_identity_max": 1537,
+      "observed_identity_median": 1488.0,
+      "observed_identity_min": 1434,
+      "observed_sessions": 248,
+      "official_anchor_rows": "1450",
+      "raw_observations": "369708",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "0",
+        "base_max": 0,
+        "base_median": 0.0,
+        "base_min": 0,
+        "instrument_excluded_base_rows": "0",
+        "quality_max": 0,
+        "quality_median": 0.0,
+        "quality_min": 0,
+        "sessions": 248,
+        "structural_jump_flag": false,
+        "usable_max": 0,
+        "usable_median": 0.0,
+        "usable_min": 0,
+        "year": 2015
+      },
+      "year": 2015
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 101,
+        "year": 2016
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 169,
+        "snapshot_start_cohort": 0,
+        "year": 2016
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 1300,
+        "prior_history_maturation": 1300,
+        "year": 2016
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 49,
+        "year": 2016
+      },
+      "observed_identity_max": 1599,
+      "observed_identity_median": 1559.0,
+      "observed_identity_min": 1488,
+      "observed_sessions": 247,
+      "official_anchor_rows": "0",
+      "raw_observations": "383076",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "183449",
+        "base_max": 1208,
+        "base_median": 1177.0,
+        "base_min": 0,
+        "instrument_excluded_base_rows": "195",
+        "quality_max": 452,
+        "quality_median": 412.0,
+        "quality_min": 0,
+        "sessions": 247,
+        "structural_jump_flag": false,
+        "usable_max": 452,
+        "usable_median": 412.0,
+        "usable_min": 0,
+        "year": 2016
+      },
+      "year": 2016
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 97,
+        "year": 2017
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 137,
+        "snapshot_start_cohort": 0,
+        "year": 2017
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 160,
+        "prior_history_maturation": 160,
+        "year": 2017
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 69,
+        "year": 2017
+      },
+      "observed_identity_max": 1642,
+      "observed_identity_median": 1597.0,
+      "observed_identity_min": 1568,
+      "observed_sessions": 248,
+      "official_anchor_rows": "0",
+      "raw_observations": "396376",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "180155",
+        "base_max": 1203,
+        "base_median": 1178.0,
+        "base_min": 1117,
+        "instrument_excluded_base_rows": "1009",
+        "quality_max": 529,
+        "quality_median": 437.0,
+        "quality_min": 331,
+        "sessions": 248,
+        "structural_jump_flag": false,
+        "usable_max": 529,
+        "usable_median": 437.0,
+        "usable_min": 331,
+        "year": 2017
+      },
+      "year": 2017
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 91,
+        "year": 2018
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 109,
+        "snapshot_start_cohort": 0,
+        "year": 2018
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 142,
+        "prior_history_maturation": 142,
+        "year": 2018
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 84,
+        "year": 2018
+      },
+      "observed_identity_max": 1679,
+      "observed_identity_median": 1653.0,
+      "observed_identity_min": 1619,
+      "observed_sessions": 246,
+      "official_anchor_rows": "1414",
+      "raw_observations": "406387",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "200063",
+        "base_max": 1254,
+        "base_median": 1210.0,
+        "base_min": 1087,
+        "instrument_excluded_base_rows": "1373",
+        "quality_max": 444,
+        "quality_median": 390.0,
+        "quality_min": 303,
+        "sessions": 246,
+        "structural_jump_flag": false,
+        "usable_max": 444,
+        "usable_median": 390.0,
+        "usable_min": 303,
+        "year": 2018
+      },
+      "year": 2018
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 93,
+        "year": 2019
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 124,
+        "snapshot_start_cohort": 0,
+        "year": 2019
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 117,
+        "prior_history_maturation": 117,
+        "year": 2019
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 59,
+        "year": 2019
+      },
+      "observed_identity_max": 1710,
+      "observed_identity_median": 1664.0,
+      "observed_identity_min": 1635,
+      "observed_sessions": 244,
+      "official_anchor_rows": "0",
+      "raw_observations": "406878",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "204312",
+        "base_max": 1273,
+        "base_median": 1239.0,
+        "base_min": 1192,
+        "instrument_excluded_base_rows": "3376",
+        "quality_max": 418,
+        "quality_median": 388.0,
+        "quality_min": 337,
+        "sessions": 244,
+        "structural_jump_flag": false,
+        "usable_max": 418,
+        "usable_median": 388.0,
+        "usable_min": 337,
+        "year": 2019
+      },
+      "year": 2019
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 69,
+        "year": 2020
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 136,
+        "snapshot_start_cohort": 0,
+        "year": 2020
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 110,
+        "prior_history_maturation": 110,
+        "year": 2020
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 25,
+        "year": 2020
+      },
+      "observed_identity_max": 1771,
+      "observed_identity_median": 1691.5,
+      "observed_identity_min": 1657,
+      "observed_sessions": 250,
+      "official_anchor_rows": "0",
+      "raw_observations": "424822",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "202626",
+        "base_max": 1331,
+        "base_median": 1240.5,
+        "base_min": 1134,
+        "instrument_excluded_base_rows": "4930",
+        "quality_max": 545,
+        "quality_median": 379.5,
+        "quality_min": 299,
+        "sessions": 250,
+        "structural_jump_flag": false,
+        "usable_max": 545,
+        "usable_median": 379.5,
+        "usable_min": 299,
+        "year": 2020
+      },
+      "year": 2020
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 130,
+        "year": 2021
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 255,
+        "snapshot_start_cohort": 0,
+        "year": 2021
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 114,
+        "prior_history_maturation": 114,
+        "year": 2021
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 31,
+        "year": 2021
+      },
+      "observed_identity_max": 1899,
+      "observed_identity_median": 1784.0,
+      "observed_identity_min": 1723,
+      "observed_sessions": 248,
+      "official_anchor_rows": "0",
+      "raw_observations": "445196",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "174969",
+        "base_max": 1329,
+        "base_median": 1248.5,
+        "base_min": 1156,
+        "instrument_excluded_base_rows": "5608",
+        "quality_max": 680,
+        "quality_median": 505.0,
+        "quality_min": 397,
+        "sessions": 248,
+        "structural_jump_flag": false,
+        "usable_max": 680,
+        "usable_median": 505.0,
+        "usable_min": 397,
+        "year": 2021
+      },
+      "year": 2021
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 132,
+        "year": 2022
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 259,
+        "snapshot_start_cohort": 0,
+        "year": 2022
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 212,
+        "prior_history_maturation": 212,
+        "year": 2022
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 12,
+        "year": 2022
+      },
+      "observed_identity_max": 2038,
+      "observed_identity_median": 1944.0,
+      "observed_identity_min": 1862,
+      "observed_sessions": 247,
+      "official_anchor_rows": "0",
+      "raw_observations": "479773",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "211482",
+        "base_max": 1451,
+        "base_median": 1373.0,
+        "base_min": 1242,
+        "instrument_excluded_base_rows": "7577",
+        "quality_max": 521,
+        "quality_median": 464.0,
+        "quality_min": 424,
+        "sessions": 247,
+        "structural_jump_flag": false,
+        "usable_max": 521,
+        "usable_median": 464.0,
+        "usable_min": 424,
+        "year": 2022
+      },
+      "year": 2022
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 173,
+        "year": 2023
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 290,
+        "snapshot_start_cohort": 0,
+        "year": 2023
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 199,
+        "prior_history_maturation": 199,
+        "year": 2023
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 15,
+        "year": 2023
+      },
+      "observed_identity_max": 2138,
+      "observed_identity_median": 2047.0,
+      "observed_identity_min": 1997,
+      "observed_sessions": 246,
+      "official_anchor_rows": "0",
+      "raw_observations": "505647",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "229714",
+        "base_max": 1524,
+        "base_median": 1416.5,
+        "base_min": 1340,
+        "instrument_excluded_base_rows": "11958",
+        "quality_max": 516,
+        "quality_median": 450.0,
+        "quality_min": 357,
+        "sessions": 246,
+        "structural_jump_flag": false,
+        "usable_max": 477,
+        "usable_median": 0.0,
+        "usable_min": 0,
+        "year": 2023
+      },
+      "year": 2023
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 151,
+        "year": 2024
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 311,
+        "snapshot_start_cohort": 0,
+        "year": 2024
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 212,
+        "prior_history_maturation": 212,
+        "year": 2024
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 11,
+        "year": 2024
+      },
+      "observed_identity_max": 2310,
+      "observed_identity_median": 2186.0,
+      "observed_identity_min": 2113,
+      "observed_sessions": 249,
+      "official_anchor_rows": "0",
+      "raw_observations": "546963",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "241518",
+        "base_max": 1500,
+        "base_median": 1413.0,
+        "base_min": 1350,
+        "instrument_excluded_base_rows": "10882",
+        "quality_max": 432,
+        "quality_median": 400.0,
+        "quality_min": 355,
+        "sessions": 249,
+        "structural_jump_flag": false,
+        "usable_max": 0,
+        "usable_median": 0.0,
+        "usable_min": 0,
+        "year": 2024
+      },
+      "year": 2024
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 136,
+        "year": 2025
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 366,
+        "snapshot_start_cohort": 0,
+        "year": 2025
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 299,
+        "prior_history_maturation": 299,
+        "year": 2025
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 7,
+        "year": 2025
+      },
+      "observed_identity_max": 2541,
+      "observed_identity_median": 2367.0,
+      "observed_identity_min": 2279,
+      "observed_sessions": 249,
+      "official_anchor_rows": "0",
+      "raw_observations": "594320",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "256243",
+        "base_max": 1783,
+        "base_median": 1605.0,
+        "base_min": 1498,
+        "instrument_excluded_base_rows": "27128",
+        "quality_max": 562,
+        "quality_median": 480.0,
+        "quality_min": 426,
+        "sessions": 249,
+        "structural_jump_flag": false,
+        "usable_max": 0,
+        "usable_median": 0.0,
+        "usable_min": 0,
+        "year": 2025
+      },
+      "year": 2025
+    },
+    {
+      "coverage_growth_review_required": true,
+      "disappearing_identity_segments": {
+        "disappearing_histories": 91,
+        "year": 2026
+      },
+      "first_observations": {
+        "first_observed_identity_segments": 475,
+        "snapshot_start_cohort": 0,
+        "year": 2026
+      },
+      "history_maturation": {
+        "first_observed_same_year": 0,
+        "newly_eligible_identities": 231,
+        "prior_history_maturation": 231,
+        "year": 2026
+      },
+      "listing_attribution": "UNVERIFIED: first observations cannot distinguish listings, identity changes and vendor coverage",
+      "long_raw_gaps": {
+        "gaps_over_30_calendar_days": 25,
+        "year": 2026
+      },
+      "observed_identity_max": 2942,
+      "observed_identity_median": 2685.0,
+      "observed_identity_min": 2520,
+      "observed_sessions": 179,
+      "official_anchor_rows": "0",
+      "raw_observations": "478761",
+      "universe_comparison": {
+        "action_quarantined_base_rows": "196660",
+        "base_max": 1866,
+        "base_median": 1801.0,
+        "base_min": 1735,
+        "instrument_excluded_base_rows": "22054",
+        "quality_max": 631,
+        "quality_median": 577.0,
+        "quality_min": 546,
+        "sessions": 179,
+        "structural_jump_flag": false,
+        "usable_max": 0,
+        "usable_median": 0.0,
+        "usable_min": 0,
+        "year": 2026
+      },
+      "year": 2026
+    }
+  ]
+}

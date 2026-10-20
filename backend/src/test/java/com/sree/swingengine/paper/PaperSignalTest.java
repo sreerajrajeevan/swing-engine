@@ -30,7 +30,7 @@ class PaperSignalTest {
         var first=new AccountRiskProfile(n("100000"),n("1"),n("50"),null);
         var sizing=sizer.size(plan(date,TradePlan.EntryMethod.RESISTANCE_RETEST_LIMIT),first);
         var signal=PaperSignal.freeze(journal,StrategyVersion.BASELINE_V1,analysis(date,TradePlan.EntryMethod.RESISTANCE_RETEST_LIMIT),
-                "[]","{}",sizing,Instant.EPOCH);var snapshot=signal.frozenSnapshot();
+                "[]","{}",sizing,Instant.EPOCH,true);var snapshot=signal.frozenSnapshot();
         var later=new AccountRiskProfile(n("999999"),n("2"),n("80"),null);sizer.size(plan(date,TradePlan.EntryMethod.RESISTANCE_RETEST_LIMIT),later);
         assertThat(signal.frozenSnapshot()).isEqualTo(snapshot);
         assertThat(signal.getSizingAccountCapital()).isEqualByComparingTo("100000");
@@ -44,8 +44,9 @@ class PaperSignalTest {
                 .thenReturn(java.util.Optional.empty(),java.util.Optional.of(frozen));
         when(signals.save(any())).thenAnswer(i->i.getArgument(0));
         var service=new PaperJournalService(journals,signals,trades,new PositionSizer(),new ObjectMapper(),Clock.fixed(Instant.EPOCH,ZoneOffset.UTC));
-        assertThat(service.capture(journal,a,null).created()).isTrue();
-        assertThat(service.capture(journal,a,new AccountRiskProfile(n("200000"),n("2"),n("60"),null)).created()).isFalse();
+        assertThatThrownBy(()->service.capture(journal,a,null,true)).isInstanceOf(IllegalStateException.class).hasMessageContaining("risk sizing");
+        assertThat(service.capture(journal,a,new AccountRiskProfile(n("200000"),n("2"),n("60"),null),true).created()).isTrue();
+        assertThat(service.capture(journal,a,new AccountRiskProfile(n("200000"),n("2"),n("60"),null),true).created()).isFalse();
         verify(signals,times(1)).save(any());verify(trades,times(1)).save(any());
     }
     @Test void journalRejectsAnyBackdatedSessionButAllowsIdempotentSameSession(){

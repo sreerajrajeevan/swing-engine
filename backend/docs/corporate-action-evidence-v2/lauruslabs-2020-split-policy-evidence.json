@@ -1,0 +1,100 @@
+{
+  "event": {
+    "action_id": "69059d39-c351-512c-870c-3a463d20701d",
+    "security_id": "acde0159-1792-43a7-848d-b79ad98501e1",
+    "symbol": "LAURUSLABS",
+    "isin": "INE947Q01010",
+    "series": "EQ",
+    "action_type": "SPLIT",
+    "old_face_value": "10",
+    "new_face_value": "2",
+    "share_multiplier": "5",
+    "price_factor": "1/5",
+    "ex_date": "2020-09-29",
+    "record_date": "2020-09-30",
+    "exchange_purpose": "Face Value Split - LAURUSLABS; existing face value Rs. 10, new face value Rs. 2"
+  },
+  "sources": {
+    "issuer": {
+      "source_class": "ISSUER_PRIMARY",
+      "url": "https://www.lauruslabs.com/Investors/PDF/Disclosures/LaurusLabsSplitCorporateAction.pdf",
+      "sha256": "7de16f62f050d2cbdfa2d6a926964c64e513fed6636217229008da8c5af03917",
+      "approval_date": "2020-07-09",
+      "verified_fields": {
+        "shareholder_approval_date": "2020-07-09",
+        "record_date": "2020-09-30",
+        "old_face_value": "10",
+        "new_face_value": "2",
+        "share_multiplier": "5",
+        "price_factor": "1/5"
+      },
+      "verified_excerpt": "sub-division of equity shares from existing face value of Rs. 10 each to face value of Rs. 2 each; split of 1 equity share of Rs. 10 into 5 equity shares of Rs. 2 each"
+    },
+    "exchange": {
+      "source_class": "REGULATED_EXCHANGE",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CML45582.pdf",
+      "source_sha256": "c4d99d18d25f3b58721d9a9a75783a2309d5408491b3f156d6e95cc45b351a0e",
+      "title": "NSE Circular CML45582, dated 2020-09-03",
+      "verified_fields": {
+        "symbol": "LAURUSLABS",
+        "ex_date": "2020-09-29",
+        "record_date": "2020-09-30",
+        "purpose": "Face Value Split - LAURUSLABS; existing face value Rs. 10, new face value Rs. 2"
+      },
+      "verified_excerpt": "The face value and paid up value shall be changed with effect from September 29, 2020; existing 10, new 2. Record date cross-checked to the NSE-hosted issuer filing."
+    },
+    "nse_pre_ex_price": {
+      "source_class": "OFFICIAL_NSE_BHAVCOPY",
+      "source_url": "https://archives.nseindia.com/content/historical/EQUITIES/2020/SEP/cm28SEP2020bhav.csv.zip",
+      "source_filename": "cm28SEP2020bhav.csv.zip",
+      "source_sha256": "7c0d4d4082c3ee308c78c57325270c0efce4aff9807ed633ae3e822294bb363b",
+      "member_filename": "cm28SEP2020bhav.csv",
+      "member_sha256": "9a2c9ed0f385b9f5f0cdf5d0a3a37f910f7d06f10354e35687e7231ff4ded767",
+      "source_row_number": 1017,
+      "row_sha256": "f10c2ed8f296b3a16db00e4608c613646a0304b616f7a8a1fb785d45f540b429",
+      "raw_row": "LAURUSLABS,EQ,1355,1460.85,1355,1460.85,1460.85,1328.05,2140676,3054574287.9,28-SEP-2020,65173,INE947Q01010,",
+      "verified_fields": {
+        "trade_date": "2020-09-28",
+        "symbol": "LAURUSLABS",
+        "series": "EQ",
+        "isin": "INE947Q01010",
+        "open": "1355",
+        "high": "1460.85",
+        "low": "1355",
+        "close": "1460.85",
+        "prev_close": "1328.05"
+      }
+    },
+    "nse_ex_date_price": {
+      "source_class": "OFFICIAL_NSE_BHAVCOPY",
+      "source_url": "https://archives.nseindia.com/content/historical/EQUITIES/2020/SEP/cm29SEP2020bhav.csv.zip",
+      "source_filename": "cm29SEP2020bhav.csv.zip",
+      "source_sha256": "a1650cc9d10bd122839a533a81f8a0c24ed1d64b27754512b91212460387ed52",
+      "member_filename": "cm29SEP2020bhav.csv",
+      "member_sha256": "b41bf5c1fc6df55a29166073b75189be8fa436405591392939f8e088d0f532d2",
+      "source_row_number": 1006,
+      "row_sha256": "a30c7e19ac7564d7b2a6e4b3f931c148cc1b9ea76bcbd19f996ca610b9093d73",
+      "raw_row": "LAURUSLABS,EQ,299,306.95,283.5,289.2,289.35,1460.85,7421623,2180154983.55,29-SEP-2020,130820,INE947Q01010,",
+      "verified_fields": {
+        "trade_date": "2020-09-29",
+        "symbol": "LAURUSLABS",
+        "series": "EQ",
+        "isin": "INE947Q01010",
+        "open": "299",
+        "high": "306.95",
+        "low": "283.5",
+        "close": "289.2",
+        "prev_close": "1460.85"
+      }
+    }
+  },
+  "continuity_evidence": {
+    "source_filename": "cm30SEP2020bhav.csv.zip",
+    "source_row_number": 1003,
+    "row_sha256": "d7fe0e1c76ae15aeeb219cc3a37a5ffbcbaa3b6a74f2eb4143f7c7bd4827fcbb",
+    "source_sha256": "704313e2d8578e815d9f069e73e4e9a8a655f583dec0dd52e643132ef3d65c42",
+    "raw_row": "LAURUSLABS,EQ,290,294.9,285.1,287.15,286.5,289.2,2291483,663013708.7,30-SEP-2020,56298,INE947Q01028,",
+    "new_isin": "INE947Q01028",
+    "effective_session": "2020-09-30"
+  }
+}

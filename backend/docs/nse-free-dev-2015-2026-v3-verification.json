@@ -1,0 +1,50 @@
+{
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V3",
+  "fingerprint": "b225b7a77798e3204929131d794c3efa6e7ca791a7a92b55648912ef9c98c37f",
+  "rerun_rows_added": 0,
+  "idempotent_skip": true,
+  "preservation_verified": true,
+  "preserved_table_fingerprints": {
+    "canonical_actions": [
+      102,
+      "9c91c8b9f37bb741441866019663033a"
+    ],
+    "daily_indicator": [
+      476505,
+      "f58ee76b121b04f2d6e9b6feed23029b"
+    ],
+    "daily_price": [
+      476505,
+      "e3825e00c4cbd4db8b0346a731be887d"
+    ],
+    "official_artifacts": [
+      3,
+      "b41cd1ae18276151ae85e981e99691d1"
+    ],
+    "official_prices": [
+      2864,
+      "32b15f352d9312edaca0fe62cef179b1"
+    ],
+    "paper_journal": [
+      1,
+      "970756f22ab3c803ed80e11facd0cdd2"
+    ],
+    "paper_signal": [
+      0,
+      "d41d8cd98f00b204e9800998ecf8427e"
+    ],
+    "paper_trade": [
+      0,
+      "d41d8cd98f00b204e9800998ecf8427e"
+    ]
+  },
+  "v1_v2_and_raw_field_hashes_verified_by_matching_rerun": true,
+  "protected_policy_differences": 0,
+  "instrument_policy_differences": 0,
+  "immutability_guard_count": 8,
+  "checks": [
+    "Java 21 ./gradlew test check: BUILD SUCCESSFUL",
+    "21 severity tests including real restricted-reader checks",
+    "git diff --check"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "version": "CORPORATE_ACTION_EVIDENCE_V2",
+  "evidence_hierarchy": {
+    "TIER_1_OFFICIAL_NSE_PR_BC": {
+      "requirements": [
+        "Official NSE PR/BC raw observation",
+        "Exact deterministic mechanical terms",
+        "Causally resolved identity"
+      ],
+      "availability_rule": "Effect is eligible only when evaluation date is on/after exDate and firstObservedSession."
+    },
+    "TIER_2_PRIMARY_SOURCE_FALLBACK": {
+      "requirements": [
+        "Primary issuer evidence with dated approval/publication before exDate",
+        "Official regulated-exchange corporate-action record matching symbol, purpose, exDate, and recordDate",
+        "Official NSE raw pre-ex and ex-date prices",
+        "Resolved identity continuity from official historical symbol/ISIN/security evidence",
+        "Exact deterministic mechanical operands"
+      ],
+      "forbidden_as_confirmation": [
+        "Third-party vendor hint alone",
+        "Inferred price ratio",
+        "News article",
+        "Community dataset"
+      ],
+      "availability_rule": "Do not affect analytical history before exDate. Tier-2 uses knowledgeAvailability=HISTORICAL_PRIMARY_SOURCE_CONFIRMED and never fabricates firstObservedSession."
+    }
+  },
+  "supported_mechanical_actions": ["SPLIT", "REVERSE_SPLIT", "BONUS", "CONFIRMED_COMBINED_MECHANICAL"],
+  "protected_data_policy": "DEVELOPMENT_ONLY consumers cannot read protected dates or lookbacks.",
+  "immutable": true
+}

@@ -1,0 +1,199 @@
+{
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V5",
+  "fingerprint_run_1": "47cc134b497c90d4396f3fb33dfeda8b0e69aec05d5af88b91d89e9ce0299676",
+  "fingerprint_run_2": "47cc134b497c90d4396f3fb33dfeda8b0e69aec05d5af88b91d89e9ce0299676",
+  "frozen_at": "2026-10-12 01:47:42.335297+05:30",
+  "jayagrogn_eligibility": {
+    "affected_253_session_window": {
+      "development_research_eligible_rows": 253,
+      "ineligible_reasons": null,
+      "quarantined_rows": 0,
+      "rows": 253
+    },
+    "event_dates_and_window_end": [
+      {
+        "action_evidence_quality": "NON_CONTAMINATING_ACTION_EVIDENCE",
+        "action_quarantined": false,
+        "base_eligible": true,
+        "data_quality_reason": null,
+        "development_research_eligible": true,
+        "official_adjustment_required": false,
+        "trade_date": "2017-07-31"
+      },
+      {
+        "action_evidence_quality": "OFFICIAL_PR_CONFIRMED",
+        "action_quarantined": false,
+        "base_eligible": true,
+        "data_quality_reason": null,
+        "development_research_eligible": true,
+        "official_adjustment_required": true,
+        "trade_date": "2017-08-01"
+      },
+      {
+        "action_evidence_quality": "OFFICIAL_PR_CONFIRMED",
+        "action_quarantined": false,
+        "base_eligible": true,
+        "data_quality_reason": null,
+        "development_research_eligible": true,
+        "official_adjustment_required": true,
+        "trade_date": "2018-08-03"
+      }
+    ]
+  },
+  "manifest_identical": true,
+  "persisted_row_counts": {
+    "attribution": 2509966,
+    "eligibility": 5444225,
+    "official_factors": 6,
+    "price_patch": 6318,
+    "targeted_pr_observations": 4
+  },
+  "protected_policy_version": "RESERVED-DATES-AND-LOOKBACK-ISOLATION-V1",
+  "protected_strategy_outcomes_inspected": false,
+  "quarantine_delta_v3_to_v5": [
+    {
+      "added_on_shared_rows": 0,
+      "clean_restored_rows": 6007,
+      "quarantined_restored_rows": 311,
+      "removed_on_shared_rows": 517
+    }
+  ],
+  "run_2_core_materialization": "PASS; eligibility/price-patch/factor/targeted-PR/attribution hashes and counts matched frozen manifest",
+  "run_2_followup_checks": "PASS after correcting report-only scope query; persisted frozen data unchanged",
+  "run_2_mode": "full temporary rebuild, transaction rolled back; no frozen tables written",
+  "run_2_new_persistent_rows": 0,
+  "scope_audit": {
+    "jayagrogn_2016_actions_created": 0,
+    "non_targeted_2017_canonical_actions_added": 0,
+    "non_targeted_pr_rows_imported_into_v5": 0,
+    "shared_row_etf_sme_classification_changes": 0,
+    "shared_row_instrument_changes": 0,
+    "shared_row_instrument_exclusion_changes": 0,
+    "unattributed_changed_rows": 0
+  },
+  "strategy_run": false,
+  "v3_fingerprint": "b225b7a77798e3204929131d794c3efa6e7ca791a7a92b55648912ef9c98c37f",
+  "v4_fingerprint_audit_only": "924ea305f626cb63b8ede8c8d82b3b3c5b0d8d7e63ee5e79b880068fb1c51f32",
+  "yearly_accessible_eligible_medians": [
+    {
+      "accessible_sessions": 248,
+      "v3_base_eligible_median": 0.0,
+      "v3_development_eligible_median": 0.0,
+      "v3_quality_eligible_median": 0.0,
+      "v5_base_eligible_median": 0.0,
+      "v5_development_eligible_median": 0.0,
+      "v5_quality_eligible_median": 0.0,
+      "yr": 2015
+    },
+    {
+      "accessible_sessions": 247,
+      "v3_base_eligible_median": 1177.0,
+      "v3_development_eligible_median": 1124.0,
+      "v3_quality_eligible_median": 1124.0,
+      "v5_base_eligible_median": 1177.0,
+      "v5_development_eligible_median": 1124.0,
+      "v5_quality_eligible_median": 1124.0,
+      "yr": 2016
+    },
+    {
+      "accessible_sessions": 248,
+      "v3_base_eligible_median": 1178.0,
+      "v3_development_eligible_median": 1094.0,
+      "v3_quality_eligible_median": 1094.0,
+      "v5_base_eligible_median": 1178.0,
+      "v5_development_eligible_median": 1094.5,
+      "v5_quality_eligible_median": 1094.5,
+      "yr": 2017
+    },
+    {
+      "accessible_sessions": 246,
+      "v3_base_eligible_median": 1210.0,
+      "v3_development_eligible_median": 1113.0,
+      "v3_quality_eligible_median": 1113.0,
+      "v5_base_eligible_median": 1210.0,
+      "v5_development_eligible_median": 1113.5,
+      "v5_quality_eligible_median": 1113.5,
+      "yr": 2018
+    },
+    {
+      "accessible_sessions": 245,
+      "v3_base_eligible_median": 1239.0,
+      "v3_development_eligible_median": 1140.0,
+      "v3_quality_eligible_median": 1140.0,
+      "v5_base_eligible_median": 1239.0,
+      "v5_development_eligible_median": 1140.0,
+      "v5_quality_eligible_median": 1140.0,
+      "yr": 2019
+    },
+    {
+      "accessible_sessions": 252,
+      "v3_base_eligible_median": 1239.5,
+      "v3_development_eligible_median": 1143.5,
+      "v3_quality_eligible_median": 1143.5,
+      "v5_base_eligible_median": 1240.5,
+      "v5_development_eligible_median": 1144.0,
+      "v5_quality_eligible_median": 1144.0,
+      "yr": 2020
+    },
+    {
+      "accessible_sessions": 248,
+      "v3_base_eligible_median": 1248.5,
+      "v3_development_eligible_median": 1163.0,
+      "v3_quality_eligible_median": 1163.0,
+      "v5_base_eligible_median": 1249.0,
+      "v5_development_eligible_median": 1163.0,
+      "v5_quality_eligible_median": 1163.0,
+      "yr": 2021
+    },
+    {
+      "accessible_sessions": 248,
+      "v3_base_eligible_median": 1373.0,
+      "v3_development_eligible_median": 1258.0,
+      "v3_quality_eligible_median": 1258.0,
+      "v5_base_eligible_median": 1374.0,
+      "v5_development_eligible_median": 1260.0,
+      "v5_quality_eligible_median": 1260.0,
+      "yr": 2022
+    },
+    {
+      "accessible_sessions": 1,
+      "v3_base_eligible_median": 1453.0,
+      "v3_development_eligible_median": 1322.0,
+      "v3_quality_eligible_median": 1322.0,
+      "v5_base_eligible_median": 1454.0,
+      "v5_development_eligible_median": 1323.0,
+      "v5_quality_eligible_median": 1323.0,
+      "yr": 2023
+    },
+    {
+      "accessible_sessions": 207,
+      "v3_base_eligible_median": 0.0,
+      "v3_development_eligible_median": 0.0,
+      "v3_quality_eligible_median": 0.0,
+      "v5_base_eligible_median": 0.0,
+      "v5_development_eligible_median": 0.0,
+      "v5_quality_eligible_median": 0.0,
+      "yr": 2024
+    },
+    {
+      "accessible_sessions": 91,
+      "v3_base_eligible_median": 0.0,
+      "v3_development_eligible_median": 0.0,
+      "v3_quality_eligible_median": 0.0,
+      "v5_base_eligible_median": 0.0,
+      "v5_development_eligible_median": 0.0,
+      "v5_quality_eligible_median": 0.0,
+      "yr": 2025
+    },
+    {
+      "accessible_sessions": 3,
+      "v3_base_eligible_median": 0.0,
+      "v3_development_eligible_median": 0.0,
+      "v3_quality_eligible_median": 0.0,
+      "v5_base_eligible_median": 0.0,
+      "v5_development_eligible_median": 0.0,
+      "v5_quality_eligible_median": 0.0,
+      "yr": 2026
+    }
+  ]
+}

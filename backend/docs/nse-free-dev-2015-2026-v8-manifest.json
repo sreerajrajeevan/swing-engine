@@ -1,0 +1,231 @@
+{
+  "buyback_events_sha256": "0eb72ff6f49ae262b38d623528ddbd4db25a380ef1657bac1286569e152ab873",
+  "conflicts_with_other_event_categories": {
+    "buyback_window_discontinuity_or_other_conflict": 0,
+    "raw_buyback_wording_with_stronger_event": 0,
+    "unresolved_identity_events": 24
+  },
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V8",
+  "date_range": [
+    "2015-01-01",
+    "2023-01-02"
+  ],
+  "delta_scope": {
+    "changed_rows_attributable_only_to": "BUYBACK_POLICY_EFFECT",
+    "forbidden_source_or_policy_field_changes": 0,
+    "identity_continuity_changes": 0,
+    "instrument_classification_changes": 0,
+    "mechanical_factor_changes": 0,
+    "protected_policy_changes": 0,
+    "protected_rows_accessed": 0,
+    "unattributed_changes": 0,
+    "unrelated_action_category_changes": 0
+  },
+  "development_accessible_through": "2023-01-02",
+  "elective_corporate_action_policy_sha256": "56a1823878480e4978b7ac33e53830168e4e363df5d0297c1690b362a29fa782",
+  "elective_corporate_action_policy_version": "ELECTIVE_CORPORATE_ACTION_POLICY_V1",
+  "eligibility_sha256": "46ec04224aa9e633c8c8d9fd1148e7b026d6f9786ebdf62943b1608094a67f15",
+  "eligible_observation_rule_version": "V7_ELIGIBILITY_PLUS_ELECTIVE_BUYBACK_POLICY_V1",
+  "fingerprint_inputs_sha256": "3f2850f0bac11ae9d244a10f2c445a913b0c5f2541d73a5e81b89dd130c24de0",
+  "implementation_sha256": "29aa07b5c5cebaef88ceabfaa96ff065273ae6c77385b3518b3afe454e202b4f",
+  "input_hints_sha256": "c05ec5f0c6d783eb5dea3ea98fef1eefc2376ffb1ae756749bc22c7fc4e75429",
+  "integrity": {
+    "paper_journal_touched": false,
+    "production_prices_touched": false,
+    "protected_data_accessed": false,
+    "raw_prices_changed": false,
+    "strategy_run": false,
+    "v1_v7_mutated": false
+  },
+  "parent_dataset_fingerprint": "dc78840352d18f29011e13f19cc7af67415e61a446e1cf359c1b7648a467fe5e",
+  "parent_dataset_version": "NSE-FREE-DEV-2015-2026-V7",
+  "policy_invariants": {
+    "identity_conflict_rows": 0,
+    "instrument_exclusion_rows": 117166,
+    "official_adjustment_rows": 1578,
+    "protected_rows": 0,
+    "remaining_quarantined_rows": 98508,
+    "source_conflict_rows": 0
+  },
+  "protected_range_policy_version": "RESERVED-DATES-AND-LOOKBACK-ISOLATION-V1",
+  "protected_ranges": [
+    [
+      "CONFIRMATION_2023",
+      "2023-01-03",
+      "2023-12-29"
+    ],
+    [
+      "DEV_B",
+      "2024-10-30",
+      "2025-03-27"
+    ],
+    [
+      "NEW_FORWARD",
+      "2025-03-28",
+      "2025-05-16"
+    ],
+    [
+      "NEW_HISTORICAL_HOLDOUT",
+      "2025-05-19",
+      "2025-06-30"
+    ],
+    [
+      "OLD_FORWARD_1",
+      "2025-11-12",
+      "2026-01-16"
+    ],
+    [
+      "OLD_FORWARD_2",
+      "2026-01-19",
+      "2026-03-23"
+    ],
+    [
+      "OLD_EXTERNAL_VALIDATION",
+      "2026-03-24",
+      "2026-06-24"
+    ],
+    [
+      "OLD_HOLDOUT",
+      "2026-06-25",
+      "2026-09-18"
+    ]
+  ],
+  "row_counts": {
+    "action_quarantined_rows": 98508,
+    "buyback_hint_observations": 235,
+    "buyback_securities_affected": 126,
+    "buyback_source_observations_unambiguous": 235,
+    "canonical_buyback_events": 235,
+    "confirmed_primary_buyback_events": 1,
+    "development_eligible_rows": 2019284,
+    "development_research_eligible_rows": 2019284,
+    "eligibility_rows": 3320576,
+    "instrument_excluded_rows": 117166,
+    "policy_changed_rows": 46293,
+    "price_rows": 3320576,
+    "protected_rows": 0,
+    "recovered_rows": 46293,
+    "rows": 3320576,
+    "rows_attributed_to_buyback_policy": 46293,
+    "rows_recovered_to_development_eligible": 44314,
+    "second_materialization_additions": 0,
+    "securities_with_buyback_policy_row_changes": 126,
+    "sessions": 1983,
+    "source_conflict_rows": 0,
+    "unresolved_buyback_events": 24,
+    "v7_accessible_mechanical_factors": 7,
+    "v7_eligibility_delta_rows_accessible_scope": null
+  },
+  "techm_primary_evidence_references": [
+    {
+      "published": "2019-02-22",
+      "sha256": null,
+      "sha256_note": "The official PDF was inspected online but not downloaded into the repository; URL and document identity are retained.",
+      "source_class": "ISSUER_PUBLIC_ANNOUNCEMENT_FILED_WITH_SEBI",
+      "supports": [
+        "board approval 2019-02-21",
+        "up to 20,585,000 shares",
+        "INR 950 per share",
+        "tender offer",
+        "record date 2019-03-06",
+        "shareholder may choose to participate or not"
+      ],
+      "url": "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2019/1551330751846.pdf"
+    },
+    {
+      "published": "2019-03-19",
+      "sha256": null,
+      "sha256_note": "The official PDF was inspected online but not downloaded into the repository; URL and document identity are retained.",
+      "source_class": "SEBI_LETTER_OF_OFFER",
+      "supports": [
+        "record date 2019-03-06",
+        "tender offer opens 2019-03-25",
+        "tender offer closes 2019-04-05",
+        "eligible holders must submit tender instructions"
+      ],
+      "url": "https://www.sebi.gov.in/sebi_data/attachdocs/mar-2019/1552973486748.pdf"
+    },
+    {
+      "sha256": null,
+      "sha256_note": "Dynamic NSE page inspected online; no static source artifact was downloaded. The reported ex-date is metadata only and is not used as a mechanical adjustment date.",
+      "source_class": "OFFICIAL_NSE_CORPORATE_ACTION_LISTING",
+      "supports": [
+        "NSE lists TECHM Buy Back with source-reported ex-date 2019-03-05 and record date 2019-03-06"
+      ],
+      "url": "https://www.nseindia.com/companies-listing/corporate-filings-actions?symbol=TECHM"
+    }
+  ],
+  "techm_primary_evidence_sha256": "61a5a2a0eb1192a870574c34f307c5cc9834562ed0ce40afdad7e2cd51141786",
+  "v7_accessible_source_hashes": {
+    "factor_sha256": "837bcb71d6397c74f505e19dad21d72e092bc89c7cb59802057c2009f0851a38",
+    "prices_sha256": "32b85858f277cb3a13380378757a308c006cbd619c1440dfbc080027111d8b72",
+    "universe_sha256": "9b2aca098e7ea3a7a60747a16c527134bd91fe53065504cdd1496f5b4d82ec5b"
+  },
+  "v7_mechanical_factor_count_accessible": 7,
+  "yearly_buyback_policy_effect": [
+    {
+      "quarantined_rows": 6153,
+      "recovered_rows": 0,
+      "sessions": 248,
+      "v8_eligible_rows": 0,
+      "year_num": 2015
+    },
+    {
+      "quarantined_rows": 11444,
+      "recovered_rows": 2261,
+      "sessions": 247,
+      "v8_eligible_rows": 271396,
+      "year_num": 2016
+    },
+    {
+      "quarantined_rows": 13254,
+      "recovered_rows": 7088,
+      "sessions": 248,
+      "v8_eligible_rows": 277820,
+      "year_num": 2017
+    },
+    {
+      "quarantined_rows": 16154,
+      "recovered_rows": 7298,
+      "sessions": 246,
+      "v8_eligible_rows": 279387,
+      "year_num": 2018
+    },
+    {
+      "quarantined_rows": 11950,
+      "recovered_rows": 10013,
+      "sessions": 245,
+      "v8_eligible_rows": 288091,
+      "year_num": 2019
+    },
+    {
+      "quarantined_rows": 11947,
+      "recovered_rows": 5417,
+      "sessions": 252,
+      "v8_eligible_rows": 294611,
+      "year_num": 2020
+    },
+    {
+      "quarantined_rows": 11615,
+      "recovered_rows": 6771,
+      "sessions": 248,
+      "v8_eligible_rows": 293133,
+      "year_num": 2021
+    },
+    {
+      "quarantined_rows": 15905,
+      "recovered_rows": 5441,
+      "sessions": 248,
+      "v8_eligible_rows": 313498,
+      "year_num": 2022
+    },
+    {
+      "quarantined_rows": 86,
+      "recovered_rows": 25,
+      "sessions": 1,
+      "v8_eligible_rows": 1348,
+      "year_num": 2023
+    }
+  ]
+}

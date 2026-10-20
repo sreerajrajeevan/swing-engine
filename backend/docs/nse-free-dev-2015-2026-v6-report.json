@@ -1,0 +1,36 @@
+{
+  "attribution": {
+    "ZENSARTECH_ACTION_EFFECT": 1
+  },
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V6",
+  "delta_rows": 1,
+  "fingerprint": "6aa717b04cb9ac7b891635ff4d10c904a8d77c40e0aa76a233a0941d494a35fc",
+  "parent_v5_fingerprint": "47cc134b497c90d4396f3fb33dfeda8b0e69aec05d5af88b91d89e9ce0299676",
+  "price_validation": {
+    "adjusted_open_change_percent": "2.317811651701816663186468991438700",
+    "ex_date_raw_ohlc_unchanged": true,
+    "ex_date_raw_open": "343",
+    "pre_ex_adjusted_close": "335.23",
+    "pre_ex_raw_close": "1676.15",
+    "raw_open_change_percent": "-79.53643766965963666736270620171226"
+  },
+  "reproducibility": {
+    "scheme": "parent plus deterministic overlay; second run verifies persisted hashes and writes zero rows"
+  },
+  "tiers": {
+    "exact_mechanics": "PASS",
+    "first_observed_session": null,
+    "identity_continuity": "PASS",
+    "issuer": "PASS",
+    "official_nse_raw_prices": "PASS",
+    "regulated_exchange": "PASS"
+  },
+  "v5_to_v6": {
+    "canonical_actions": 1,
+    "development_eligible_rows": 1,
+    "eligibility_rows": 0,
+    "instrument_classifications": 0,
+    "price_rows": 0
+  }
+}

@@ -1,2 +1,6 @@
 symbol,effective_date,action_type,description,source_reference,retrieved_date
+HAL,2023-09-28,SPLIT,Split face value Rs 10 to Rs 5; revised ex-date per NSE/FAOP/58629,https://nsearchives.nseindia.com/content/circulars/FAOP58629.pdf,2026-10-01
+COCHINSHIP,2024-01-10,SPLIT,Face value split from Rs 10 to Rs 5,https://www.nseindia.com/api/corporates-corporateActions?index=equities&from_date=01-01-2024&to_date=09-07-2024,2026-09-30
+CGCL,2024-03-05,BONUS,Bonus 1:1,https://www.nseindia.com/api/corporates-corporateActions?index=equities&from_date=01-01-2024&to_date=09-07-2024,2026-09-30
+ASTERDM,2024-04-23,DIVIDEND,Special dividend Rs 118 per share,https://www.nseindia.com/api/corporates-corporateActions?index=equities&from_date=01-01-2024&to_date=09-07-2024,2026-09-30
 VEDL,2026-04-30,DEMERGER,Demerger,https://www.nseindia.com/api/corporates-corporateActions?index=equities&from_date=01-01-2024&to_date=31-12-2026,2026-09-24

@@ -1,0 +1,149 @@
+{
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V1",
+  "exclusions": [
+    {
+      "reason": "BOTTOM_LIQUIDITY_DECILE",
+      "rows": 394530
+    },
+    {
+      "reason": "DATA_QUALITY_QUARANTINE",
+      "rows": 33
+    },
+    {
+      "reason": "ELIGIBLE",
+      "rows": 3549563
+    },
+    {
+      "reason": "ETF",
+      "rows": 49620
+    },
+    {
+      "reason": "INSUFFICIENT_HISTORY",
+      "rows": 926820
+    },
+    {
+      "reason": "NON_EQ",
+      "rows": 517341
+    }
+  ],
+  "fingerprint": "ea6a3cbf3bd404a92c06e812d91c744437ab1c3cd378ce904868c7bd50b75a1f",
+  "idempotent_skip": false,
+  "rows_added": 5437907,
+  "source_breakdown": [
+    {
+      "eligible_rows": 1124,
+      "rows": 2864,
+      "source_quality": "OFFICIAL_NSE"
+    },
+    {
+      "eligible_rows": 3548439,
+      "rows": 5435043,
+      "source_quality": "THIRD_PARTY_DEVELOPMENT_SEED"
+    }
+  ],
+  "totals": {
+    "bottom_liquidity_decile_rows": 394530,
+    "candidate_securities": 4286,
+    "corporate_action_quarantine_rows": 1021,
+    "eligible_rows": 3549563,
+    "ever_eligible_securities": 3096,
+    "excluded_etf_rows": 49620,
+    "excluded_sme_rows": 0,
+    "first_session": "2015-01-01",
+    "identity_exclusion_rows": 0,
+    "insufficient_history_rows": 926820,
+    "last_session": "2026-09-23",
+    "rows": 5437907,
+    "securities": 4354,
+    "sessions": 2901,
+    "upstream_SME_rows_not_imported": 392667,
+    "upstream_official_ETF_SME_rows_not_imported": 42
+  },
+  "yearly": [
+    {
+      "max_eligible": 0,
+      "median_eligible": 0.0,
+      "min_eligible": 0,
+      "sessions": 248,
+      "year": 2015
+    },
+    {
+      "max_eligible": 1208,
+      "median_eligible": 1177.0,
+      "min_eligible": 0,
+      "sessions": 247,
+      "year": 2016
+    },
+    {
+      "max_eligible": 1203,
+      "median_eligible": 1178.0,
+      "min_eligible": 1117,
+      "sessions": 248,
+      "year": 2017
+    },
+    {
+      "max_eligible": 1254,
+      "median_eligible": 1210.0,
+      "min_eligible": 1087,
+      "sessions": 246,
+      "year": 2018
+    },
+    {
+      "max_eligible": 1273,
+      "median_eligible": 1239.0,
+      "min_eligible": 1192,
+      "sessions": 244,
+      "year": 2019
+    },
+    {
+      "max_eligible": 1331,
+      "median_eligible": 1240.5,
+      "min_eligible": 1134,
+      "sessions": 250,
+      "year": 2020
+    },
+    {
+      "max_eligible": 1329,
+      "median_eligible": 1248.5,
+      "min_eligible": 1156,
+      "sessions": 248,
+      "year": 2021
+    },
+    {
+      "max_eligible": 1451,
+      "median_eligible": 1373.0,
+      "min_eligible": 1242,
+      "sessions": 247,
+      "year": 2022
+    },
+    {
+      "max_eligible": 1524,
+      "median_eligible": 1416.5,
+      "min_eligible": 1340,
+      "sessions": 246,
+      "year": 2023
+    },
+    {
+      "max_eligible": 1500,
+      "median_eligible": 1413.0,
+      "min_eligible": 1350,
+      "sessions": 249,
+      "year": 2024
+    },
+    {
+      "max_eligible": 1783,
+      "median_eligible": 1605.0,
+      "min_eligible": 1498,
+      "sessions": 249,
+      "year": 2025
+    },
+    {
+      "max_eligible": 1866,
+      "median_eligible": 1801.0,
+      "min_eligible": 1735,
+      "sessions": 179,
+      "year": 2026
+    }
+  ]
+}

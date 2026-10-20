@@ -1,0 +1,20 @@
+{
+  "adapter_execution_transformations": "V10Feed inherits V8Feed unchanged; exact code equality to V9Feed after dataset identifier substitution",
+  "comparison": "V9_FRACTIONAL_RUNNER_TO_V10_FRACTIONAL_RUNNER",
+  "normalization": [
+    "V10 dataset identifiers to V9",
+    "V10 guarded reader and feed binding to existing V9 reader/feed binding",
+    "V10 run id and artifact paths to V9 equivalents"
+  ],
+  "normalized_v10_runner_equals_v9_runner": true,
+  "protected_reader": "DevelopmentSeverityV10Reader only; DEVELOPMENT_ONLY cutoff 2023-01-02",
+  "semantic_changes": [
+    "guarded reader/fingerprint binding to NSE-FREE-DEV-2015-2026-V10",
+    "fresh run identifier and output artifact directory"
+  ],
+  "strategy_accounting_cost_calendar_sizing_parameters_and_gates_changed": false,
+  "v10_adapter_sha256": "bee15c21882513cf47f1aa27e3bdef5cece55be8b92fad2e9118bc8be0d2eaab",
+  "v10_runner_sha256": "32de2967df3a886c5ccc9ecc69e679cdbf080ddbb0a092deff6219923eed98fa",
+  "v9_adapter_sha256": "253a513dfce4594428f2e17c40d140c633e2006102a35a6ffddd3d5eab85cd73",
+  "v9_runner_sha256": "6c870e9cca83c59f0f28999ec14bbeb7991fd3713b6d0eab56c1f6a80271b52a"
+}

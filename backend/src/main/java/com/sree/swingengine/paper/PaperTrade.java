@@ -37,6 +37,8 @@ public class PaperTrade extends BaseEntity {
     @Column(name="mae_r",precision=19,scale=10) private BigDecimal maeR;
     @Column(name="first_half_r_date") private LocalDate firstHalfRDate;
     @Column(name="daily_ohlc_ambiguous",nullable=false) private boolean dailyOhlcAmbiguous;
+    @Column(name="entry_rejected_session") private LocalDate entryRejectedSession;
+    @Column(name="entry_rejection_reason",length=1000) private String entryRejectionReason;
 
     public record Excursion(BigDecimal mfeR,BigDecimal maeR,LocalDate firstHalfRDate,boolean ambiguous) {}
 
@@ -66,6 +68,16 @@ public class PaperTrade extends BaseEntity {
                 exitReason=result.exitReason().name();grossPnlPerShare=result.grossPnlPerShare();netPnlPerShare=result.netPnlPerShare();
                 feesPerShare=result.feesPerShare();realizedR=result.realizedR();}
         }else if(result.exitReason()==BacktestTrade.ExitReason.ENTRY_EXPIRED)exitReason=result.exitReason().name();
+    }
+    public void rejectEntry(LocalDate session,String reason){
+        if(session==null||reason==null||reason.isBlank())throw new IllegalArgumentException("Rejection session and reason required");
+        if(entryRejectionReason!=null){
+            if(!Objects.equals(entryRejectedSession,session)||!Objects.equals(entryRejectionReason,reason))
+                throw new IllegalStateException("Paper entry rejection is immutable");
+            return;
+        }
+        if(actualEntryDate!=null)throw new IllegalStateException("Cannot reject an already filled paper entry");
+        entryRejectedSession=session;entryRejectionReason=reason;
     }
     private static BigDecimal max(BigDecimal a,BigDecimal b){return b==null?a:a==null?b:a.max(b);}
     private static void freezeOrVerify(Object existing,Object incoming,String name){

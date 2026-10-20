@@ -1,0 +1,33 @@
+{
+  "version": "SECURITY_CONTINUITY_EVIDENCE_V1",
+  "required_gates": [
+    "same issuer/security name evidence",
+    "same exchange symbol unless a separately proven symbol change exists",
+    "temporally contiguous or explainably contiguous official price rows",
+    "confirmed deterministic mechanical corporate action linked to both identities",
+    "no merger, demerger, rights, scheme, capital reduction, spin-off, or new-listing evidence",
+    "official or primary evidence for both old and new identifiers",
+    "one-to-one unambiguous mapping"
+  ],
+  "allowed_action_types": ["SPLIT", "REVERSE_SPLIT", "BONUS"],
+  "prohibited_action_types": ["MERGER", "DEMERGER", "RIGHTS", "SCHEME", "CAPITAL_REDUCTION", "SPIN_OFF", "UNKNOWN"],
+  "prohibited_inferences": [
+    "symbol-only continuity",
+    "company-name-only continuity",
+    "purpose-text-only continuity",
+    "third-party action-factor reuse",
+    "physical merge or deletion of raw SecurityIdentity rows",
+    "same-symbol reuse after delisting"
+  ],
+  "causality": {
+    "post_identity_mapping_active_from": "effectiveSession",
+    "pre_transition_queries_use_only_pre_identity": true,
+    "no_post_identity_mapping_before_effective_session": true
+  },
+  "v7_scope": {
+    "parent": "NSE-FREE-DEV-2015-2026-V6",
+    "allowed_delta": "ZENSARTECH_IDENTITY_CONTINUITY_EFFECT",
+    "accessible_through": "2023-01-02",
+    "protected_partitions": "RESERVED-DATES-AND-LOOKBACK-ISOLATION-V1"
+  }
+}

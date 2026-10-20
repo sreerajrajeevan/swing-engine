@@ -1,0 +1,13 @@
+{
+  "dataset_binding_changed": true,
+  "dataset_fingerprint": "bd49af4f03d0e1b3f7c22145bd5dab9487004f87afbb317b83e44f62aafbf818",
+  "normalization": "Replace V11 dataset/runner/reader binding and artifact identity with corresponding V10 names; normalized V11 adapter and runner are byte-identical to V10.",
+  "runner_identity_changed": true,
+  "status": "PASS",
+  "strategy_or_execution_semantics_changed": false,
+  "tests": "tools/tests/test_v11_fractional_runner_binding.py",
+  "v10_adapter": "backend/tools/CrossSectionalRelativeStrengthV1V10Adapter.py",
+  "v10_runner": "backend/tools/CrossSectionalRelativeStrengthV1V10FractionalRunner.py",
+  "v11_adapter": "backend/tools/CrossSectionalRelativeStrengthV1V11Adapter.py",
+  "v11_runner": "backend/tools/CrossSectionalRelativeStrengthV1V11FractionalRunner.py"
+}

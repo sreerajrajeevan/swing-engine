@@ -1,0 +1,4 @@
+TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric,UndrlygPric,SttlmPric,OpnIntrst,ChngInOpnIntrst,TtlTradgVol,TtlTrfVal,TtlNbOfTxsExctd,SsnId,NewBrdLotQty,Rmks,Rsvd1,Rsvd2,Rsvd3,Rsvd4
+2024-07-08,2024-07-08,CM,NSE,STK,12345,INE000U01001,UDIFFA,EQ,,,,,UDiFF Alpha Limited,100.10,105.25,99.50,104.75,104.80,100.00,,,0,0,12345,1275000.55,987,1,1,,,,,
+2024-07-08,2024-07-08,CM,NSE,STK,12346,INE000U01002,UDIFFB,EQ,,,,,"UDiFF Beta, Limited",50.00,51.75,49.25,51.20,51.10,49.90,,,0,0,4567,231456.70,321,1,1,,,,,
+2024-07-08,2024-07-08,CM,NSE,STK,12347,INE000U02009,UDIFFP,BE,,,,,UDiFF Preference,10.00,10.50,9.90,10.25,10.20,10.00,,,0,0,100,1020.00,12,1,1,,,,,

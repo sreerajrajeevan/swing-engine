@@ -9,25 +9,45 @@ import com.sree.swingengine.market.calendar.NseTradingCalendar;
 import com.sree.swingengine.repository.DailyPriceRepository;
 import com.sree.swingengine.repository.StockRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import java.math.*;
 import java.time.LocalDate;
 import java.util.*;
 
-@Service
+@Slf4j @Service
 public class PaperExecutionService {
     public record Update(PaperSignalStatus before,PaperSignalStatus after,BacktestTrade result) {}
     private final PaperTradeRepository trades;private final PaperSignalRepository signals;private final DailyPriceRepository prices;
     private final StockRepository stocks;
     private final NseTradingCalendar calendar;private final TradeSimulator simulator;private final ObjectMapper json;
+    private final PaperEntryTimingGuard timingGuard;
+    private final PaperPortfolioService portfolioService;
+    @Autowired
     public PaperExecutionService(PaperTradeRepository trades,PaperSignalRepository signals,DailyPriceRepository prices,StockRepository stocks,
-                                 NseTradingCalendar calendar,TradeSimulator simulator,ObjectMapper json){
-        this.trades=trades;this.signals=signals;this.prices=prices;this.stocks=stocks;this.calendar=calendar;this.simulator=simulator;this.json=json;}
+                                 NseTradingCalendar calendar,TradeSimulator simulator,ObjectMapper json,PaperEntryTimingGuard timingGuard,
+                                 PaperPortfolioService portfolioService){
+        this.trades=trades;this.signals=signals;this.prices=prices;this.stocks=stocks;this.calendar=calendar;this.simulator=simulator;
+        this.json=json;this.timingGuard=timingGuard;this.portfolioService=portfolioService;}
+    public PaperExecutionService(PaperTradeRepository trades,PaperSignalRepository signals,DailyPriceRepository prices,StockRepository stocks,
+                                 NseTradingCalendar calendar,TradeSimulator simulator,ObjectMapper json,PaperEntryTimingGuard timingGuard){
+        this(trades,signals,prices,stocks,calendar,simulator,json,timingGuard,null);
+    }
 
-    @Transactional public Update update(PaperSignal signal,LocalDate throughSession){
+    @Transactional public Update update(PaperSignal signal,LocalDate throughSession,LocalDate lastProcessedSession){
         var before=signal.getStatus();if(before.terminal())return new Update(before,before,null);
         if(throughSession.isBefore(signal.getEvaluationDate()))throw new IllegalArgumentException("Cannot evaluate paper outcome before its signal");
         var trade=trades.findBySignal(signal).orElseThrow();
+        if(before==PaperSignalStatus.WAITING_FOR_ENTRY){
+            var rejection=timingGuard.rejectionReason(signal,throughSession,lastProcessedSession,trade.getEntryExpirySessions());
+            if(rejection!=null){
+                var rejectedSession=firstEntryOr(throughSession,signal);
+                trade.rejectEntry(rejectedSession,rejection);signal.transition(PaperSignalStatus.UNAVAILABLE);
+                trades.save(trade);signals.save(signal);log.warn("Paper entry rejected for {} on {}: {}",signal.getSymbol(),rejectedSession,rejection);
+                return new Update(before,signal.getStatus(),null);
+            }
+        }
         var costs=new BacktestConfig.Costs(true,trade.getEntrySlippageBps(),trade.getExitSlippageBps(),trade.getFeeBpsPerSide());
         var config=new BacktestConfig(signal.getEvaluationDate(),throughSession,BacktestConfig.DEFAULT_WARMUP,
                 trade.getEntryExpirySessions(),trade.getMaxHoldingSessions(),costs);
@@ -35,11 +55,34 @@ public class PaperExecutionService {
         var stock=stocks.findBySymbol(signal.getSymbol()).orElseThrow(()->new IllegalStateException("Unknown paper symbol "+signal.getSymbol()));
         var history=prices.findByStockOrderByTradingDateAsc(stock);
         var plan=plan(signal);var result=simulator.simulate(plan,history,sessions,config);
+        if(before==PaperSignalStatus.WAITING_FOR_ENTRY&&result.filled()){
+            var rejection=timingGuard.proposedEntryRejection(signal,result.entryDate());
+            if(rejection!=null){
+                trade.rejectEntry(result.entryDate(),rejection);signal.transition(PaperSignalStatus.UNAVAILABLE);
+                trades.save(trade);signals.save(signal);log.warn("Paper entry rejected for {} on {}: {}",signal.getSymbol(),result.entryDate(),rejection);
+                return new Update(before,signal.getStatus(),null);
+            }
+        }
+        if(result.filled()&&portfolioService!=null){
+            var decision=portfolioService.recordFill(signal,trade,result,before==PaperSignalStatus.WAITING_FOR_ENTRY);
+            if(!decision.accepted()){
+                var reason="PORTFOLIO_RISK_LIMIT: "+decision.reason();trade.rejectEntry(result.entryDate(),reason);
+                signal.transition(PaperSignalStatus.UNAVAILABLE);trades.save(trade);signals.save(signal);
+                return new Update(before,signal.getStatus(),null);
+            }
+        }
+        if(result.completed()&&portfolioService!=null)portfolioService.recordExit(signal,result);
         var excursion=excursion(result,history,sessions);trade.apply(result,excursion);var after=status(result);
         // A fill and exit may occur in one daily bar/run; preserve the lifecycle without inventing an extra run.
         if(before==PaperSignalStatus.WAITING_FOR_ENTRY&&result.filled()&&after!=PaperSignalStatus.FILLED)
             signal.transition(PaperSignalStatus.FILLED);
-        if(after!=signal.getStatus())signal.transition(after);trades.save(trade);signals.save(signal);return new Update(before,signal.getStatus(),result);
+        if(after!=signal.getStatus())signal.transition(after);trades.save(trade);signals.save(signal);
+        if(result.filled()&&portfolioService!=null)portfolioService.recordHolding(signal,result.holdingSessions());
+        return new Update(before,signal.getStatus(),result);
+    }
+
+    private LocalDate firstEntryOr(LocalDate fallback,PaperSignal signal){
+        try{return calendar.nextTradingSession(signal.getEvaluationDate());}catch(RuntimeException ignored){return fallback;}
     }
 
     private TradePlan plan(PaperSignal s){

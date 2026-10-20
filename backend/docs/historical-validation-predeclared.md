@@ -5,7 +5,7 @@ Recorded before executing or inspecting larger-validation performance.
 - Window: **2025-07-01 through 2026-09-18**, inclusive; end is also outcome cutoff.
 - Universe: **all 501 currently stored stocks**, alphabetical processing, no performance or future-cleanliness filtering. All sufficient-history clean causal prefixes participate; short, quarantined, invalid and stale prefixes remain in exclusion denominators. No whole-symbol removal because of a later event.
 - Broad coverage begins July 2024; 250-session warmup consumes roughly one year. An 18–24-month broadly warmed-up evaluation is unsupported without new history. This window gives over 14 months; early warmup exclusions are retained.
-- Calendar: versioned official-source NSE equity sessions from `nse-equity-sessions-2025-2026.csv`; missing symbol rows are never synthesized.
+- Calendar: versioned official-source NSE equity sessions from `nse-equity-sessions-2024-2026.csv`; missing symbol rows are never synthesized.
 - Warmup 250 price sessions; next-session orders; expiry 3 sessions; holding maximum 20 sessions; stop-first intraday ambiguity; breakout retest limit, pullback recovery buy-stop; T1-only exits. No portfolio simulation or overlap deduplication.
 - Explicit enabled synthetic friction: entry 5 bps, exit 5 bps, fees 10 bps per side. Planned entry-minus-stop denominator for R.
 - All strategy, risk and planning rules unchanged, including >=10% opening gap / >=20% close change full-prefix quarantine; minimum R:R 1.50, T1 2R, T2 3R, ATR entry buffer .10, stop buffer .25, stop range 1–3 ATR.

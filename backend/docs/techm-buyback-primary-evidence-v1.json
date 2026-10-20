@@ -1,0 +1,50 @@
+{
+  "event_id": "TECHM-BUYBACK-TENDER-2019-03-06",
+  "symbol": "TECHM",
+  "issuer": "Tech Mahindra Limited",
+  "event_type": "BUYBACK_TENDER_OFFER",
+  "status": "CONFIRMED_PRIMARY_EVIDENCE",
+  "source_reported_ex_date": "2019-03-05",
+  "mechanical_effective_date": null,
+  "record_date": "2019-03-06",
+  "buyback_price_inr_per_share": "950",
+  "maximum_shares": 20585000,
+  "tender_period": {
+    "open": "2019-03-25",
+    "close": "2019-04-05"
+  },
+  "participation_required": true,
+  "portfolio_effect": "OPTIONAL_NO_ACTION_BY_DEFAULT",
+  "cross_sectional_relative_strength_v1_election": "DO_NOT_TENDER",
+  "price_adjustment_factor": null,
+  "share_multiplier": null,
+  "evidence": [
+    {
+      "source_class": "ISSUER_PUBLIC_ANNOUNCEMENT_FILED_WITH_SEBI",
+      "url": "https://www.sebi.gov.in/sebi_data/attachdocs/feb-2019/1551330751846.pdf",
+      "published": "2019-02-22",
+      "supports": ["board approval 2019-02-21", "up to 20,585,000 shares", "INR 950 per share", "tender offer", "record date 2019-03-06", "shareholder may choose to participate or not"],
+      "sha256": null,
+      "sha256_note": "The official PDF was inspected online but not downloaded into the repository; URL and document identity are retained."
+    },
+    {
+      "source_class": "SEBI_LETTER_OF_OFFER",
+      "url": "https://www.sebi.gov.in/sebi_data/attachdocs/mar-2019/1552973486748.pdf",
+      "published": "2019-03-19",
+      "supports": ["record date 2019-03-06", "tender offer opens 2019-03-25", "tender offer closes 2019-04-05", "eligible holders must submit tender instructions"],
+      "sha256": null,
+      "sha256_note": "The official PDF was inspected online but not downloaded into the repository; URL and document identity are retained."
+    },
+    {
+      "source_class": "OFFICIAL_NSE_CORPORATE_ACTION_LISTING",
+      "url": "https://www.nseindia.com/companies-listing/corporate-filings-actions?symbol=TECHM",
+      "supports": ["NSE lists TECHM Buy Back with source-reported ex-date 2019-03-05 and record date 2019-03-06"],
+      "sha256": null,
+      "sha256_note": "Dynamic NSE page inspected online; no static source artifact was downloaded. The reported ex-date is metadata only and is not used as a mechanical adjustment date."
+    }
+  ],
+  "evidence_integrity": {
+    "sha256": "",
+    "note": "Computed by the V8 builder from this canonical JSON after excluding the self-referential evidence_integrity.sha256 field."
+  }
+}

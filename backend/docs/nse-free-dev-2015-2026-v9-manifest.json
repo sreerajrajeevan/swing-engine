@@ -1,0 +1,151 @@
+{
+  "action": {
+    "action_id": "169dc532-be65-5345-80d5-7ca359b71436",
+    "action_type": "BONUS",
+    "bonus_existing_shares": 3,
+    "bonus_new_shares": 1,
+    "canonical_status": "CONFIRMED",
+    "evidence_policy_version": "CORPORATE_ACTION_EVIDENCE_V2",
+    "evidence_tier": "TIER_2_PRIMARY_SOURCE_FALLBACK",
+    "ex_date": "2019-03-06",
+    "first_observed_session": null,
+    "isin": "INE075A01022",
+    "issuer_approval_date": "2019-02-22",
+    "knowledge_availability": "HISTORICAL_PRIMARY_SOURCE_CONFIRMED",
+    "price_factor": "3/4",
+    "ratio": "1:3",
+    "record_date": "2019-03-07",
+    "security_id": "5c3640ca-0a1e-4243-a0ae-ee6f50c88d6e",
+    "share_multiplier": "4/3",
+    "symbol": "WIPRO"
+  },
+  "corporate_action_evidence_policy_sha256": "54b24073dfbc899a8fc17e3f6a65676ed924b7c437015687194da068a6beecf5",
+  "corporate_action_evidence_policy_version": "CORPORATE_ACTION_EVIDENCE_V2",
+  "corporate_action_rule_version": "CORPORATE_ACTION_EVIDENCE_V2_PLUS_V8_ACTION_SEVERITY_POLICY",
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V9",
+  "date_range": [
+    "2015-01-01",
+    "2023-01-02"
+  ],
+  "delta_scope": {
+    "affected_securities": 1,
+    "changed_rows": 70,
+    "changed_rows_attributable_only_to": "WIPRO_BONUS_ACTION_EFFECT",
+    "protected_rows_accessed": 0,
+    "turnover_percentile_fields_changed": 0,
+    "unattributed_changes": 0,
+    "unrelated_canonical_actions": 0,
+    "unrelated_instrument_classifications": 0
+  },
+  "development_accessible_through": "2023-01-02",
+  "eligibility_rule_version": "V7_ELIGIBILITY_PLUS_ELECTIVE_BUYBACK_POLICY_V1",
+  "implementation_sha256": "09b8e33368a0daa1fe2e8c204f8a27e4d817a55aabf8e4fb21ea62806d20ebac",
+  "input_hashes": {
+    "v8_eligibility": "46ec04224aa9e633c8c8d9fd1148e7b026d6f9786ebdf62943b1608094a67f15",
+    "v8_factors": "837bcb71d6397c74f505e19dad21d72e092bc89c7cb59802057c2009f0851a38",
+    "v8_prices": "32b85858f277cb3a13380378757a308c006cbd619c1440dfbc080027111d8b72",
+    "v9_eligibility": "6fc905d01d7137cc8a2c44728c9201677ca74dbacd5acb2a55013ba2002b5597",
+    "v9_eligibility_delta": "2609da54b8885ced16a03a7f63bca6545c4dd3d7f1272dad750c263044b6e061"
+  },
+  "integrity": {
+    "paper_journal_touched": false,
+    "production_prices_touched": false,
+    "protected_data_accessed": false,
+    "raw_prices_changed": false,
+    "strategy_run": false,
+    "v1_v8_mutated": false
+  },
+  "parent_dataset_fingerprint": "087786663347ee94929f0f07de31f6e9c8af352c5e1ccb415a7795984dd2109a",
+  "parent_dataset_version": "NSE-FREE-DEV-2015-2026-V8",
+  "parent_v8_manifest_sha256": "a1b27ae25331a35adf07281d2053acd987484b1a06dfc129f975e770851c8329",
+  "parent_v8_report_sha256": "2896df0bcedd9debf69f1830e42e058b433e457a019d11e5b90a9ef7a162bb71",
+  "price_evidence": {
+    "adjusted_open_discontinuity_percent": "0.62339567290062339567290062300",
+    "ex_date_raw_bar_unchanged": true,
+    "ex_date_raw_ohlc": {
+      "close": "277.45",
+      "high": "285.90",
+      "low": "273.10",
+      "open": "274.40",
+      "prev_close": "363.60"
+    },
+    "pre_ex_adjusted_close": "272.70",
+    "pre_ex_raw_close": "363.60",
+    "raw_open_discontinuity_percent": "-24.5324532453245324532453245325",
+    "selected_row_sha256": {
+      "nse_ex_date_price": "8c727d26887af010b8a109c0f1670af6cefa6279ba155221fbaf6d642996880d",
+      "nse_pre_ex_price": "81f8ac879fc495d7dd0ff450fce241fd6bc77014a76f8b7921ea059eb4bf86ab"
+    },
+    "source_archive_sha256": {
+      "nse_ex_date_price": "cce82e86f2388e48dde19ea8d742c20e233553e74a64c9cf5b4af16af2b136e4",
+      "nse_pre_ex_price": "cd73956f2934e4395afd6b7849845b8bd4b6fffcdb1f3e28fca8a54f46d648f3"
+    }
+  },
+  "protected_range_policy_version": "RESERVED-DATES-AND-LOOKBACK-ISOLATION-V1",
+  "protected_ranges": [
+    [
+      "CONFIRMATION_2023",
+      "2023-01-03",
+      "2023-12-29"
+    ],
+    [
+      "DEV_B",
+      "2024-10-30",
+      "2025-03-27"
+    ],
+    [
+      "NEW_FORWARD",
+      "2025-03-28",
+      "2025-05-16"
+    ],
+    [
+      "NEW_HISTORICAL_HOLDOUT",
+      "2025-05-19",
+      "2025-06-30"
+    ],
+    [
+      "OLD_FORWARD_1",
+      "2025-11-12",
+      "2026-01-16"
+    ],
+    [
+      "OLD_FORWARD_2",
+      "2026-01-19",
+      "2026-03-23"
+    ],
+    [
+      "OLD_EXTERNAL_VALIDATION",
+      "2026-03-24",
+      "2026-06-24"
+    ],
+    [
+      "OLD_HOLDOUT",
+      "2026-06-25",
+      "2026-09-18"
+    ]
+  ],
+  "row_counts": {
+    "action_evidence_sources": 8,
+    "canonical_actions": 8,
+    "development_research_eligible_rows": 2019354,
+    "eligibility_delta_rows": 70,
+    "eligibility_rows": 3320576,
+    "official_price_evidence_rows": 2,
+    "price_rows": 3320576,
+    "quarantined_rows": 98438,
+    "securities": 2911,
+    "sessions": 1983,
+    "wipro_bonus_effect_rows": 70
+  },
+  "source_hashes": {
+    "exchange_ex_date": "1e34ef0feff19d2fd910c9dd14a005e71334d16c340ee05f7501667fb907dc2b",
+    "issuer_allotment": "1345a00de99c010d76e1b02c16a84baeb35947942c06846f85fcafc8a6644d8e",
+    "issuer_approval": "b63cd07c0ac16b9766c7ce8f8a044eaeb1bacaf7db5277d9651de62bf6c1fbf0",
+    "issuer_board": "4244b8e15d274b1d406e1a5df58542648adbb9811cbc66d4abf8b535387c7789",
+    "issuer_record_date": "8f7e7382355466d987dbdeab6e5fefa3618035885ef1ee144373dbb80ee930af",
+    "nse_fractional_entitlement": "ee8cd0b8a5383001453082f9ffac77d6d738982559b12702a4cb9c11a57ee831"
+  },
+  "targeted_evidence_json_sha256": "d7d1d4476e7b13d19bdb608e35b9fb2b4f226787ffee03382ef70a73848098bd",
+  "targeted_evidence_payload_sha256": "6d2b35c7c2cf6224dc30aa0af6c88819050d66359bd746acbc10dc0bf4dfe3fe"
+}

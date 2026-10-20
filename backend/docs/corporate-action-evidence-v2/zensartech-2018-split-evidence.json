@@ -1,0 +1,112 @@
+{
+  "event": {
+    "action_id": "ba913463-5a14-53ce-b6e6-37343dd3e683",
+    "security_id": "bf2613a6-6cf4-47f5-ac27-f89fcaea3ccb",
+    "symbol": "ZENSARTECH",
+    "isin": "INE520A01019",
+    "action_type": "SPLIT",
+    "old_face_value": "10",
+    "new_face_value": "2",
+    "share_multiplier": "5",
+    "price_factor": "0.2",
+    "price_factor_rational": "1/5",
+    "ex_date": "2018-09-07",
+    "record_date": "2018-09-10",
+    "first_observed_session": null,
+    "knowledge_availability": "HISTORICAL_PRIMARY_SOURCE_CONFIRMED",
+    "canonical_status": "CONFIRMED",
+    "evidence_tier": "TIER_2_PRIMARY_SOURCE_FALLBACK"
+  },
+  "captured_on": "2026-10-13",
+  "sources": {
+    "issuer": {
+      "source_class": "ISSUER_PRIMARY",
+      "title": "Zensar Technologies Limited, Standalone Financials for September 2018",
+      "url": "https://www.zensar.com/sites/default/files/investor/quarterly/files/Zensar%20Standalone%20Financials_Sept%202018.pdf",
+      "document_date": "2018-10-23",
+      "approval_date": "2018-08-08",
+      "sha256": null,
+      "hash_status": "Official source URL was indexed and its contents verified; direct origin fetch returned 404 at capture time.",
+      "verified_fields": {
+        "shareholder_approval_date": "2018-08-08",
+        "old_face_value": "10",
+        "new_face_value": "2",
+        "share_multiplier": "5",
+        "record_date": "2018-09-10"
+      },
+      "verified_excerpt": "Shareholders on August 8, 2018 approved the share split: five equity shares with face value Rs. 2 each against one equity share with face value Rs. 10 each; record date September 10, 2018."
+    },
+    "exchange": {
+      "source_class": "REGULATED_EXCHANGE",
+      "exchange": "Metropolitan Stock Exchange of India",
+      "url": "https://www.msei.in/corporates/corporate-securities-information/corporate-update/default?symbol=ZENSARTECH&type=4&vmode=vm",
+      "retrieved_on": "2026-10-13",
+      "page_sha256": "83bd094dc66a5d66edae971ae4e7fd58f555fdab5a2036426440142ca76f8bef",
+      "selected_row_sha256": "99c9e3b2f031871d2cb8f67391d65a729ead62b75f67854e3e199faff367f043",
+      "selected_row": "Zensar Technologies Limited | ZENSARTECH | 10-Sep-2018 | 07-Sep-2018 | Sub-division from Rs. 10/- to Rs. 2/- per share",
+      "verified_fields": {
+        "symbol": "ZENSARTECH",
+        "ex_date": "2018-09-07",
+        "record_date": "2018-09-10",
+        "purpose": "Sub-division from Rs. 10/- to Rs. 2/- per share"
+      }
+    },
+    "nse_pre_ex_price": {
+      "source_class": "OFFICIAL_NSE_BHAVCOPY",
+      "source_filename": "cm06SEP2018bhav.csv.zip",
+      "source_url": "https://nsearchives.nseindia.com/content/historical/EQUITIES/2018/SEP/cm06SEP2018bhav.csv.zip",
+      "source_sha256": "f631ffa6c05d2f0918ae6074bd4cf886b44ace68c535791e5b8b00cd68eb128d",
+      "member_filename": "cm06SEP2018bhav.csv",
+      "member_sha256": "bf632c0f0cd859f1f568d35bcd8943e630be29ff15e7dbbbabf2debb2f17dfe8",
+      "row_number": 1876,
+      "row_sha256": "f57f466f20829c0c5812021f48049b3e806502a7272e2200c8d5a2b4da16690e",
+      "raw_row": "ZENSARTECH,EQ,1645.5,1690.45,1622.2,1676.15,1690,1643.45,71277,118151735.25,06-SEP-2018,4900,INE520A01019,",
+      "verified_fields": {
+        "trade_date": "2018-09-06",
+        "symbol": "ZENSARTECH",
+        "series": "EQ",
+        "isin": "INE520A01019",
+        "open": "1645.5",
+        "high": "1690.45",
+        "low": "1622.2",
+        "close": "1676.15"
+      }
+    },
+    "nse_ex_date_price": {
+      "source_class": "OFFICIAL_NSE_BHAVCOPY",
+      "source_filename": "cm07SEP2018bhav.csv.zip",
+      "source_url": "https://nsearchives.nseindia.com/content/historical/EQUITIES/2018/SEP/cm07SEP2018bhav.csv.zip",
+      "source_sha256": "fdad7799d78ece24479008144e53e7d2f9c1f8ea455652620640091db2588939",
+      "member_filename": "cm07SEP2018bhav.csv",
+      "member_sha256": "5a645ba0ecffc5e6f3100ab6febc54291b2377ad25ee771935a01b1200124f3f",
+      "row_number": 1909,
+      "row_sha256": "27c73b68d3fbc336f6ce7761d6d7f9988b649255b58b49f1330d47607cd6e56d",
+      "raw_row": "ZENSARTECH,EQ,343,349.7,320,326.3,326.95,1676.15,340528,115090076.85,07-SEP-2018,10880,INE520A01019,",
+      "verified_fields": {
+        "trade_date": "2018-09-07",
+        "symbol": "ZENSARTECH",
+        "series": "EQ",
+        "isin": "INE520A01019",
+        "open": "343",
+        "high": "349.7",
+        "low": "320",
+        "close": "326.3",
+        "prev_close": "1676.15"
+      }
+    }
+  },
+  "verification": {
+    "issuer_terms_match": true,
+    "exchange_terms_match": true,
+    "official_raw_price_discontinuity_present": true,
+    "official_isin_continuity_around_ex_date": true,
+    "third_party_hint_used_as_confirmation": false,
+    "price_ratio_used_to_infer_action": false,
+    "pre_ex_raw_close": "1676.15",
+    "pre_ex_adjusted_close": "335.23",
+    "ex_date_raw_open": "343.00",
+    "raw_open_change_percent": "-79.53643766965963666736270620",
+    "adjusted_open_change_percent": "2.317811651701816663186469000",
+    "ex_date_raw_bar_unchanged": true
+  }
+}

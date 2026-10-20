@@ -27,7 +27,13 @@ public class PaperJournalService {
         if(existing.isPresent()){existing.get().requireProspective(session);return existing.get();}
         return journals.save(PaperJournal.open(version,session));
     }
-    @Transactional public Capture capture(PaperJournal journal,StockAnalysisResult analysis,AccountRiskProfile profile){
+    @Transactional(readOnly=true) public PaperJournal requireExistingProductionJournal(){
+        return journals.findByStrategyVersion(StrategyVersion.production())
+                .orElseThrow(()->new IllegalStateException("Cannot initialize paper portfolio without an existing prospective journal"));
+    }
+    @Transactional public Capture capture(PaperJournal journal,StockAnalysisResult analysis,AccountRiskProfile profile,
+                                          boolean evaluationDataFinal){
+        if(profile==null)throw new IllegalStateException("Cannot create a paper signal without explicit risk sizing settings");
         var p=analysis.getTradePlan();journal.requireProspective(p.getEvaluationDate());
         var existing=signals.findByStrategyVersionAndSymbolAndEvaluationDateAndSetupType(
                 journal.getStrategyVersion(),p.getSymbol(),p.getEvaluationDate(),p.getSetup());
@@ -35,7 +41,7 @@ public class PaperJournalService {
         PositionSizingResult sizing=profile==null?null:sizer.size(p,profile);
         try{
             var signal=PaperSignal.freeze(journal,journal.getStrategyVersion(),analysis,json.writeValueAsString(p.getReasons()),
-                    json.writeValueAsString(p.getCalculationBreakdown()),sizing,Instant.now(clock));
+                    json.writeValueAsString(p.getCalculationBreakdown()),sizing,Instant.now(clock),evaluationDataFinal);
             signal=signals.save(signal);
             trades.save(PaperTrade.pending(signal,PAPER_COSTS.entrySlippageBps(),PAPER_COSTS.exitSlippageBps(),
                     PAPER_COSTS.feeBpsPerSide(),BacktestConfig.DEFAULT_ENTRY_EXPIRY,BacktestConfig.DEFAULT_MAX_HOLDING));

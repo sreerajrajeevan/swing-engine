@@ -1,0 +1,107 @@
+{
+  "policy_version": "SECURITY_CONTINUITY_EVIDENCE_V1",
+  "issuer_name": "Zensar Technologies Limited",
+  "symbol": "ZENSARTECH",
+  "pre_identity_id": "bf2613a6-6cf4-47f5-ac27-f89fcaea3ccb",
+  "post_identity_id": "d77ced34-c95a-41b0-aa78-e8735f5fc822",
+  "old_isin": "INE520A01019",
+  "new_isin": "INE520A01027",
+  "effective_session": "2018-09-10",
+  "linked_canonical_action_id": "ba913463-5a14-53ce-b6e6-37343dd3e683",
+  "action": {
+    "type": "SPLIT",
+    "action_type": "SPLIT",
+    "canonical_status": "CONFIRMED",
+    "exact_operands": true,
+    "action_id": "ba913463-5a14-53ce-b6e6-37343dd3e683",
+    "old_face_value": "10",
+    "new_face_value": "2",
+    "share_multiplier": "5",
+    "price_factor": "1/5",
+    "ex_date": "2018-09-07",
+    "record_date": "2018-09-10",
+    "status": "CONFIRMED"
+  },
+  "evidence": [
+    {
+      "role": "ISSUER_APPROVAL_AND_ISSUER_NAME",
+      "source_class": "ISSUER_PRIMARY",
+      "url": "https://www.zensar.com/sites/default/files/investor/quarterly/files/Zensar%20Standalone%20Financials_Sept%202018.pdf",
+      "document_date": "2018-10-23",
+      "approval_date": "2018-08-08",
+      "sha256": null,
+      "verified_fields": {
+        "issuer_name": "Zensar Technologies Limited",
+        "old_face_value": "10",
+        "new_face_value": "2",
+        "share_multiplier": "5",
+        "record_date": "2018-09-10"
+      },
+      "verification_note": "The issuer source was indexed and its terms verified in the pinned V6 evidence; direct origin fetch returned 404 at capture."
+    },
+    {
+      "role": "EXCHANGE_CORPORATE_ACTION",
+      "source_class": "REGULATED_EXCHANGE",
+      "exchange": "Metropolitan Stock Exchange of India",
+      "url": "https://www.msei.in/corporates/corporate-securities-information/corporate-update/default?symbol=ZENSARTECH&type=4&vmode=vm",
+      "page_sha256": "83bd094dc66a5d66edae971ae4e7fd58f555fdab5a2036426440142ca76f8bef",
+      "selected_row_sha256": "99c9e3b2f031871d2cb8f67391d65a729ead62b75f67854e3e199faff367f043",
+      "selected_row": "Zensar Technologies Limited | ZENSARTECH | 10-Sep-2018 | 07-Sep-2018 | Sub-division from Rs. 10/- to Rs. 2/- per share"
+    },
+    {
+      "role": "OFFICIAL_NSE_PRE_EX_OLD_IDENTIFIER",
+      "source_class": "OFFICIAL_NSE_BHAVCOPY",
+      "source_filename": "cm06SEP2018bhav.csv.zip",
+      "source_sha256": "f631ffa6c05d2f0918ae6074bd4cf886b44ace68c535791e5b8b00cd68eb128d",
+      "member_filename": "cm06SEP2018bhav.csv",
+      "member_sha256": "bf632c0f0cd859f1f568d35bcd8943e630be29ff15e7dbbbabf2debb2f17dfe8",
+      "trade_date": "2018-09-06",
+      "row_sha256": "f57f466f20829c0c5812021f48049b3e806502a7272e2200c8d5a2b4da16690e",
+      "raw_row": "ZENSARTECH,EQ,1645.5,1690.45,1622.2,1676.15,1690,1643.45,71277,118151735.25,06-SEP-2018,4900,INE520A01019,"
+    },
+    {
+      "role": "OFFICIAL_NSE_EX_DATE_OLD_IDENTIFIER",
+      "source_class": "OFFICIAL_NSE_BHAVCOPY",
+      "source_filename": "cm07SEP2018bhav.csv.zip",
+      "source_sha256": "fdad7799d78ece24479008144e53e7d2f9c1f8ea455652620640091db2588939",
+      "member_filename": "cm07SEP2018bhav.csv",
+      "member_sha256": "5a645ba0ecffc5e6f3100ab6febc54291b2377ad25ee771935a01b1200124f3f",
+      "trade_date": "2018-09-07",
+      "row_sha256": "27c73b68d3fbc336f6ce7761d6d7f9988b649255b58b49f1330d47607cd6e56d",
+      "raw_row": "ZENSARTECH,EQ,343,349.7,320,326.3,326.95,1676.15,340528,115090076.85,07-SEP-2018,10880,INE520A01019,"
+    },
+    {
+      "role": "OFFICIAL_NSE_POST_EVENT_NEW_IDENTIFIER",
+      "source_class": "OFFICIAL_NSE_BHAVCOPY",
+      "source_filename": "cm10SEP2018bhav.csv.zip",
+      "source_url": "https://nsearchives.nseindia.com/content/historical/EQUITIES/2018/SEP/cm10SEP2018bhav.csv.zip",
+      "source_sha256": "e93a4f254cebf515978e2d1723d4f8b2caa1aacb842b1e2789dab07cd10ec915",
+      "member_filename": "cm10SEP2018bhav.csv",
+      "member_sha256": "c19433bae308db0121a20a60372c325fa4604d4d5289d95a9907e2f7ffdd3b77",
+      "trade_date": "2018-09-10",
+      "source_row_number": 1903,
+      "row_sha256": "e77c7323bbcdcad666f2ea96c87da89738edb19835794cd42bf6f4a021327723",
+      "raw_row": "ZENSARTECH,EQ,326.8,339.65,317.5,319.45,319.5,326.3,241770,79459777.95,10-SEP-2018,10659,INE520A01027,"
+    }
+  ],
+  "transition": {
+    "last_old_identifier_session": "2018-09-07",
+    "first_new_identifier_session": "2018-09-10",
+    "gap_explanation": "2018-09-08 and 2018-09-09 were Saturday and Sunday; the sessions are adjacent in the canonical NSE session calendar."
+  },
+  "negative_evidence_scope": {
+    "v6_canonical_actions_for_symbol_through_transition": ["ba913463-5a14-53ce-b6e6-37343dd3e683"],
+    "no_merger_demerger_or_new_listing_action_in_v6_canonical_actions": true,
+    "identity_pair_is_one_to_one_in_historical_price_evidence_through_2023-01-02": true
+  },
+  "gates": {
+    "same_issuer_name": true,
+    "same_symbol": true,
+    "temporally_contiguous": true,
+    "no_conflicting_identity_event": true,
+    "official_old_identifier": true,
+    "official_new_identifier": true,
+    "one_to_one_mapping": true,
+    "conflicting_action_types": []
+  }
+}

@@ -4,10 +4,15 @@ Validation date: 2026-09-24. This phase changed data integrity, calendar handlin
 and Risk provenance only. Strategy, trade-planning, execution, holding, slippage,
 fee, and backtest parameters were not changed.
 
+**2026-09-30 addendum:** this document preserves the earlier validation snapshot.
+The calendar and classification catalogs were subsequently extended by the
+earlier-history backfill. Current coverage, counts, limitations and the sealed
+pre-2025-07-01 split are recorded in `earlier-history-backfill-and-split.md`.
+
 ## Canonical NSE equity sessions
 
-`market-data/nse-equity-sessions-2025-2026.csv` is a versioned local calendar for
-2025-01-01 through 2026-12-31. Normal sessions are derived from the official NSE
+At this validation snapshot, the versioned local calendar covered 2025-01-01
+through 2026-12-31. Normal sessions are derived from the official NSE
 capital-market holiday publications (2025 circular `NSE/CMTR/65587` and the NSE
 2026 holiday master), with official special sessions added explicitly: 2025-02-01
 (`NSE/CMTR/65729`), 2025-10-21 (`NSE/CMTR/70319`), 2026-02-01

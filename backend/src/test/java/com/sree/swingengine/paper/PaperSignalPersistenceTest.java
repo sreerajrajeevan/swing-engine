@@ -15,9 +15,9 @@ class PaperSignalPersistenceTest {
     @Test void databaseRejectsDuplicateStrategySymbolDateAndSetup(){
         var date=LocalDate.of(2026,9,25);var journal=journals.saveAndFlush(PaperJournal.open(StrategyVersion.BASELINE_V1,date));
         signals.saveAndFlush(PaperSignal.freeze(journal,StrategyVersion.BASELINE_V1,analysis(date,TradePlan.EntryMethod.RESISTANCE_RETEST_LIMIT),
-                "[]","{}",null,Instant.EPOCH));
+                "[]","{}",null,Instant.EPOCH,true));
         assertThatThrownBy(()->signals.saveAndFlush(PaperSignal.freeze(journal,StrategyVersion.BASELINE_V1,
-                analysis(date,TradePlan.EntryMethod.RESISTANCE_RETEST_LIMIT),"[]","{}",null,Instant.EPOCH)))
+                analysis(date,TradePlan.EntryMethod.RESISTANCE_RETEST_LIMIT),"[]","{}",null,Instant.EPOCH,true)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

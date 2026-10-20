@@ -36,3 +36,17 @@ java_pid3030.hprof
 ### VS Code ###
 .vscode/
 application-local.properties
+research-data/.freeze-*
+
+# Local credentials, databases, and generated Python files
+.env
+.env.*
+!.env.example
+**/.DS_Store
+**/__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup

@@ -17,7 +17,7 @@ import java.util.TreeMap;
 /** Versioned NSE capital-market sessions. Dates outside coverage fail closed. */
 @Component
 public class NseTradingCalendar {
-    public static final String RESOURCE = "/market-data/nse-equity-sessions-2025-2026.csv";
+    public static final String RESOURCE = "/market-data/nse-equity-sessions-2022-2026.csv";
 
     public enum SessionType { NORMAL, SPECIAL }
     public record Session(LocalDate date, SessionType type, String sourceReference) {}

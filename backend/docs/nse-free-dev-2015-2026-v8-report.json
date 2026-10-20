@@ -1,0 +1,135 @@
+{
+  "buyback_events_sha256": "0eb72ff6f49ae262b38d623528ddbd4db25a380ef1657bac1286569e152ab873",
+  "buyback_hints": {
+    "canonical_events": 235,
+    "observations": 235,
+    "securities_affected": 126,
+    "unambiguous": 235,
+    "unresolved_events": 24
+  },
+  "counts": {
+    "action_quarantined_rows": 98508,
+    "buyback_hint_observations": 235,
+    "buyback_securities_affected": 126,
+    "buyback_source_observations_unambiguous": 235,
+    "canonical_buyback_events": 235,
+    "confirmed_primary_buyback_events": 1,
+    "development_eligible_rows": 2019284,
+    "development_research_eligible_rows": 2019284,
+    "eligibility_rows": 3320576,
+    "instrument_excluded_rows": 117166,
+    "policy_changed_rows": 46293,
+    "price_rows": 3320576,
+    "protected_rows": 0,
+    "recovered_rows": 46293,
+    "rows": 3320576,
+    "rows_attributed_to_buyback_policy": 46293,
+    "rows_recovered_to_development_eligible": 44314,
+    "second_materialization_additions": 0,
+    "securities_with_buyback_policy_row_changes": 126,
+    "sessions": 1983,
+    "source_conflict_rows": 0,
+    "unresolved_buyback_events": 24,
+    "v7_accessible_mechanical_factors": 7,
+    "v7_eligibility_delta_rows_accessible_scope": null
+  },
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V8",
+  "delta_scope": {
+    "changed_rows_attributable_only_to": "BUYBACK_POLICY_EFFECT",
+    "forbidden_source_or_policy_field_changes": 0,
+    "identity_continuity_changes": 0,
+    "instrument_classification_changes": 0,
+    "mechanical_factor_changes": 0,
+    "protected_policy_changes": 0,
+    "protected_rows_accessed": 0,
+    "unattributed_changes": 0,
+    "unrelated_action_category_changes": 0
+  },
+  "development_eligible_delta": 44314,
+  "eligibility_sha256": "46ec04224aa9e633c8c8d9fd1148e7b026d6f9786ebdf62943b1608094a67f15",
+  "event_category_conflicts": {
+    "buyback_window_discontinuity_or_other_conflict": 0,
+    "raw_buyback_wording_with_stronger_event": 0,
+    "unresolved_identity_events": 24
+  },
+  "fingerprint": "087786663347ee94929f0f07de31f6e9c8af352c5e1ccb415a7795984dd2109a",
+  "idempotent_skip": true,
+  "materialization_additions": 0,
+  "parent_v7_fingerprint": "dc78840352d18f29011e13f19cc7af67415e61a446e1cf359c1b7648a467fe5e",
+  "reproducibility": {
+    "counts_identical": true,
+    "fingerprint_first_and_second": "087786663347ee94929f0f07de31f6e9c8af352c5e1ccb415a7795984dd2109a",
+    "identical_second_materialization": true,
+    "manifest_identical": true,
+    "second_materialization_additions": 0
+  },
+  "scope": "V7 guarded development rows through 2023-01-02 only; no protected or later data read/copied",
+  "second_materialization_additions": 0,
+  "v7_accessible_development_eligible_rows": 1974970,
+  "yearly_buyback_policy_effect": [
+    {
+      "quarantined_rows": 6153,
+      "recovered_rows": 0,
+      "sessions": 248,
+      "v8_eligible_rows": 0,
+      "year_num": 2015
+    },
+    {
+      "quarantined_rows": 11444,
+      "recovered_rows": 2261,
+      "sessions": 247,
+      "v8_eligible_rows": 271396,
+      "year_num": 2016
+    },
+    {
+      "quarantined_rows": 13254,
+      "recovered_rows": 7088,
+      "sessions": 248,
+      "v8_eligible_rows": 277820,
+      "year_num": 2017
+    },
+    {
+      "quarantined_rows": 16154,
+      "recovered_rows": 7298,
+      "sessions": 246,
+      "v8_eligible_rows": 279387,
+      "year_num": 2018
+    },
+    {
+      "quarantined_rows": 11950,
+      "recovered_rows": 10013,
+      "sessions": 245,
+      "v8_eligible_rows": 288091,
+      "year_num": 2019
+    },
+    {
+      "quarantined_rows": 11947,
+      "recovered_rows": 5417,
+      "sessions": 252,
+      "v8_eligible_rows": 294611,
+      "year_num": 2020
+    },
+    {
+      "quarantined_rows": 11615,
+      "recovered_rows": 6771,
+      "sessions": 248,
+      "v8_eligible_rows": 293133,
+      "year_num": 2021
+    },
+    {
+      "quarantined_rows": 15905,
+      "recovered_rows": 5441,
+      "sessions": 248,
+      "v8_eligible_rows": 313498,
+      "year_num": 2022
+    },
+    {
+      "quarantined_rows": 86,
+      "recovered_rows": 25,
+      "sessions": 1,
+      "v8_eligible_rows": 1348,
+      "year_num": 2023
+    }
+  ]
+}

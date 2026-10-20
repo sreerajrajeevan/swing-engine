@@ -1,0 +1,128 @@
+{
+  "action": {
+    "action_id": "ba913463-5a14-53ce-b6e6-37343dd3e683",
+    "evidence_tier": "TIER_2_PRIMARY_SOURCE_FALLBACK",
+    "ex_date": "2018-09-07",
+    "first_observed_session": null,
+    "isin": "INE520A01019",
+    "issuer_approval_date": "2018-08-08",
+    "knowledge_availability": "HISTORICAL_PRIMARY_SOURCE_CONFIRMED",
+    "new_face_value": "2",
+    "old_face_value": "10",
+    "price_factor": "1/5",
+    "record_date": "2018-09-10",
+    "security_id": "bf2613a6-6cf4-47f5-ac27-f89fcaea3ccb",
+    "share_multiplier": "5",
+    "symbol": "ZENSARTECH",
+    "type": "SPLIT"
+  },
+  "corporate_action_rule_version": "IMMUTABLE-PR-ASOF-WINDOW253-CONSERVATIVE-V1",
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V6",
+  "date_range": [
+    "2015-01-01",
+    "2026-09-23"
+  ],
+  "delta": {
+    "changed_fields": [
+      "action_evidence_quality",
+      "action_quarantined",
+      "data_quality_reason",
+      "development_research_eligible",
+      "quality_eligible",
+      "quarantine_severities"
+    ],
+    "changed_rows": 1,
+    "effective_fingerprint_scheme": "SHA256(parent-fingerprint, parent-data-hash, delta-row-hash, factor-hash, evidence-hash)",
+    "factor_sha256": "3ef5fa4fdcc84ce7b1daf90c81b21fc2ef71099accf78e4c3cae6bbdbf90c86c",
+    "kind": "ZENSARTECH_ACTION_EFFECT",
+    "parent_row_sha256": "5f6c3efee2bb18e48cf5fd3132ffb8a35772a659fee30a73d1f1ff49a5c9f39f",
+    "row_sha256": "dba6983df5a7a6f8a8512f7b3c4b826bc66e3b7d26e6aea5b736fbb24d727e7c",
+    "security_id": "bf2613a6-6cf4-47f5-ac27-f89fcaea3ccb",
+    "trade_date": "2018-09-07"
+  },
+  "eligibility_rule_version": "PIT-UNIVERSE-OBS253-TURNOVER126-MIDRANK-V1",
+  "integrity": {
+    "instrument_or_classification_changes": 0,
+    "protected_data_accessed": false,
+    "raw_prices_changed": false,
+    "source_rows_added_to_global_price_table": 0,
+    "strategy_run": false,
+    "unrelated_actions_added": 0
+  },
+  "parent_dataset_fingerprint": "47cc134b497c90d4396f3fb33dfeda8b0e69aec05d5af88b91d89e9ce0299676",
+  "parent_dataset_version": "NSE-FREE-DEV-2015-2026-V5",
+  "parent_eligibility_sha256": "f2a8a622901bd10611f4b26cc1cc0799b2a8667e52ea7dc49829e510915ab475",
+  "policy_sha256": "a814ffcbc14188024ab1365b33f44624fea179eb6554717910a3b8789832362f",
+  "policy_version": "CORPORATE_ACTION_EVIDENCE_V2",
+  "protected_range_policy_version": "RESERVED-DATES-AND-LOOKBACK-ISOLATION-V1",
+  "protected_ranges": [
+    [
+      "CONFIRMATION_2023",
+      "2023-01-03",
+      "2023-12-29"
+    ],
+    [
+      "DEV_B",
+      "2024-10-30",
+      "2025-03-27"
+    ],
+    [
+      "NEW_FORWARD",
+      "2025-03-28",
+      "2025-05-16"
+    ],
+    [
+      "NEW_HISTORICAL_HOLDOUT",
+      "2025-05-19",
+      "2025-06-30"
+    ],
+    [
+      "OLD_FORWARD_1",
+      "2025-11-12",
+      "2026-01-16"
+    ],
+    [
+      "OLD_FORWARD_2",
+      "2026-01-19",
+      "2026-03-23"
+    ],
+    [
+      "OLD_EXTERNAL_VALIDATION",
+      "2026-03-24",
+      "2026-06-24"
+    ],
+    [
+      "OLD_HOLDOUT",
+      "2026-06-25",
+      "2026-09-18"
+    ]
+  ],
+  "row_counts": {
+    "action_evidence_rows": 4,
+    "canonical_actions": 104,
+    "development_eligible_rows": 1974741,
+    "development_eligible_securities": 2079,
+    "eligibility_delta_rows": 1,
+    "eligibility_rows": 5444225,
+    "factors": 7,
+    "price_rows": 5444225,
+    "raw_price_evidence_rows": 2,
+    "sessions": 2905,
+    "tier2_action_rows": 1
+  },
+  "source_hashes": {
+    "exchange_page_sha256": "83bd094dc66a5d66edae971ae4e7fd58f555fdab5a2036426440142ca76f8bef",
+    "exchange_selected_row_sha256": "99c9e3b2f031871d2cb8f67391d65a729ead62b75f67854e3e199faff367f043",
+    "issuer_document_sha256": null,
+    "nse_bhavcopies": {
+      "cm06SEP2018bhav.csv.zip": "f631ffa6c05d2f0918ae6074bd4cf886b44ace68c535791e5b8b00cd68eb128d",
+      "cm07SEP2018bhav.csv.zip": "fdad7799d78ece24479008144e53e7d2f9c1f8ea455652620640091db2588939"
+    },
+    "nse_selected_rows": {
+      "cm06SEP2018bhav.csv.zip": "f57f466f20829c0c5812021f48049b3e806502a7272e2200c8d5a2b4da16690e",
+      "cm07SEP2018bhav.csv.zip": "27c73b68d3fbc336f6ce7761d6d7f9988b649255b58b49f1330d47607cd6e56d"
+    }
+  },
+  "targeted_evidence_sha256": "ea54a1de6ab99880ef70dbaf893fc2fdffc4281a5edd1e564bd957ae2358d42b"
+}

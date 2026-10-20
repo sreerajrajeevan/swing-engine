@@ -1,0 +1,147 @@
+{
+  "action": {
+    "action_id": "6db9f337-97de-5cb8-9ce2-34c42d42f905",
+    "action_type": "BONUS",
+    "bonus_existing_shares": "1",
+    "bonus_new_shares": "3",
+    "canonical_status": "CONFIRMED",
+    "evidence_tier": "TIER_2_PRIMARY_SOURCE_FALLBACK",
+    "ex_date": "2020-09-30",
+    "first_observed_session": null,
+    "isin": "INE767A01016",
+    "price_factor": "1/4",
+    "record_date": "2020-10-01",
+    "share_multiplier": "4",
+    "symbol": "AARTIDRUGS"
+  },
+  "corporate_action_evidence_policy_version": "CORPORATE_ACTION_EVIDENCE_V2",
+  "corporate_action_rule_version": "CORPORATE_ACTION_EVIDENCE_V2_PLUS_V8_ACTION_SEVERITY_POLICY",
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V11",
+  "date_range": [
+    "2015-01-01",
+    "2023-01-02"
+  ],
+  "delta_scope": {
+    "attribution_values": [
+      "AARTIDRUGS_BONUS_EFFECT"
+    ],
+    "changed_rows": 148372,
+    "identity_continuity_changes": 0,
+    "protected_rows_accessed": 0,
+    "raw_price_changes": 0,
+    "turnover_percentiles_recomputed_cross_sectionally": true,
+    "unattributed_changes": 0,
+    "unrelated_canonical_actions": 0,
+    "unrelated_instrument_classifications": 0
+  },
+  "development_accessible_through": "2023-01-02",
+  "eligibility_rule_version": "V7_ELIGIBILITY_PLUS_ELECTIVE_BUYBACK_POLICY_V1",
+  "execution_accounting_policy_versions": [
+    "MECHANICAL_ENTITLEMENT_V1",
+    "FRACTIONAL_MECHANICAL_ENTITLEMENT_V1"
+  ],
+  "identity_continuity": {
+    "reason": "Same canonical SecurityIdentity and ISIN in all three official NSE sessions",
+    "required": false
+  },
+  "identity_continuity_policy_version": "SECURITY_CONTINUITY_EVIDENCE_V1",
+  "implementation_sha256": "5e109db96129acd2096d9e885f12fd937c5d2dda575807b82410461239cbbe6d",
+  "input_hashes": {
+    "v10_fingerprint": "4d25a3d792b934a71f49ba2f81aa8ed7c2392002189df1fc8bf664cd4374cb44",
+    "v10_manifest_sha256": "369b0979b82992a2da9ec036622a5b4c065b4330128ebf001a830dea3c1c791e",
+    "v11_delta_sha256": "0f6135cb3ffeb403cdcfe15f115a98bf4408a62bbedd0185671a4f97d7f2a230",
+    "v11_effective_universe_sha256": "4ae974eefe5acbbc5deb1aec600da6adb197185e646535942190db1f2ffeb3db"
+  },
+  "integrity": {
+    "paper_journal_touched": false,
+    "production_prices_touched": false,
+    "protected_data_accessed": false,
+    "raw_prices_changed": false,
+    "strategy_run": false,
+    "v1_v10_mutated": false
+  },
+  "parent_dataset_fingerprint": "4d25a3d792b934a71f49ba2f81aa8ed7c2392002189df1fc8bf664cd4374cb44",
+  "parent_dataset_version": "NSE-FREE-DEV-2015-2026-V10",
+  "protected_range_policy_version": "RESERVED-DATES-AND-LOOKBACK-ISOLATION-V1",
+  "protected_ranges": [
+    [
+      "CONFIRMATION_2023",
+      "2023-01-03",
+      "2023-12-29"
+    ],
+    [
+      "DEV_B",
+      "2024-10-30",
+      "2025-03-27"
+    ],
+    [
+      "NEW_FORWARD",
+      "2025-03-28",
+      "2025-05-16"
+    ],
+    [
+      "NEW_HISTORICAL_HOLDOUT",
+      "2025-05-19",
+      "2025-06-30"
+    ],
+    [
+      "OLD_FORWARD_1",
+      "2025-11-12",
+      "2026-01-16"
+    ],
+    [
+      "OLD_FORWARD_2",
+      "2026-01-19",
+      "2026-03-23"
+    ],
+    [
+      "OLD_EXTERNAL_VALIDATION",
+      "2026-03-24",
+      "2026-06-24"
+    ],
+    [
+      "OLD_HOLDOUT",
+      "2026-06-25",
+      "2026-09-18"
+    ]
+  ],
+  "row_counts": {
+    "aartidrugs_clean_eligible_rows": 123,
+    "aartidrugs_effect_rows": 133415,
+    "aartidrugs_mechanical_quarantine_rows_removed": 123,
+    "canonical_actions": 10,
+    "cross_sectionally_reranked_rows": 148119,
+    "development_research_eligible_rows": 2004903,
+    "eligibility_delta_rows": 148372,
+    "eligibility_rows": 3320576,
+    "price_rows": 3320576,
+    "quarantined_rows": 98314,
+    "securities": 2910,
+    "sessions": 1983
+  },
+  "source_evidence_sha256": {
+    "evidence_bundle": "cfc9e62afcbe78d50c12eea4338b6731afb17fe45f3c8260c03ddde442634cc0",
+    "issuer_sources": {
+      "allotment_and_record_date": "83ce371a6b1de060b3a331869aa4e9e4b21093f8378d2f6e8373946e6dcf96f0",
+      "board_recommendation": "d1d225acf48ff445c90ee629f5c0bba3c4f9db7712e6922fcaf7cad3e2db11f9"
+    },
+    "nse_action_response": "28ede99d977ff36e235f4a7f07e975314c980a4a0785e5e08a56391d325f37dc",
+    "nse_selected_action": "a2a9f8d84c589d6e91db95936baba8b50390d24c2f4134541de700aad7fcfe64",
+    "official_archives": {
+      "cm01OCT2020bhav.csv.zip": "493daccfe07329bb5f8061e034e427f2a37a7fb08de3619f71c77618c986bf2f",
+      "cm29SEP2020bhav.csv.zip": "a1650cc9d10bd122839a533a81f8a0c24ed1d64b27754512b91212460387ed52",
+      "cm30SEP2020bhav.csv.zip": "704313e2d8578e815d9f069e73e4e9a8a655f583dec0dd52e643132ef3d65c42"
+    },
+    "official_members": {
+      "cm01OCT2020bhav.csv": "8aa3857317295e41adea89f518c974c65554ebd1cd6dd35c8b9b503ebaf996c2",
+      "cm29SEP2020bhav.csv": "b41bf5c1fc6df55a29166073b75189be8fa436405591392939f8e088d0f532d2",
+      "cm30SEP2020bhav.csv": "4006a44245672fa7ebeaa35b44fc82ab6c3a530a8f4ec36590f3a15beedaa8a6"
+    },
+    "official_rows": {
+      "2020-09-29": "ab9c8b1c3f7ced21fbbc620c19afa55d34e67e931dd9d8d84f863ca698ba3b85",
+      "2020-09-30": "e00ed36d213db7ac40575dc8bb3061a570051339d0d476dcdb67c7eace91e609",
+      "2020-10-01": "fe828006dc29847b04163c4339517c73f41f7b5daee0f60335d01d1ccf0de1fe"
+    }
+  }
+}

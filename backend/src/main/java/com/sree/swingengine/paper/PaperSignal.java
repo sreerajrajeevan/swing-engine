@@ -24,6 +24,7 @@ public class PaperSignal extends BaseEntity {
     @Column(name="evaluation_date",nullable=false,updatable=false) private LocalDate evaluationDate;
     @Column(name="trading_date",nullable=false,updatable=false) private LocalDate tradingDate;
     @Column(name="source_latest_price_date",nullable=false,updatable=false) private LocalDate sourceLatestPriceDate;
+    @Column(name="evaluation_data_final",updatable=false) private Boolean evaluationDataFinal;
     @Enumerated(EnumType.STRING) @Column(name="strategy_version",nullable=false,updatable=false,length=40) private StrategyVersion strategyVersion;
     @Enumerated(EnumType.STRING) @Column(name="setup_type",nullable=false,updatable=false,length=20) private Setup setupType;
     @Column(name="setup_score",nullable=false,updatable=false) private Integer setupScore;
@@ -59,10 +60,11 @@ public class PaperSignal extends BaseEntity {
             Integer riskScore,String riskStatus,TradePlan.EntryMethod entryMethod,BigDecimal entry,BigDecimal stop,
             BigDecimal target1,BigDecimal target2,BigDecimal riskPerShare,BigDecimal rewardRisk1,BigDecimal rewardRisk2,
             String reasonsJson,String calculationBreakdownJson,BigDecimal sizingCapital,BigDecimal sizingRiskPercent,
-            BigDecimal sizingQuantity,BigDecimal sizingMaxRisk,BigDecimal sizingActualRisk,BigDecimal sizingExposure,String sizingConstraint) {}
+            BigDecimal sizingQuantity,BigDecimal sizingMaxRisk,BigDecimal sizingActualRisk,BigDecimal sizingExposure,String sizingConstraint,
+            Boolean evaluationDataFinal) {}
 
     public static PaperSignal freeze(PaperJournal journal,StrategyVersion version,StockAnalysisResult a,String reasonsJson,
-                                     String breakdownJson,PositionSizingResult sizing,Instant now){
+                                     String breakdownJson,PositionSizingResult sizing,Instant now,boolean evaluationDataFinal){
         Objects.requireNonNull(a);var p=Objects.requireNonNull(a.getTradePlan());
         if(version==null||!version.productionEligible()||journal==null||journal.getStrategyVersion()!=version||p.getStatus()!=TradePlan.Status.ACTIONABLE)
             throw new IllegalArgumentException("Only an actionable production strategy plan can be journaled");
@@ -71,6 +73,7 @@ public class PaperSignal extends BaseEntity {
             throw new IllegalArgumentException("Risk AVAILABLE snapshot required");
         var x=new PaperSignal();x.journal=Objects.requireNonNull(journal);x.strategyVersion=version;x.symbol=p.getSymbol();
         x.evaluationDate=p.getEvaluationDate();x.tradingDate=p.getTradingDate();x.sourceLatestPriceDate=p.getTradingDate();
+        x.evaluationDataFinal=evaluationDataFinal;
         x.setupType=p.getSetup();x.setupScore=p.getSetupScore();x.overallScore=a.getOverall().getFinalScore();
         x.trendScore=a.getTrend().getScore();x.momentumScore=a.getMomentum().getScore();x.volumeScore=a.getVolume().getScore();
         x.riskScore=a.getRisk().getScore();x.riskStatus=a.getRisk().getStrength().name();x.entryMethod=p.getEntryMethod();
@@ -90,7 +93,7 @@ public class PaperSignal extends BaseEntity {
     public FrozenSnapshot frozenSnapshot(){return new FrozenSnapshot(strategyVersion,symbol,evaluationDate,tradingDate,setupType,setupScore,
             overallScore,trendScore,momentumScore,volumeScore,riskScore,riskStatus,entryMethod,plannedEntry,stopLoss,target1,target2,
             riskPerShare,rewardRisk1,rewardRisk2,reasonsJson,calculationBreakdownJson,sizingAccountCapital,sizingRiskPercent,
-            sizingQuantity,sizingMaxPlannedRisk,sizingActualPlannedRisk,sizingExposure,sizingConstraint);}
+            sizingQuantity,sizingMaxPlannedRisk,sizingActualPlannedRisk,sizingExposure,sizingConstraint,evaluationDataFinal);}
 
     public void transition(PaperSignalStatus next){
         Objects.requireNonNull(next);if(status==next)return;if(status.terminal())throw new IllegalStateException("Terminal paper signal cannot transition");

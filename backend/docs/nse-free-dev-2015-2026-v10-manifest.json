@@ -1,0 +1,142 @@
+{
+  "action": {
+    "action_id": "69059d39-c351-512c-870c-3a463d20701d",
+    "action_type": "SPLIT",
+    "canonical_status": "CONFIRMED",
+    "evidence_tier": "TIER_2_PRIMARY_SOURCE_FALLBACK",
+    "ex_date": "2020-09-29",
+    "first_observed_session": null,
+    "isin_before": "INE947Q01010",
+    "new_face_value": "2",
+    "old_face_value": "10",
+    "price_factor": "1/5",
+    "record_date": "2020-09-30",
+    "share_multiplier": "5",
+    "symbol": "LAURUSLABS"
+  },
+  "corporate_action_evidence_policy_version": "CORPORATE_ACTION_EVIDENCE_V2",
+  "corporate_action_rule_version": "CORPORATE_ACTION_EVIDENCE_V2_PLUS_V8_ACTION_SEVERITY_POLICY",
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V10",
+  "date_range": [
+    "2015-01-01",
+    "2023-01-02"
+  ],
+  "delta_scope": {
+    "attribution_values": [
+      "LAURUSLABS_SPLIT_EFFECT",
+      "LAURUSLABS_IDENTITY_CONTINUITY_EFFECT",
+      "BOTH"
+    ],
+    "both_rows": 298314,
+    "changed_rows": 687397,
+    "continuity_only_rows": 387878,
+    "protected_rows_accessed": 0,
+    "split_only_rows": 1205,
+    "turnover_percentiles_recomputed_cross_sectionally": true,
+    "unattributed_changes": 0,
+    "unrelated_canonical_actions": 0,
+    "unrelated_instrument_classifications": 0,
+    "unrelated_price_changes": 0
+  },
+  "development_accessible_through": "2023-01-02",
+  "eligibility_rule_version": "V7_ELIGIBILITY_PLUS_ELECTIVE_BUYBACK_POLICY_V1",
+  "execution_accounting_policy_versions": [
+    "MECHANICAL_ENTITLEMENT_V1",
+    "FRACTIONAL_MECHANICAL_ENTITLEMENT_V1"
+  ],
+  "identity_continuity": {
+    "canonical_security_id": "acde0159-1792-43a7-848d-b79ad98501e1",
+    "effective_session": "2020-09-30",
+    "evidence_status": "CONFIRMED",
+    "new_isin": "INE947Q01028",
+    "old_isin": "INE947Q01010",
+    "post_identity_id": "31c42b7c-e376-4a15-83e1-6eb921319e83",
+    "pre_identity_id": "acde0159-1792-43a7-848d-b79ad98501e1"
+  },
+  "identity_continuity_policy_version": "SECURITY_CONTINUITY_EVIDENCE_V1",
+  "implementation_sha256": "29bf2015ee4f4166a2044baab435c51584ad624e7aceef670e6564ad7c46faab",
+  "input_hashes": {
+    "lauruslabs_delta_sha256": "9dfaa6d42b5ade0ef207ab01650213121323c87e1e98f66d6756518cbc1372ca",
+    "v10_effective_universe_sha256": "779a95469f51d4bb712a3e609aba16184737ea1220fe5fbe392e734973790f4e",
+    "v10_lauruslabs_price_identity_sha256": "ca2c7ec3582e3c67b8fbb07d5013b019bec94aa62d0a5154471403a15dce1f79",
+    "v9_fingerprint": "0241a110d87d4ad5d3bb667cd0fae3c1b927af0d53d68ab4cce87626318f7ef9",
+    "v9_manifest_sha256": "427ed716f0a30a0c996e2fa752ee13da65f005c55abe74fe6b27b092b2857425"
+  },
+  "integrity": {
+    "paper_journal_touched": false,
+    "production_prices_touched": false,
+    "protected_data_accessed": false,
+    "raw_prices_changed": false,
+    "strategy_run": false,
+    "v1_v9_mutated": false
+  },
+  "parent_dataset_fingerprint": "0241a110d87d4ad5d3bb667cd0fae3c1b927af0d53d68ab4cce87626318f7ef9",
+  "parent_dataset_version": "NSE-FREE-DEV-2015-2026-V9",
+  "protected_range_policy_version": "RESERVED-DATES-AND-LOOKBACK-ISOLATION-V1",
+  "protected_ranges": [
+    [
+      "CONFIRMATION_2023",
+      "2023-01-03",
+      "2023-12-29"
+    ],
+    [
+      "DEV_B",
+      "2024-10-30",
+      "2025-03-27"
+    ],
+    [
+      "NEW_FORWARD",
+      "2025-03-28",
+      "2025-05-16"
+    ],
+    [
+      "NEW_HISTORICAL_HOLDOUT",
+      "2025-05-19",
+      "2025-06-30"
+    ],
+    [
+      "OLD_FORWARD_1",
+      "2025-11-12",
+      "2026-01-16"
+    ],
+    [
+      "OLD_FORWARD_2",
+      "2026-01-19",
+      "2026-03-23"
+    ],
+    [
+      "OLD_EXTERNAL_VALIDATION",
+      "2026-03-24",
+      "2026-06-24"
+    ],
+    [
+      "OLD_HOLDOUT",
+      "2026-06-25",
+      "2026-09-18"
+    ]
+  ],
+  "row_counts": {
+    "canonical_actions": 9,
+    "cross_sectionally_reranked_rows": 686835,
+    "development_research_eligible_rows": 2019607,
+    "eligibility_delta_rows": 687397,
+    "eligibility_rows": 3320576,
+    "lauruslabs_delta_rows": 562,
+    "lauruslabs_identity_rows": 561,
+    "price_rows": 3320576,
+    "quarantined_rows": 98437,
+    "securities": 2910,
+    "sessions": 1983
+  },
+  "source_evidence_sha256": {
+    "action_policy_evidence": "0077213512d273bf8cfe3c8e603c8dab7549cb9b4b8c74f14b32231664a704d4",
+    "continuity_evidence": "f647d5047a2eeb1e453e78bcc676ecd98656270c87347c7983246d6eea3388c7",
+    "official_archives": {
+      "cm28SEP2020bhav.csv.zip": "7c0d4d4082c3ee308c78c57325270c0efce4aff9807ed633ae3e822294bb363b",
+      "cm29SEP2020bhav.csv.zip": "a1650cc9d10bd122839a533a81f8a0c24ed1d64b27754512b91212460387ed52",
+      "cm30SEP2020bhav.csv.zip": "704313e2d8578e815d9f069e73e4e9a8a655f583dec0dd52e643132ef3d65c42"
+    },
+    "price_evidence": "617e8057aa3b0d1e1f0f598d510d0477a7d7a01d2def2f0862aac9162378c5f6"
+  }
+}

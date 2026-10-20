@@ -1,0 +1,14 @@
+symbol,trading_date,previous_close,open,high,low,close,volume,series,source_reference,retrieved_date
+GALLANTT,2024-03-28,190.30,190.30,199.70,190.00,192.00,43307,BE,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+HSCL,2024-03-28,308.25,308.00,313.00,300.05,302.30,425761,BE,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+JBCHEPHARM,2024-03-28,1642.90,1651.15,1694.70,1643.45,1650.40,147335,EQ,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+JIOFIN,2024-03-28,350.70,354.85,357.75,350.40,353.75,22677067,EQ,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+JPPOWER,2024-03-28,15.10,15.30,15.55,15.20,15.25,21324963,BE,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+NETWEB,2024-02-02,1415.50,1410.00,1410.00,1353.50,1374.10,39985,BE,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_02022024.csv,2026-09-30
+NSLNISP,2024-03-28,54.80,55.20,56.20,54.40,54.70,7070304,EQ,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+PPLPHARMA,2024-03-28,122.35,123.35,129.40,123.20,128.90,5924097,EQ,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+RPOWER,2024-03-28,27.65,28.20,28.50,28.00,28.25,18385548,BE,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+RRKABEL,2024-03-28,1545.00,1545.00,1564.35,1503.95,1538.95,92732,EQ,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+SCHNEIDER,2024-03-28,716.80,752.00,752.00,715.00,741.05,365800,BE,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+SUZLON,2024-03-28,38.50,39.00,40.40,38.60,40.40,44688873,BE,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30
+WOCKPHARMA,2024-03-28,557.85,578.00,585.70,565.20,585.70,682740,BE,https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_28032024.csv,2026-09-30

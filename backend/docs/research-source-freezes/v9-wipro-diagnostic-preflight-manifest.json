@@ -1,0 +1,197 @@
+{
+  "diagnostic_commit": "721d9bda116d1b22045fbb6012a1b9f9febb927d",
+  "diagnostic_files": [
+    {
+      "path": "backend/tools/V9DiagnosticStopReader.py",
+      "sha256": "074cbfbe5c668075dd68b9fa72d63cef38e791b161b49518009d2066046041bb"
+    },
+    {
+      "path": "backend/tools/V9WiproEntitlementPreflight.py",
+      "sha256": "33c6760a9eaa5d5d05e8dfb226114d21811d77b5f4e1aa593522193f3520ef28"
+    },
+    {
+      "path": "backend/tools/tests/test_v9_diagnostic_preflight.py",
+      "sha256": "f83bd98485d6c05ddbd6dc9d47a87e2546dacf758faccf42035a25906d55637a"
+    }
+  ],
+  "manifest_version": "V9_WIPRO_DIAGNOSTIC_HARNESS_V1",
+  "original_execution_hashes_unchanged": true,
+  "original_execution_input_count": 38,
+  "original_execution_inputs": [
+    {
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1V9Runner.py",
+      "sha256": "47731fc58f09e8497b02b015290b0c1e905bd740460ffef720921da301b1cafb"
+    },
+    {
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1V9Adapter.py",
+      "sha256": "253a513dfce4594428f2e17c40d140c633e2006102a35a6ffddd3d5eab85cd73"
+    },
+    {
+      "path": "backend/tools/DevelopmentSeverityV9Reader.py",
+      "sha256": "7191b82e58dc2246be60e4a2f619fe72ccdcf3fc43e702b83e5dbb56a4dab8b9"
+    },
+    {
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1.py",
+      "sha256": "84b8ea4143048c47d8a2306641cd6bf16428e881cf195707aa6a33bd73e453aa"
+    },
+    {
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1V8Adapter.py",
+      "sha256": "e530a9302c4504d763cc64d3a7e999aaaa4fe46d5ac27659388b3b6e323511fc"
+    },
+    {
+      "path": "backend/tools/DevelopmentSeverityV6Adapter.py",
+      "sha256": "9fc48071adcb725d5350210049b7eff17cbe92748bfab6d3aafdea039d92de6c"
+    },
+    {
+      "path": "backend/tools/DevelopmentSeverityReader.py",
+      "sha256": "267c0e85b2da6c34552598905f0647f711454778b8344bcec07b75b1d47799fc"
+    },
+    {
+      "path": "backend/tools/DevelopmentShield.py",
+      "sha256": "2f6715cbd41dec7d77de4ee096e015e624490916e708ddf744e773177edffe5c"
+    },
+    {
+      "path": "backend/tools/DevelopmentUniverse.py",
+      "sha256": "ab486738cf029180dca1ab10351e8385a8140ba82b46df9699de9e2004e6a367"
+    },
+    {
+      "path": "backend/tools/NsedataSeedImport.py",
+      "sha256": "b6a5c34c6114a6a925ce14492fa206051e7cb8c2c956818af0a80c3f3decf1fb"
+    },
+    {
+      "path": "backend/tools/MechanicalEntitlementV1.py",
+      "sha256": "8a5dd0631565b615900246d07e8c68b38647a944c7291a574fd2cfbeaf788c17"
+    },
+    {
+      "path": "backend/tools/CorporateActionEvidencePolicyV2.py",
+      "sha256": "54b24073dfbc899a8fc17e3f6a65676ed924b7c437015687194da068a6beecf5"
+    },
+    {
+      "path": "backend/tools/SecurityContinuityEvidenceV1.py",
+      "sha256": "c153542820c25dc39e26ecd5e0874d908c2e1ed4502ef31131899474153fd91f"
+    },
+    {
+      "path": "backend/tools/ElectiveCorporateActionPolicyV1.py",
+      "sha256": "47b96d936f25bbbc98ee8ccb5609217ffaa14d73af56985ae08805d5ef74d047"
+    },
+    {
+      "path": "backend/docs/cross-sectional-relative-strength-v1-protocol.json",
+      "sha256": "92c9fb979448484dd7f91f80fdf457a41b38789728854d35f300c2d74980d754"
+    },
+    {
+      "path": "backend/docs/security-continuity-evidence-policy-v1.json",
+      "sha256": "23de69c9a381a97ccf765ba9b7b3369c8d127143525421eb10d265f895a89abb"
+    },
+    {
+      "path": "backend/docs/elective-corporate-action-policy-v1.json",
+      "sha256": "91f996cd2b1df52f84e254b1383e6a17e3cca92e9635f29af6eb9d25e191f3a5"
+    },
+    {
+      "path": "backend/tools/nsedata-seed-requirements.txt",
+      "sha256": "ab15d059ddacd1a83fffce6b8a93f82e74d37c6d6283b5e311979ad6871972ed"
+    },
+    {
+      "path": "backend/tools/research-calendar/manifest.json",
+      "sha256": "f2f1222c5f843b2ce7b862823b281b29a9dc7c8e82fc5cf578bf866d3137b735"
+    },
+    {
+      "path": "backend/tools/research-calendar/nse-research-sessions-2015-2022-v1.csv",
+      "sha256": "b9943eceb456ffeb48b83ed4999d0bfaad3d7f96cb64e99f2bb4b4e8a64fd6c8"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/CMTR28337.pdf",
+      "sha256": "5733cf3b16cf5cf05879fb28777d0fbf6636c44c8dd204c8fe2f02ef9bb722c4"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/CMTR31297.pdf",
+      "sha256": "bf33e9aade8773908fc5d6de105cc731e93bf063cd1564a82fe1998c5aaf6432"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/CMTR33746.pdf",
+      "sha256": "2fd7ee17432434df26154bbdb9de549d3e4a7acd4cf567843513457e9c98fbce"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/CMTR36475.pdf",
+      "sha256": "d80ac64d32806f9ada629bc96ba91c6d85546dfde405f4468bbfcb194fdb22fb"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/CMTR39612.pdf",
+      "sha256": "3fe8f7356085b75a14efec16e765216d09b99be6f00ff2305d813a864394ab88"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/CMTR42877.pdf",
+      "sha256": "635535e35ddc37e79b188d9f21409210cfdef00f44cde1cb980c4f64ed005eaf"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/CMTR46623.pdf",
+      "sha256": "3c922e234ad2cbe8320cc34507e281477e0ce273ba9ee39d73da2a49d5629add"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/FAOP40537.pdf",
+      "sha256": "280cb6d14799a9b969eae446d5d7582ca785fc7679551d19ce3da7b28c49d3bc"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/MSD42319.pdf",
+      "sha256": "bc49d7698fefa2b9ed3a5fbb2477dd74e5ed04dc69cec3ff5e9aca074fcc1b8a"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/cm28FEB2015bhav.csv.zip",
+      "sha256": "17741347f64e1ec11d188da503f5aa8ee48ebd45661b383e560f68519f08fb55"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/cm01FEB2020bhav.csv.zip",
+      "sha256": "ebed0938cc885e7f450c19d751fc70dcb8f905384fc96617bec889b9004ffd90"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/cm27OCT2019bhav.csv.zip",
+      "sha256": "b881a41ca300bb9c91d3e532e85cfa6e4f0b79b52840bfee5b921f19e6b38481"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/cm14NOV2020bhav.csv.zip",
+      "sha256": "652f8a54ba1481baa92032062aec5d3aa00a9db9e919001fec624d69771f1610"
+    },
+    {
+      "path": "backend/tools/research-calendar/evidence/CMTR40536.pdf",
+      "sha256": "0ffd5d5c6f2e967947b0fafc45f285c2eff70abbde138b06e35d4ac8169ebc65"
+    },
+    {
+      "path": "backend/src/main/resources/market-data/nse-equity-sessions-2022-2026.csv",
+      "sha256": "40d3b6847ad32aafd37b80be0f05b4a5098d24ce453df00443e5cc053055d1f8"
+    },
+    {
+      "path": ".gitattributes",
+      "sha256": "2579c32bcd50df8ca8f02f48e5e24c7fcba851f7dd88a452f3c29f2d7468cb14"
+    },
+    {
+      "path": "backend/tools/tests/test_v9_execution_adapter.py",
+      "sha256": "601f8f7b5e45b02c00a095c299ed8ff5f39ee65b32f67bd5f75859f4a4490800"
+    },
+    {
+      "path": "backend/docs/research-source-freezes/v8-v9-execution-adapter-diff.json",
+      "sha256": "40ae378a8d0b5db73b3bea4db85e1a063742504b1d4c01573f173c83b23c2035"
+    }
+  ],
+  "run_artifact": "NOT_CREATED_RUNTIME_UNAVAILABLE",
+  "runtime": {
+    "database_driver_available": false,
+    "database_driver_error": "No module named 'psycopg2'",
+    "database_driver_version": null,
+    "database_reader_initialization": "NOT_ATTEMPTED_MISSING_DRIVER",
+    "preflight_execution": "NOT_RUN_RUNTIME_GATE_STOPPED",
+    "preflight_runtime_status": "V9_PREFLIGHT_RUNTIME_UNAVAILABLE",
+    "python_version": "3.9.6 (default, Nov 11 2024, 03:15:38) \n[Clang 16.0.0 (clang-1600.0.26.6)]",
+    "required_database_driver": "psycopg2-binary==2.9.12",
+    "sys_executable": "/Library/Developer/CommandLineTools/usr/bin/python3"
+  },
+  "source_freeze_commit": "4caef38147d82db9508e677b1b391b1163a7a7cf",
+  "source_freeze_manifest_commit": "18265890704410caa7f0e7c3f8d1ee4ca1ec4b36",
+  "source_freeze_manifest_path": "backend/docs/research-source-freezes/v9-execution-source-freeze.json",
+  "stopBeforeSession": "2019-03-06",
+  "validation": {
+    "focused_test": "python3 -m unittest tools/tests/test_v9_diagnostic_preflight.py",
+    "focused_test_result": "PASS: 8 tests",
+    "git_diff_check": "PASS",
+    "protected_data_access": "NONE",
+    "strategy_execution": "NONE"
+  }
+}

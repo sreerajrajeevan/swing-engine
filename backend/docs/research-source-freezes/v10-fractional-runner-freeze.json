@@ -1,0 +1,271 @@
+{
+  "calendar_manifest_sha256": "f2f1222c5f843b2ce7b862823b281b29a9dc7c8e82fc5cf578bf866d3137b735",
+  "calendar_sha256": "b9943eceb456ffeb48b83ed4999d0bfaad3d7f96cb64e99f2bb4b4e8a64fd6c8",
+  "corporate_action_evidence_version": "CORPORATE_ACTION_EVIDENCE_V2",
+  "cost_model": {
+    "entry_slippage_bps": 5,
+    "exit_slippage_bps": 5,
+    "fee_bps_per_side": 10,
+    "stress_extra_bps_per_side": 10
+  },
+  "dataset": "NSE-FREE-DEV-2015-2026-V10",
+  "dataset_access_end": "2023-01-02 (strategy horizon ends 2022-12-30)",
+  "dataset_fingerprint": "4d25a3d792b934a71f49ba2f81aa8ed7c2392002189df1fc8bf664cd4374cb44",
+  "dataset_manifest_path": "backend/docs/nse-free-dev-2015-2026-v10-manifest.json",
+  "dataset_manifest_sha256": "369b0979b82992a2da9ec036622a5b4c065b4330128ebf001a830dea3c1c791e",
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "elective_corporate_action_version": "ELECTIVE_CORPORATE_ACTION_POLICY_V1",
+  "execution_accounting_version": "FRACTIONAL_MECHANICAL_ENTITLEMENT_V1",
+  "execution_file_count": 45,
+  "execution_files": [
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1V9Runner.py",
+      "sha256": "47731fc58f09e8497b02b015290b0c1e905bd740460ffef720921da301b1cafb"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1V9Adapter.py",
+      "sha256": "253a513dfce4594428f2e17c40d140c633e2006102a35a6ffddd3d5eab85cd73"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/DevelopmentSeverityV9Reader.py",
+      "sha256": "7191b82e58dc2246be60e4a2f619fe72ccdcf3fc43e702b83e5dbb56a4dab8b9"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1.py",
+      "sha256": "84b8ea4143048c47d8a2306641cd6bf16428e881cf195707aa6a33bd73e453aa"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1V8Adapter.py",
+      "sha256": "e530a9302c4504d763cc64d3a7e999aaaa4fe46d5ac27659388b3b6e323511fc"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/DevelopmentSeverityV6Adapter.py",
+      "sha256": "9fc48071adcb725d5350210049b7eff17cbe92748bfab6d3aafdea039d92de6c"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/DevelopmentSeverityReader.py",
+      "sha256": "267c0e85b2da6c34552598905f0647f711454778b8344bcec07b75b1d47799fc"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/DevelopmentShield.py",
+      "sha256": "2f6715cbd41dec7d77de4ee096e015e624490916e708ddf744e773177edffe5c"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/DevelopmentUniverse.py",
+      "sha256": "ab486738cf029180dca1ab10351e8385a8140ba82b46df9699de9e2004e6a367"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/NsedataSeedImport.py",
+      "sha256": "b6a5c34c6114a6a925ce14492fa206051e7cb8c2c956818af0a80c3f3decf1fb"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/MechanicalEntitlementV1.py",
+      "sha256": "8a5dd0631565b615900246d07e8c68b38647a944c7291a574fd2cfbeaf788c17"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/CorporateActionEvidencePolicyV2.py",
+      "sha256": "54b24073dfbc899a8fc17e3f6a65676ed924b7c437015687194da068a6beecf5"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/SecurityContinuityEvidenceV1.py",
+      "sha256": "c153542820c25dc39e26ecd5e0874d908c2e1ed4502ef31131899474153fd91f"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/ElectiveCorporateActionPolicyV1.py",
+      "sha256": "47b96d936f25bbbc98ee8ccb5609217ffaa14d73af56985ae08805d5ef74d047"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/docs/cross-sectional-relative-strength-v1-protocol.json",
+      "sha256": "92c9fb979448484dd7f91f80fdf457a41b38789728854d35f300c2d74980d754"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/docs/security-continuity-evidence-policy-v1.json",
+      "sha256": "23de69c9a381a97ccf765ba9b7b3369c8d127143525421eb10d265f895a89abb"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/docs/elective-corporate-action-policy-v1.json",
+      "sha256": "91f996cd2b1df52f84e254b1383e6a17e3cca92e9635f29af6eb9d25e191f3a5"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/nsedata-seed-requirements.txt",
+      "sha256": "ab15d059ddacd1a83fffce6b8a93f82e74d37c6d6283b5e311979ad6871972ed"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/manifest.json",
+      "sha256": "f2f1222c5f843b2ce7b862823b281b29a9dc7c8e82fc5cf578bf866d3137b735"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/nse-research-sessions-2015-2022-v1.csv",
+      "sha256": "b9943eceb456ffeb48b83ed4999d0bfaad3d7f96cb64e99f2bb4b4e8a64fd6c8"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/CMTR28337.pdf",
+      "sha256": "5733cf3b16cf5cf05879fb28777d0fbf6636c44c8dd204c8fe2f02ef9bb722c4"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/CMTR31297.pdf",
+      "sha256": "bf33e9aade8773908fc5d6de105cc731e93bf063cd1564a82fe1998c5aaf6432"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/CMTR33746.pdf",
+      "sha256": "2fd7ee17432434df26154bbdb9de549d3e4a7acd4cf567843513457e9c98fbce"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/CMTR36475.pdf",
+      "sha256": "d80ac64d32806f9ada629bc96ba91c6d85546dfde405f4468bbfcb194fdb22fb"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/CMTR39612.pdf",
+      "sha256": "3fe8f7356085b75a14efec16e765216d09b99be6f00ff2305d813a864394ab88"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/CMTR42877.pdf",
+      "sha256": "635535e35ddc37e79b188d9f21409210cfdef00f44cde1cb980c4f64ed005eaf"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/CMTR46623.pdf",
+      "sha256": "3c922e234ad2cbe8320cc34507e281477e0ce273ba9ee39d73da2a49d5629add"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/FAOP40537.pdf",
+      "sha256": "280cb6d14799a9b969eae446d5d7582ca785fc7679551d19ce3da7b28c49d3bc"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/MSD42319.pdf",
+      "sha256": "bc49d7698fefa2b9ed3a5fbb2477dd74e5ed04dc69cec3ff5e9aca074fcc1b8a"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/cm28FEB2015bhav.csv.zip",
+      "sha256": "17741347f64e1ec11d188da503f5aa8ee48ebd45661b383e560f68519f08fb55"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/cm01FEB2020bhav.csv.zip",
+      "sha256": "ebed0938cc885e7f450c19d751fc70dcb8f905384fc96617bec889b9004ffd90"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/cm27OCT2019bhav.csv.zip",
+      "sha256": "b881a41ca300bb9c91d3e532e85cfa6e4f0b79b52840bfee5b921f19e6b38481"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/cm14NOV2020bhav.csv.zip",
+      "sha256": "652f8a54ba1481baa92032062aec5d3aa00a9db9e919001fec624d69771f1610"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/research-calendar/evidence/CMTR40536.pdf",
+      "sha256": "0ffd5d5c6f2e967947b0fafc45f285c2eff70abbde138b06e35d4ac8169ebc65"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/src/main/resources/market-data/nse-equity-sessions-2022-2026.csv",
+      "sha256": "40d3b6847ad32aafd37b80be0f05b4a5098d24ce453df00443e5cc053055d1f8"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": ".gitattributes",
+      "sha256": "2579c32bcd50df8ca8f02f48e5e24c7fcba851f7dd88a452f3c29f2d7468cb14"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/tools/tests/test_v9_execution_adapter.py",
+      "sha256": "601f8f7b5e45b02c00a095c299ed8ff5f39ee65b32f67bd5f75859f4a4490800"
+    },
+    {
+      "origin": "V9_EXECUTION_SOURCE_FREEZE",
+      "path": "backend/docs/research-source-freezes/v8-v9-execution-adapter-diff.json",
+      "sha256": "40ae378a8d0b5db73b3bea4db85e1a063742504b1d4c01573f173c83b23c2035"
+    },
+    {
+      "origin": "b6c4bde6a1a22a7812813de745e6e23a827729d5",
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1V9FractionalRunner.py",
+      "sha256": "6c870e9cca83c59f0f28999ec14bbeb7991fd3713b6d0eab56c1f6a80271b52a"
+    },
+    {
+      "origin": "7405808db165aeb3db6725920ee6c5fed23beaec",
+      "path": "backend/tools/FractionalMechanicalEntitlementV1.py",
+      "sha256": "7faf5083115e0c6699c22af679aa6b1c3ccaa8b91cb48eb1b559eed81c9e14b3"
+    },
+    {
+      "origin": "7405808db165aeb3db6725920ee6c5fed23beaec",
+      "path": "backend/docs/fractional-mechanical-entitlement-v1.json",
+      "sha256": "c22aa2b51b2b4c352152a8575a680de5f464327b9fbd0927f2aa1c4264e06bce"
+    },
+    {
+      "origin": "b6c4bde6a1a22a7812813de745e6e23a827729d5",
+      "path": "backend/docs/research-source-freezes/v9-fractional-runner-semantic-diff.json",
+      "sha256": "e8216f7040799631d9a96db8db0a853393e6289b0d8539c7cf14d2413eebfa61"
+    },
+    {
+      "origin": "V10_DATASET_FREEZE",
+      "path": "backend/tools/DevelopmentSeverityV10Reader.py",
+      "sha256": "eb942488f54b968e7fd5dcbd9b30ab027fa8e6ee03b7a8d84115886073fd2d7b"
+    },
+    {
+      "origin": "V10_RUNNER_FREEZE",
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1V10Adapter.py",
+      "sha256": "bee15c21882513cf47f1aa27e3bdef5cece55be8b92fad2e9118bc8be0d2eaab"
+    },
+    {
+      "origin": "V10_RUNNER_FREEZE",
+      "path": "backend/tools/CrossSectionalRelativeStrengthV1V10FractionalRunner.py",
+      "sha256": "32de2967df3a886c5ccc9ecc69e679cdbf080ddbb0a092deff6219923eed98fa"
+    }
+  ],
+  "execution_sha256": "7faf5083115e0c6699c22af679aa6b1c3ccaa8b91cb48eb1b559eed81c9e14b3",
+  "focused_test_path": "backend/tools/tests/test_v10_fractional_runner_binding.py",
+  "focused_test_sha256": "c89c602489ec9a99c8d5e425b9786eaf69f4deba6237322e81d01da7a23dfac1",
+  "fractional_policy_sha256": "c22aa2b51b2b4c352152a8575a680de5f464327b9fbd0927f2aa1c4264e06bce",
+  "identity_continuity_version": "SECURITY_CONTINUITY_EVIDENCE_V1",
+  "inherited_v9_execution_file_count": 42,
+  "parent_commit": "d6d0e5fb59bec90c307261352c5b1651b0e30997",
+  "protected_reader_policy": "DevelopmentSeverityV10Reader only; protected ranges denied; maximum date 2023-01-02; V1 strategy horizon ends 2022-12-30",
+  "runner_freeze_commit": "fa0135051acefa2cca587027f9c30954d45039c7",
+  "runtime": {
+    "architecture": "arm64",
+    "executable": "/Library/Developer/CommandLineTools/usr/bin/python3",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "psycopg2-binary": "2.9.12",
+    "python": "CPython 3.9.6"
+  },
+  "semantic_diff_path": "backend/docs/research-source-freezes/v9-v10-fractional-runner-semantic-diff.json",
+  "semantic_diff_sha256": "5d1189954809641f4511d161cb9da31405f111be57f2f38ce28a29826e2730a8",
+  "source_freeze_commit": "4caef38147d82db9508e677b1b391b1163a7a7cf",
+  "statement": "The frozen V1 strategy, execution stack, accounting policy, costs, calendar, sizing, parameters, and gates are unchanged. V10 differs from V9 only in guarded dataset/reader/feed binding and immutable run artifact identity.",
+  "strategy": "CROSS_SECTIONAL_RELATIVE_STRENGTH_V1",
+  "strategy_fingerprint": "298e702ac792c743375813c636e877bbcb5b0d49d4821617597d44b622060e0d",
+  "v10_dataset_freeze_commit": "d6d0e5fb59bec90c307261352c5b1651b0e30997",
+  "v9_fractional_runner_freeze_commit": "b6c4bde6a1a22a7812813de745e6e23a827729d5"
+}

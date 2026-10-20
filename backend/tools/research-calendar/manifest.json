@@ -1,0 +1,283 @@
+{
+  "additional_closures": {
+    "2019-04-29": "NSE/CMTR/40536",
+    "2019-10-21": "NSE/MSD/42319"
+  },
+  "calendar_sha256": "b9943eceb456ffeb48b83ed4999d0bfaad3d7f96cb64e99f2bb4b4e8a64fd6c8",
+  "holidays": {
+    "2015": [
+      "2015-01-26",
+      "2015-02-17",
+      "2015-03-06",
+      "2015-03-28",
+      "2015-04-02",
+      "2015-04-03",
+      "2015-04-14",
+      "2015-05-01",
+      "2015-07-18",
+      "2015-08-15",
+      "2015-09-17",
+      "2015-09-25",
+      "2015-10-02",
+      "2015-10-22",
+      "2015-10-24",
+      "2015-11-11",
+      "2015-11-12",
+      "2015-11-25",
+      "2015-12-25"
+    ],
+    "2016": [
+      "2016-01-26",
+      "2016-03-07",
+      "2016-03-24",
+      "2016-03-25",
+      "2016-04-14",
+      "2016-04-15",
+      "2016-04-19",
+      "2016-05-01",
+      "2016-07-06",
+      "2016-08-15",
+      "2016-09-05",
+      "2016-09-13",
+      "2016-10-02",
+      "2016-10-11",
+      "2016-10-12",
+      "2016-10-30",
+      "2016-10-31",
+      "2016-11-14",
+      "2016-12-25"
+    ],
+    "2017": [
+      "2017-01-26",
+      "2017-02-24",
+      "2017-03-13",
+      "2017-04-04",
+      "2017-04-09",
+      "2017-04-14",
+      "2017-05-01",
+      "2017-06-26",
+      "2017-08-15",
+      "2017-08-25",
+      "2017-09-02",
+      "2017-09-30",
+      "2017-10-01",
+      "2017-10-02",
+      "2017-10-19",
+      "2017-10-20",
+      "2017-11-04",
+      "2017-12-25"
+    ],
+    "2018": [
+      "2018-01-26",
+      "2018-02-13",
+      "2018-03-02",
+      "2018-03-25",
+      "2018-03-29",
+      "2018-03-30",
+      "2018-04-14",
+      "2018-05-01",
+      "2018-06-16",
+      "2018-08-15",
+      "2018-08-22",
+      "2018-09-13",
+      "2018-09-20",
+      "2018-10-02",
+      "2018-10-18",
+      "2018-11-07",
+      "2018-11-08",
+      "2018-11-23",
+      "2018-12-25"
+    ],
+    "2019": [
+      "2019-01-26",
+      "2019-03-04",
+      "2019-03-21",
+      "2019-04-13",
+      "2019-04-14",
+      "2019-04-17",
+      "2019-04-19",
+      "2019-04-29",
+      "2019-05-01",
+      "2019-06-05",
+      "2019-08-12",
+      "2019-08-15",
+      "2019-09-02",
+      "2019-09-10",
+      "2019-10-02",
+      "2019-10-08",
+      "2019-10-21",
+      "2019-10-27",
+      "2019-10-28",
+      "2019-11-12",
+      "2019-12-25"
+    ],
+    "2020": [
+      "2020-01-26",
+      "2020-02-21",
+      "2020-03-10",
+      "2020-04-02",
+      "2020-04-06",
+      "2020-04-10",
+      "2020-04-14",
+      "2020-05-01",
+      "2020-05-25",
+      "2020-08-01",
+      "2020-08-15",
+      "2020-08-22",
+      "2020-08-30",
+      "2020-10-02",
+      "2020-10-25",
+      "2020-11-14",
+      "2020-11-16",
+      "2020-11-30",
+      "2020-12-25"
+    ],
+    "2021": [
+      "2021-01-26",
+      "2021-03-11",
+      "2021-03-29",
+      "2021-04-02",
+      "2021-04-14",
+      "2021-04-21",
+      "2021-04-25",
+      "2021-05-01",
+      "2021-05-13",
+      "2021-07-21",
+      "2021-08-15",
+      "2021-08-19",
+      "2021-09-10",
+      "2021-10-02",
+      "2021-10-15",
+      "2021-11-04",
+      "2021-11-05",
+      "2021-11-19",
+      "2021-12-25"
+    ]
+  },
+  "policy": "Official annual NSE CM circulars plus official revisions, special-session bhavcopy evidence; 2022 existing canonical resource. No dataset mutation.",
+  "seed_missing_sessions": [
+    "2019-10-27",
+    "2020-02-01",
+    "2020-11-14",
+    "2022-05-11"
+  ],
+  "seed_unexpected_sessions": [],
+  "sessions": 1982,
+  "sources": [
+    {
+      "path": "tools/research-calendar/evidence/CMTR28337.pdf",
+      "reference": "NSE/CMTR/28337",
+      "sha256": "5733cf3b16cf5cf05879fb28777d0fbf6636c44c8dd204c8fe2f02ef9bb722c4",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CMTR28337.pdf",
+      "year": 2015
+    },
+    {
+      "path": "tools/research-calendar/evidence/CMTR31297.pdf",
+      "reference": "NSE/CMTR/31297",
+      "sha256": "bf33e9aade8773908fc5d6de105cc731e93bf063cd1564a82fe1998c5aaf6432",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CMTR31297.pdf",
+      "year": 2016
+    },
+    {
+      "path": "tools/research-calendar/evidence/CMTR33746.pdf",
+      "reference": "NSE/CMTR/33746",
+      "sha256": "2fd7ee17432434df26154bbdb9de549d3e4a7acd4cf567843513457e9c98fbce",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CMTR33746.pdf",
+      "year": 2017
+    },
+    {
+      "path": "tools/research-calendar/evidence/CMTR36475.pdf",
+      "reference": "NSE/CMTR/36475",
+      "sha256": "d80ac64d32806f9ada629bc96ba91c6d85546dfde405f4468bbfcb194fdb22fb",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CMTR36475.pdf",
+      "year": 2018
+    },
+    {
+      "path": "tools/research-calendar/evidence/CMTR39612.pdf",
+      "reference": "NSE/CMTR/39612",
+      "sha256": "3fe8f7356085b75a14efec16e765216d09b99be6f00ff2305d813a864394ab88",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CMTR39612.pdf",
+      "year": 2019
+    },
+    {
+      "path": "tools/research-calendar/evidence/CMTR42877.pdf",
+      "reference": "NSE/CMTR/42877",
+      "sha256": "635535e35ddc37e79b188d9f21409210cfdef00f44cde1cb980c4f64ed005eaf",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CMTR42877.pdf",
+      "year": 2020
+    },
+    {
+      "path": "tools/research-calendar/evidence/CMTR46623.pdf",
+      "reference": "NSE/CMTR/46623",
+      "sha256": "3c922e234ad2cbe8320cc34507e281477e0ce273ba9ee39d73da2a49d5629add",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CMTR46623.pdf",
+      "year": 2021
+    },
+    {
+      "path": "tools/research-calendar/evidence/FAOP40537.pdf",
+      "sha256": "280cb6d14799a9b969eae446d5d7582ca785fc7679551d19ce3da7b28c49d3bc",
+      "url": "https://nsearchives.nseindia.com/content/circulars/FAOP40537.pdf"
+    },
+    {
+      "path": "tools/research-calendar/evidence/MSD42319.pdf",
+      "sha256": "bc49d7698fefa2b9ed3a5fbb2477dd74e5ed04dc69cec3ff5e9aca074fcc1b8a",
+      "url": "https://nsearchives.nseindia.com/content/circulars/MSD42319.pdf"
+    },
+    {
+      "path": "tools/research-calendar/evidence/cm28FEB2015bhav.csv.zip",
+      "sha256": "17741347f64e1ec11d188da503f5aa8ee48ebd45661b383e560f68519f08fb55",
+      "url": "https://nsearchives.nseindia.com/content/historical/EQUITIES/2015/FEB/cm28FEB2015bhav.csv.zip"
+    },
+    {
+      "path": "tools/research-calendar/evidence/cm01FEB2020bhav.csv.zip",
+      "sha256": "ebed0938cc885e7f450c19d751fc70dcb8f905384fc96617bec889b9004ffd90",
+      "url": "https://nsearchives.nseindia.com/content/historical/EQUITIES/2020/FEB/cm01FEB2020bhav.csv.zip"
+    },
+    {
+      "path": "tools/research-calendar/evidence/cm27OCT2019bhav.csv.zip",
+      "sha256": "b881a41ca300bb9c91d3e532e85cfa6e4f0b79b52840bfee5b921f19e6b38481",
+      "url": "https://nsearchives.nseindia.com/content/historical/EQUITIES/2019/OCT/cm27OCT2019bhav.csv.zip"
+    },
+    {
+      "path": "tools/research-calendar/evidence/cm14NOV2020bhav.csv.zip",
+      "sha256": "652f8a54ba1481baa92032062aec5d3aa00a9db9e919001fec624d69771f1610",
+      "url": "https://nsearchives.nseindia.com/content/historical/EQUITIES/2020/NOV/cm14NOV2020bhav.csv.zip"
+    },
+    {
+      "path": "tools/research-calendar/evidence/CMTR40536.pdf",
+      "sha256": "0ffd5d5c6f2e967947b0fafc45f285c2eff70abbde138b06e35d4ac8169ebc65",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CMTR40536.pdf"
+    },
+    {
+      "path": "src/main/resources/market-data/nse-equity-sessions-2022-2026.csv",
+      "reference": "Existing canonical NSE 2022 calendar",
+      "sha256": "40d3b6847ad32aafd37b80be0f05b4a5098d24ce453df00443e5cc053055d1f8"
+    }
+  ],
+  "special_sessions": {
+    "2015": [
+      "2015-11-11",
+      "2015-02-28"
+    ],
+    "2016": [
+      "2016-10-30"
+    ],
+    "2017": [
+      "2017-10-19"
+    ],
+    "2018": [
+      "2018-11-07"
+    ],
+    "2019": [
+      "2019-10-27"
+    ],
+    "2020": [
+      "2020-11-14",
+      "2020-02-01"
+    ],
+    "2021": [
+      "2021-11-04"
+    ]
+  },
+  "version": "NSE-RESEARCH-CALENDAR-2015-2022-V1"
+}

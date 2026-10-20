@@ -1,0 +1,52 @@
+{
+  "calendar_sha256": "b9943eceb456ffeb48b83ed4999d0bfaad3d7f96cb64e99f2bb4b4e8a64fd6c8",
+  "costs": {
+    "entry_slippage_bps": 5,
+    "exit_slippage_bps": 5,
+    "fee_bps_per_side": 10,
+    "stress_extra_bps_per_side": 10
+  },
+  "dataset_fingerprint": "b225b7a77798e3204929131d794c3efa6e7ca791a7a92b55648912ef9c98c37f",
+  "execution_policy": "Prior weekly close signal; next canonical session open. Open exits before ranked entries, then intraday stops; open gap <= stop exits open otherwise low <= stop exits stop. Entry session counts as holding session 1. After holding session20 close, exit next open. No forced end-date liquidation.",
+  "frozen_before_results": true,
+  "gates": {
+    "active_months": 18,
+    "completed": 200,
+    "expectancy_R": 0.1,
+    "positive_calendar_year_blocks_fraction": 0.75,
+    "profit_factor": 1.2,
+    "remove_best_5_R_trades": "positive_expectancy",
+    "remove_top_2_net_PnL_stocks": "positive_expectancy",
+    "securities": 100,
+    "stress_expectancy": "positive"
+  },
+  "implementation_sha256": "d7686a67fb19fae4334bb7e62c386862e096e5c5ca796f20d748ff4c0a40f48c",
+  "limitations": [
+    "V3 retrospective action quality masks are not historical public-announcement availability. DEVELOPMENT_ONLY source cannot establish final validation.",
+    "Concentration numeric limits were unspecified; positive expectancy after removing best5 R trades/top2 net-PnL stocks frozen before results.",
+    "Mark-to-market market moves may lift exposure above100% or position notional above12.5%; limits enforced at allocation, no new rebalancing rule."
+  ],
+  "parameters": {
+    "blocks": "calendar_year",
+    "concentration": "positive expectancy after best 5 trades and top 2 stocks removed",
+    "end": "2022-12-30",
+    "entry_fraction": "0.10",
+    "history": 253,
+    "hold_fraction": "0.25",
+    "hold_sessions": 20,
+    "initial_equity": "1000000",
+    "position_cap": 10,
+    "returns": [
+      126,
+      252
+    ],
+    "risk": "0.005",
+    "start": "2016-01-01",
+    "stock_cap": "0.125",
+    "stop_sessions": 10
+  },
+  "percentile_policy": "Empirical midrank (average zero-based tied rank)/(N-1); average 126/252 percentiles. Top fractions rounded up; securityId boundary tie-break.",
+  "quality_policy": "Signal formation uses only V3 developmentResearchEligible and exact 253 consecutive canonical bars. Guarded prices serve solely causal history and execution. Any missing or action/source/instrument-quarantined open holding halts the whole shared portfolio, invalidates CAGR/drawdown and forces INSUFFICIENT EVIDENCE. No future-availability entry filter, synthetic exit or raw corporate-action PnL.",
+  "strategy": "CROSS_SECTIONAL_RELATIVE_STRENGTH_V1",
+  "volatility": "Population standard deviation of arithmetic daily adjusted returns, no annualization."
+}

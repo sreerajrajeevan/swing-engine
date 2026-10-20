@@ -1,0 +1,495 @@
+{
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V2",
+  "disappearing_histories": [
+    {
+      "disappearing_histories": 138,
+      "year": 2015
+    },
+    {
+      "disappearing_histories": 101,
+      "year": 2016
+    },
+    {
+      "disappearing_histories": 97,
+      "year": 2017
+    },
+    {
+      "disappearing_histories": 91,
+      "year": 2018
+    },
+    {
+      "disappearing_histories": 93,
+      "year": 2019
+    },
+    {
+      "disappearing_histories": 69,
+      "year": 2020
+    },
+    {
+      "disappearing_histories": 130,
+      "year": 2021
+    },
+    {
+      "disappearing_histories": 132,
+      "year": 2022
+    },
+    {
+      "disappearing_histories": 173,
+      "year": 2023
+    },
+    {
+      "disappearing_histories": 151,
+      "year": 2024
+    },
+    {
+      "disappearing_histories": 136,
+      "year": 2025
+    },
+    {
+      "disappearing_histories": 91,
+      "year": 2026
+    }
+  ],
+  "discontinuities_yearly": [
+    {
+      "count": 4,
+      "evidence_class": "OFFICIAL_ACTION",
+      "year": 2015
+    },
+    {
+      "count": 59,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2015
+    },
+    {
+      "count": 209,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2015
+    },
+    {
+      "count": 58,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2016
+    },
+    {
+      "count": 218,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2016
+    },
+    {
+      "count": 61,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2017
+    },
+    {
+      "count": 81,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2017
+    },
+    {
+      "count": 46,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2018
+    },
+    {
+      "count": 156,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2018
+    },
+    {
+      "count": 32,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2019
+    },
+    {
+      "count": 237,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2019
+    },
+    {
+      "count": 25,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2020
+    },
+    {
+      "count": 184,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2020
+    },
+    {
+      "count": 59,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2021
+    },
+    {
+      "count": 97,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2021
+    },
+    {
+      "count": 93,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2022
+    },
+    {
+      "count": 155,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2022
+    },
+    {
+      "count": 69,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2023
+    },
+    {
+      "count": 56,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2023
+    },
+    {
+      "count": 101,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2024
+    },
+    {
+      "count": 159,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2024
+    },
+    {
+      "count": 94,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2025
+    },
+    {
+      "count": 165,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2025
+    },
+    {
+      "count": 63,
+      "evidence_class": "THIRD_PARTY_ACTION_HINT",
+      "year": 2026
+    },
+    {
+      "count": 65,
+      "evidence_class": "UNEXPLAINED",
+      "year": 2026
+    }
+  ],
+  "fingerprint": "864e79d273787780108376e9fa7324e4add9300f919a1f6cc31830a306b1ecf2",
+  "growth": [
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 1300,
+      "prior_history_maturation": 1300,
+      "year": 2016
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 160,
+      "prior_history_maturation": 160,
+      "year": 2017
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 142,
+      "prior_history_maturation": 142,
+      "year": 2018
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 117,
+      "prior_history_maturation": 117,
+      "year": 2019
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 110,
+      "prior_history_maturation": 110,
+      "year": 2020
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 114,
+      "prior_history_maturation": 114,
+      "year": 2021
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 212,
+      "prior_history_maturation": 212,
+      "year": 2022
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 199,
+      "prior_history_maturation": 199,
+      "year": 2023
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 212,
+      "prior_history_maturation": 212,
+      "year": 2024
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 299,
+      "prior_history_maturation": 299,
+      "year": 2025
+    },
+    {
+      "first_observed_same_year": 0,
+      "newly_eligible_identities": 231,
+      "prior_history_maturation": 231,
+      "year": 2026
+    }
+  ],
+  "hint_observations": 27251,
+  "hint_reconciliation": {
+    "MATCHED_OFFICIAL": 4,
+    "PRICE_INFERRED_DIAGNOSTIC_ONLY": 219,
+    "UNRESOLVED_HINT": 27028
+  },
+  "idempotent_skip": false,
+  "instrument_audit": [
+    {
+      "identities": 41,
+      "instrument_evidence_quality": "OFFICIAL_INSTRUMENT_OBSERVATION",
+      "instrument_type": "ETF",
+      "rows": 49620
+    },
+    {
+      "identities": 338,
+      "instrument_evidence_quality": "FUND_SYMBOL_AND_ISIN_FAMILY",
+      "instrument_type": "ETF_OR_MUTUAL_FUND",
+      "rows": 209233
+    },
+    {
+      "identities": 3776,
+      "instrument_evidence_quality": "CANDIDATE_RAW_EQ_ONLY",
+      "instrument_type": "ORDINARY_EQUITY_CANDIDATE",
+      "rows": 5080291
+    },
+    {
+      "identities": 236,
+      "instrument_evidence_quality": "UNRESOLVED_FUND_FAMILY",
+      "instrument_type": "ORDINARY_EQUITY_CANDIDATE",
+      "rows": 98763
+    }
+  ],
+  "instrument_identity_audit": {
+    "ETF_OR_MUTUAL_FUND": 342,
+    "ORDINARY_EQUITY_CANDIDATE": 6150
+  },
+  "rows_added": 5437907,
+  "structural_sme_observations": 393401,
+  "structural_sme_pairs": 799,
+  "totals": {
+    "action_quarantined_rows": 2603992,
+    "base_eligible_rows": 3549563,
+    "development_research_eligible_rows": 740545,
+    "instrument_excluded_rows": 258853,
+    "protected_lookback_rows": 2001287,
+    "quality_eligible_rows": 1173346,
+    "rows": 5437907,
+    "source_conflict_rows": 0
+  },
+  "unresolved_fund_family_pairs": 236,
+  "yearly": [
+    {
+      "action_quarantined_base_rows": "0",
+      "base_max": 0,
+      "base_median": 0.0,
+      "base_min": 0,
+      "instrument_excluded_base_rows": "0",
+      "quality_max": 0,
+      "quality_median": 0.0,
+      "quality_min": 0,
+      "sessions": 248,
+      "structural_jump_flag": false,
+      "usable_max": 0,
+      "usable_median": 0.0,
+      "usable_min": 0,
+      "year": 2015
+    },
+    {
+      "action_quarantined_base_rows": "183449",
+      "base_max": 1208,
+      "base_median": 1177.0,
+      "base_min": 0,
+      "instrument_excluded_base_rows": "195",
+      "quality_max": 452,
+      "quality_median": 412.0,
+      "quality_min": 0,
+      "sessions": 247,
+      "structural_jump_flag": false,
+      "usable_max": 452,
+      "usable_median": 412.0,
+      "usable_min": 0,
+      "year": 2016
+    },
+    {
+      "action_quarantined_base_rows": "180155",
+      "base_max": 1203,
+      "base_median": 1178.0,
+      "base_min": 1117,
+      "instrument_excluded_base_rows": "1009",
+      "quality_max": 529,
+      "quality_median": 437.0,
+      "quality_min": 331,
+      "sessions": 248,
+      "structural_jump_flag": false,
+      "usable_max": 529,
+      "usable_median": 437.0,
+      "usable_min": 331,
+      "year": 2017
+    },
+    {
+      "action_quarantined_base_rows": "200063",
+      "base_max": 1254,
+      "base_median": 1210.0,
+      "base_min": 1087,
+      "instrument_excluded_base_rows": "1373",
+      "quality_max": 444,
+      "quality_median": 390.0,
+      "quality_min": 303,
+      "sessions": 246,
+      "structural_jump_flag": false,
+      "usable_max": 444,
+      "usable_median": 390.0,
+      "usable_min": 303,
+      "year": 2018
+    },
+    {
+      "action_quarantined_base_rows": "204312",
+      "base_max": 1273,
+      "base_median": 1239.0,
+      "base_min": 1192,
+      "instrument_excluded_base_rows": "3376",
+      "quality_max": 418,
+      "quality_median": 388.0,
+      "quality_min": 337,
+      "sessions": 244,
+      "structural_jump_flag": false,
+      "usable_max": 418,
+      "usable_median": 388.0,
+      "usable_min": 337,
+      "year": 2019
+    },
+    {
+      "action_quarantined_base_rows": "202626",
+      "base_max": 1331,
+      "base_median": 1240.5,
+      "base_min": 1134,
+      "instrument_excluded_base_rows": "4930",
+      "quality_max": 545,
+      "quality_median": 379.5,
+      "quality_min": 299,
+      "sessions": 250,
+      "structural_jump_flag": false,
+      "usable_max": 545,
+      "usable_median": 379.5,
+      "usable_min": 299,
+      "year": 2020
+    },
+    {
+      "action_quarantined_base_rows": "174969",
+      "base_max": 1329,
+      "base_median": 1248.5,
+      "base_min": 1156,
+      "instrument_excluded_base_rows": "5608",
+      "quality_max": 680,
+      "quality_median": 505.0,
+      "quality_min": 397,
+      "sessions": 248,
+      "structural_jump_flag": false,
+      "usable_max": 680,
+      "usable_median": 505.0,
+      "usable_min": 397,
+      "year": 2021
+    },
+    {
+      "action_quarantined_base_rows": "211482",
+      "base_max": 1451,
+      "base_median": 1373.0,
+      "base_min": 1242,
+      "instrument_excluded_base_rows": "7577",
+      "quality_max": 521,
+      "quality_median": 464.0,
+      "quality_min": 424,
+      "sessions": 247,
+      "structural_jump_flag": false,
+      "usable_max": 521,
+      "usable_median": 464.0,
+      "usable_min": 424,
+      "year": 2022
+    },
+    {
+      "action_quarantined_base_rows": "229714",
+      "base_max": 1524,
+      "base_median": 1416.5,
+      "base_min": 1340,
+      "instrument_excluded_base_rows": "11958",
+      "quality_max": 516,
+      "quality_median": 450.0,
+      "quality_min": 357,
+      "sessions": 246,
+      "structural_jump_flag": false,
+      "usable_max": 477,
+      "usable_median": 0.0,
+      "usable_min": 0,
+      "year": 2023
+    },
+    {
+      "action_quarantined_base_rows": "241518",
+      "base_max": 1500,
+      "base_median": 1413.0,
+      "base_min": 1350,
+      "instrument_excluded_base_rows": "10882",
+      "quality_max": 432,
+      "quality_median": 400.0,
+      "quality_min": 355,
+      "sessions": 249,
+      "structural_jump_flag": false,
+      "usable_max": 0,
+      "usable_median": 0.0,
+      "usable_min": 0,
+      "year": 2024
+    },
+    {
+      "action_quarantined_base_rows": "256243",
+      "base_max": 1783,
+      "base_median": 1605.0,
+      "base_min": 1498,
+      "instrument_excluded_base_rows": "27128",
+      "quality_max": 562,
+      "quality_median": 480.0,
+      "quality_min": 426,
+      "sessions": 249,
+      "structural_jump_flag": false,
+      "usable_max": 0,
+      "usable_median": 0.0,
+      "usable_min": 0,
+      "year": 2025
+    },
+    {
+      "action_quarantined_base_rows": "196660",
+      "base_max": 1866,
+      "base_median": 1801.0,
+      "base_min": 1735,
+      "instrument_excluded_base_rows": "22054",
+      "quality_max": 631,
+      "quality_median": 577.0,
+      "quality_min": 546,
+      "sessions": 179,
+      "structural_jump_flag": false,
+      "usable_max": 0,
+      "usable_median": 0.0,
+      "usable_min": 0,
+      "year": 2026
+    }
+  ]
+}

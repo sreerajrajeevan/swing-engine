@@ -1,3 +1,0 @@
-BREAKOUT_V3_STRUCTURAL_BASE_20D_5D_3ATR_2_TOUCH_EPISODES_T1_CLOSE_HOLD_T2_OPEN
-CLASSIFICATION=REJECTED
-FAILURES=[fewer than 20 completed trades, fewer than 15 completed symbols, expectancy gate, profit factor gate, average loss gate, +0.5R follow-through gate, winner concentration gate, top-two exclusion gate]

@@ -1,0 +1,29 @@
+{
+  "base_runner": "backend/tools/CrossSectionalRelativeStrengthV1V9Runner.py",
+  "base_runner_sha256": "47731fc58f09e8497b02b015290b0c1e905bd740460ffef720921da301b1cafb",
+  "behavior_preserving_adapter_details": [
+    "The unchanged V9 feed receives the configured end boundary as datetime.date rather than ISO text so its existing date-valued corporate-action comparisons can execute.",
+    "The runner observes failed Portfolio.step calls to save a full stop checkpoint; this does not alter the result returned by the frozen step implementation.",
+    "Discarded-fraction open/close estimates are joined from guarded V9 price rows after simulation and remain diagnostic-only."
+  ],
+  "dataset": "NSE-FREE-DEV-2015-2026-V9",
+  "dataset_fingerprint": "0241a110d87d4ad5d3bb667cd0fae3c1b927af0d53d68ab4cce87626318f7ef9",
+  "fractional_execution_sha256": "7faf5083115e0c6699c22af679aa6b1c3ccaa8b91cb48eb1b559eed81c9e14b3",
+  "fractional_policy_sha256": "c22aa2b51b2b4c352152a8575a680de5f464327b9fbd0927f2aa1c4264e06bce",
+  "new_runner": "backend/tools/CrossSectionalRelativeStrengthV1V9FractionalRunner.py",
+  "new_runner_sha256": "6c870e9cca83c59f0f28999ec14bbeb7991fd3713b6d0eab56c1f6a80271b52a",
+  "protected_data_access": "The unchanged V9 guarded reader remains the sole database reader and blocks protected ranges.",
+  "semantic_delta": "Only the accounting binding changes from MECHANICAL_ENTITLEMENT_V1 to the frozen FRACTIONAL_MECHANICAL_ENTITLEMENT_V1 implementation.",
+  "strategy": "CROSS_SECTIONAL_RELATIVE_STRENGTH_V1",
+  "verified_unchanged": [
+    "strategy implementation and fingerprint",
+    "strategy parameters",
+    "costs and stress definition",
+    "weekly ranking, entry/hold buckets, stop/exit rules, sizing and portfolio limits",
+    "V9 dataset and guarded reader",
+    "corporate-action evidence policy",
+    "identity-continuity policy",
+    "elective corporate-action policy",
+    "canonical calendar"
+  ]
+}

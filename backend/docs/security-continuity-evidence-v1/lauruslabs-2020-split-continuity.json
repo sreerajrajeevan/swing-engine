@@ -1,0 +1,90 @@
+{
+  "policy_version": "SECURITY_CONTINUITY_EVIDENCE_V1",
+  "issuer_name": "Laurus Labs Limited",
+  "symbol": "LAURUSLABS",
+  "pre_identity_id": "acde0159-1792-43a7-848d-b79ad98501e1",
+  "post_identity_id": "31c42b7c-e376-4a15-83e1-6eb921319e83",
+  "old_isin": "INE947Q01010",
+  "new_isin": "INE947Q01028",
+  "effective_session": "2020-09-30",
+  "linked_canonical_action_id": "69059d39-c351-512c-870c-3a463d20701d",
+  "action": {
+    "type": "SPLIT",
+    "action_type": "SPLIT",
+    "canonical_status": "CONFIRMED",
+    "exact_operands": true,
+    "action_id": "69059d39-c351-512c-870c-3a463d20701d",
+    "old_face_value": "10",
+    "new_face_value": "2",
+    "share_multiplier": "5",
+    "price_factor": "1/5",
+    "ex_date": "2020-09-29",
+    "record_date": "2020-09-30",
+    "status": "CONFIRMED"
+  },
+  "evidence": [
+    {
+      "role": "ISSUER_PRIMARY_CORPORATE_ACTION_FILING",
+      "source_class": "ISSUER_PRIMARY",
+      "url": "https://www.lauruslabs.com/Investors/PDF/Disclosures/LaurusLabsSplitCorporateAction.pdf",
+      "source_sha256": "7de16f62f050d2cbdfa2d6a926964c64e513fed6636217229008da8c5af03917",
+      "verified_fields": {
+        "old_face_value": "10",
+        "new_face_value": "2",
+        "share_multiplier": "5",
+        "record_date": "2020-09-30",
+        "shareholder_approval_date": "2020-07-09"
+      }
+    },
+    {
+      "role": "NSE_HOSTED_ISSUER_FILING",
+      "source_class": "OFFICIAL_NSE_HOSTED_ISSUER_FILING",
+      "url": "https://nsearchives.nseindia.com/corporate/LAURUSLABS_30072020145515_LaurusLabsOutcomeJuly302020BM.pdf",
+      "source_sha256": "8dc28198f70c675ab2d01a338e4d47981b42012010f228c9dbf6b1c6ed836ddb",
+      "verified_fields": {
+        "symbol": "LAURUSLABS",
+        "record_date": "2020-09-30",
+        "old_face_value": "10",
+        "new_face_value": "2",
+        "share_multiplier": "5"
+      }
+    },
+    {
+      "role": "NSE_EXCHANGE_CIRCULAR",
+      "source_class": "REGULATED_EXCHANGE",
+      "url": "https://nsearchives.nseindia.com/content/circulars/CML45582.pdf",
+      "source_sha256": "c4d99d18d25f3b58721d9a9a75783a2309d5408491b3f156d6e95cc45b351a0e",
+      "verified_fields": {
+        "symbol": "LAURUSLABS",
+        "ex_date": "2020-09-29",
+        "record_date": "2020-09-30",
+        "purpose": "Face Value Split - LAURUSLABS; existing face value Rs. 10, new face value Rs. 2"
+      }
+    }
+  ],
+  "transition": {
+    "last_old_identifier_session": "2020-09-29",
+    "first_new_identifier_session": "2020-09-30",
+    "effective_session": "2020-09-30",
+    "gap_explanation": "Adjacent official NSE sessions; the 2020-09-29 bhavcopy still reports the old ISIN and the 2020-09-30 bhavcopy first reports the new ISIN."
+  },
+  "price_evidence": {
+    "source_files": [
+      {"filename": "cm28SEP2020bhav.csv.zip", "sha256": "7c0d4d4082c3ee308c78c57325270c0efce4aff9807ed633ae3e822294bb363b"},
+      {"filename": "cm29SEP2020bhav.csv.zip", "sha256": "a1650cc9d10bd122839a533a81f8a0c24ed1d64b27754512b91212460387ed52"},
+      {"filename": "cm30SEP2020bhav.csv.zip", "sha256": "704313e2d8578e815d9f069e73e4e9a8a655f583dec0dd52e643132ef3d65c42"}
+    ],
+    "old_identifier_verified": true,
+    "new_identifier_verified": true
+  },
+  "gates": {
+    "same_issuer_name": true,
+    "same_symbol": true,
+    "temporally_contiguous": true,
+    "no_conflicting_identity_event": true,
+    "official_old_identifier": true,
+    "official_new_identifier": true,
+    "one_to_one_mapping": true,
+    "conflicting_action_types": []
+  }
+}

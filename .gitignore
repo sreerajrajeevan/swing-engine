@@ -4,3 +4,19 @@ Build
 Out
 *.iml
 *.hprof
+
+# Never publish local credentials, database state, or generated Python files.
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+**/.DS_Store
+# Historical snapshots may include protected research partitions; keep them local.
+backend/research-data/

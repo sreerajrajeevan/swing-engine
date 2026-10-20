@@ -11,11 +11,39 @@ class NseTradingCalendarTest {
     final NseTradingCalendar calendar=NseTradingCalendar.loadDefault();
 
     @Test void recognizesWeekendsHolidaysAndOfficialSpecialWeekendSession() {
+        assertThat(calendar.coverageStart()).isEqualTo(LocalDate.of(2022,1,3));
+        assertThat(calendar.tradingSessionsBetween(LocalDate.of(2024,1,1),LocalDate.of(2024,12,31))).hasSize(249);
+        assertThat(calendar.tradingSessionsBetween(LocalDate.of(2024,1,1),LocalDate.of(2024,7,9))).hasSize(130);
+        assertThat(calendar.isTradingSession(LocalDate.of(2024,1,20))).isTrue();
+        assertThat(calendar.isTradingSession(LocalDate.of(2024,3,2))).isTrue();
+        assertThat(calendar.isTradingSession(LocalDate.of(2024,5,18))).isTrue();
+        assertThat(calendar.isTradingSession(LocalDate.of(2024,5,20))).isFalse();
+        assertThat(calendar.isTradingSession(LocalDate.of(2024,11,1))).isTrue();
+        assertThat(calendar.isTradingSession(LocalDate.of(2024,1,22))).isFalse();
+        assertThat(calendar.isTradingSession(LocalDate.of(2024,11,20))).isFalse();
         assertThat(calendar.isTradingSession(LocalDate.of(2025,7,12))).isFalse();
         assertThat(calendar.isTradingSession(LocalDate.of(2025,8,15))).isFalse();
         assertThat(calendar.isTradingSession(LocalDate.of(2026,2,1))).isTrue();
         assertThat(calendar.previousTradingSession(LocalDate.of(2025,8,18))).isEqualTo(LocalDate.of(2025,8,14));
         assertThat(calendar.nextTradingSession(LocalDate.of(2025,8,15))).isEqualTo(LocalDate.of(2025,8,18));
+    }
+
+    @Test void includesAuthoritative2022HolidaysAndMuhurat() {
+        assertThat(calendar.tradingSessionsBetween(LocalDate.of(2022,1,3),LocalDate.of(2022,12,30))).hasSize(248);
+        assertThat(calendar.isTradingSession(LocalDate.of(2022,1,26))).isFalse();
+        assertThat(calendar.isTradingSession(LocalDate.of(2022,3,18))).isFalse();
+        assertThat(calendar.isTradingSession(LocalDate.of(2022,10,24))).isTrue();
+        assertThat(calendar.sessions().stream().filter(s -> s.date().equals(LocalDate.of(2022,10,24))).findFirst().orElseThrow().type())
+                .isEqualTo(NseTradingCalendar.SessionType.SPECIAL);
+        assertThat(calendar.isTradingSession(LocalDate.of(2022,10,26))).isFalse();
+    }
+
+    @Test void includesAuthoritative2023HolidayAmendmentAndMuhurat() {
+        assertThat(calendar.tradingSessionsBetween(LocalDate.of(2023,1,2),LocalDate.of(2023,12,29))).hasSize(246);
+        assertThat(calendar.isTradingSession(LocalDate.of(2023,6,28))).isTrue();
+        assertThat(calendar.isTradingSession(LocalDate.of(2023,6,29))).isFalse();
+        assertThat(calendar.isTradingSession(LocalDate.of(2023,11,12))).isTrue();
+        assertThat(calendar.isTradingSession(LocalDate.of(2023,11,14))).isFalse();
     }
 
     @Test void longCalendarGapWithNoMissedSessionIsFresh() {

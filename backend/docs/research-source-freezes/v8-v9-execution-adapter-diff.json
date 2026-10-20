@@ -1,0 +1,110 @@
+{
+  "allowed_differences": [
+    {
+      "component": "guarded_reader",
+      "fields": [
+        "dataset version/name",
+        "fingerprint",
+        "database reader role",
+        "manifest view",
+        "universe/prices/factors view names"
+      ]
+    },
+    {
+      "component": "feed_adapter",
+      "field": "V9 reader/fingerprint binding; V9Feed inherits V8Feed iteration unchanged"
+    },
+    {
+      "component": "runner",
+      "field": "construct V9 reader and V9 feed while calling the same strategy simulator and price adapter"
+    }
+  ],
+  "audit": "V8_TO_V9_EXECUTION_ADAPTER_DIFF",
+  "dataset_binding": {
+    "source_dataset": "NSE-FREE-DEV-2015-2026-V8",
+    "target_dataset": "NSE-FREE-DEV-2015-2026-V9",
+    "target_fingerprint": "0241a110d87d4ad5d3bb667cd0fae3c1b927af0d53d68ab4cce87626318f7ef9"
+  },
+  "forbidden_semantic_differences": [],
+  "operational_safeguard": "CLI is wiring-only by default; --execute is required to start the unchanged simulator. This does not alter portfolio semantics.",
+  "scope": "Static adapter-wiring audit only; no portfolio simulation or strategy execution was run.",
+  "source_comparison": {
+    "analytical_adjustment_binding": "strategy.adjusted_prices = adjusted_v6",
+    "strategy_simulation_call": "strategy.simulate(feed, sessions)",
+    "v8_feed_adapter_sha256": "e530a9302c4504d763cc64d3a7e999aaaa4fe46d5ac27659388b3b6e323511fc",
+    "v8_reader_sha256": "4586ab095b97b8d7f748079011ddab932b57611ca086168bb416062cd954d79f",
+    "v8_runner_sha256": "c2a4e5911eec67a9452f53933ae8f40aeab6a368b99fc95d88ec91eb417abbb2",
+    "v9_feed_adapter_sha256": "253a513dfce4594428f2e17c40d140c633e2006102a35a6ffddd3d5eab85cd73",
+    "v9_reader_sha256": "7191b82e58dc2246be60e4a2f619fe72ccdcf3fc43e702b83e5dbb56a4dab8b9",
+    "v9_runner_sha256": "47731fc58f09e8497b02b015290b0c1e905bd740460ffef720921da301b1cafb"
+  },
+  "status": "NO_SEMANTIC_DRIFT",
+  "strategy_was_run": false,
+  "unchanged_execution_invariants": {
+    "calendar": {
+      "sessions": 1982,
+      "sha256": "b9943eceb456ffeb48b83ed4999d0bfaad3d7f96cb64e99f2bb4b4e8a64fd6c8"
+    },
+    "corporate_action_evidence": {
+      "path": "tools/CorporateActionEvidencePolicyV2.py",
+      "sha256": "54b24073dfbc899a8fc17e3f6a65676ed924b7c437015687194da068a6beecf5",
+      "version": "CORPORATE_ACTION_EVIDENCE_V2"
+    },
+    "cost_model": {
+      "source_sha256": "84b8ea4143048c47d8a2306641cd6bf16428e881cf195707aa6a33bd73e453aa",
+      "value": {
+        "entry_slippage_bps": 5,
+        "exit_slippage_bps": 5,
+        "fee_bps_per_side": 10,
+        "stress_extra_bps_per_side": 10
+      }
+    },
+    "elective_event": {
+      "election": "DO_NOT_TENDER",
+      "path": "tools/ElectiveCorporateActionPolicyV1.py",
+      "sha256": "47b96d936f25bbbc98ee8ccb5609217ffaa14d73af56985ae08805d5ef74d047",
+      "version": "ELECTIVE_CORPORATE_ACTION_POLICY_V1"
+    },
+    "execution_accounting": {
+      "path": "tools/MechanicalEntitlementV1.py",
+      "sha256": "8a5dd0631565b615900246d07e8c68b38647a944c7291a574fd2cfbeaf788c17",
+      "version": "MECHANICAL_ENTITLEMENT_V1"
+    },
+    "feed_iteration": {
+      "method": "V9Feed.days inherits V8Feed.days",
+      "same_implementation": true,
+      "source_ast_sha256": "6e831185f510dabc4d4fc03bf17a6f0731a697d151c19760609faa7913403f63"
+    },
+    "portfolio_simulator": "CrossSectionalRelativeStrengthV1.simulate (same imported function object)",
+    "protected_policy": "RESERVED-DATES-AND-LOOKBACK-ISOLATION-V1",
+    "security_continuity": {
+      "path": "tools/SecurityContinuityEvidenceV1.py",
+      "sha256": "c153542820c25dc39e26ecd5e0874d908c2e1ed4502ef31131899474153fd91f",
+      "version": "SECURITY_CONTINUITY_EVIDENCE_V1"
+    },
+    "strategy_implementation": {
+      "path": "tools/CrossSectionalRelativeStrengthV1.py",
+      "sha256": "84b8ea4143048c47d8a2306641cd6bf16428e881cf195707aa6a33bd73e453aa"
+    },
+    "strategy_parameters": {
+      "blocks": "calendar_year",
+      "concentration": "positive expectancy after best 5 trades and top 2 stocks removed",
+      "end": "2022-12-30",
+      "entry_fraction": "0.10",
+      "history": 253,
+      "hold_fraction": "0.25",
+      "hold_sessions": 20,
+      "initial_equity": "1000000",
+      "position_cap": 10,
+      "returns": [
+        126,
+        252
+      ],
+      "risk": "0.005",
+      "start": "2016-01-01",
+      "stock_cap": "0.125",
+      "stop_sessions": 10
+    },
+    "strategy_protocol_fingerprint": "298e702ac792c743375813c636e877bbcb5b0d49d4821617597d44b622060e0d"
+  }
+}

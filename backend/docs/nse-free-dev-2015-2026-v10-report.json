@@ -1,0 +1,80 @@
+{
+  "counts": {
+    "canonical_actions": 9,
+    "cross_sectionally_reranked_rows": 686835,
+    "development_research_eligible_rows": 2019607,
+    "eligibility_delta_rows": 687397,
+    "eligibility_rows": 3320576,
+    "lauruslabs_delta_rows": 562,
+    "lauruslabs_identity_rows": 561,
+    "quarantined_rows": 98437,
+    "securities": 2910,
+    "sessions": 1983
+  },
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V10",
+  "delta_scope": {
+    "attribution_values": [
+      "LAURUSLABS_SPLIT_EFFECT",
+      "LAURUSLABS_IDENTITY_CONTINUITY_EFFECT",
+      "BOTH"
+    ],
+    "both_rows": 298314,
+    "changed_rows": 687397,
+    "continuity_only_rows": 387878,
+    "protected_rows_accessed": 0,
+    "split_only_rows": 1205,
+    "turnover_percentiles_recomputed_cross_sectionally": true,
+    "unattributed_changes": 0,
+    "unrelated_canonical_actions": 0,
+    "unrelated_instrument_classifications": 0,
+    "unrelated_price_changes": 0
+  },
+  "fingerprint": "4d25a3d792b934a71f49ba2f81aa8ed7c2392002189df1fc8bf664cd4374cb44",
+  "identity_transition": {
+    "effective_session": "2020-09-30",
+    "new_isin": "INE947Q01028",
+    "old_isin": "INE947Q01010"
+  },
+  "materialization": {
+    "second_pass_persistent_additions": 0,
+    "two_passes_identical": true
+  },
+  "official_price_validation": {
+    "adjusted_open_discontinuity_percent": "2.337680117739672108703836800",
+    "ex_date_raw_ohlc": {
+      "CLOSE": "289.2",
+      "HIGH": "306.95",
+      "LOW": "283.5",
+      "OPEN": "299",
+      "PREVCLOSE": "1460.85"
+    },
+    "ex_date_raw_ohlc_unchanged": true,
+    "post_ex_raw_ohlc": {
+      "CLOSE": "287.15",
+      "HIGH": "294.9",
+      "LOW": "285.1",
+      "OPEN": "290",
+      "PREVCLOSE": "289.2"
+    },
+    "pre_ex_adjusted_close": "292.170",
+    "pre_ex_raw_close": "1460.85",
+    "price_factor": "1/5",
+    "raw_open_discontinuity_percent": "-79.53246397645206557825923264"
+  },
+  "protected_data_accessed": false,
+  "strategy_run": false,
+  "v9_to_v10": {
+    "canonical_actions": 9,
+    "cross_sectionally_reranked_rows": 686835,
+    "development_research_eligible_rows": 2019607,
+    "eligibility_delta_rows": 687397,
+    "eligibility_rows": 3320576,
+    "lauruslabs_delta_rows": 562,
+    "lauruslabs_identity_rows": 561,
+    "price_rows": 3320576,
+    "quarantined_rows": 98437,
+    "securities": 2910,
+    "sessions": 1983
+  }
+}

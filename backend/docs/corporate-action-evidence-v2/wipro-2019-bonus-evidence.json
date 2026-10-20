@@ -1,0 +1,169 @@
+{
+  "captured_on": "2026-10-17",
+  "policy_version": "CORPORATE_ACTION_EVIDENCE_V2",
+  "event": {
+    "action_id": "169dc532-be65-5345-80d5-7ca359b71436",
+    "security_id": "5c3640ca-0a1e-4243-a0ae-ee6f50c88d6e",
+    "symbol": "WIPRO",
+    "isin": "INE075A01022",
+    "series": "EQ",
+    "action_type": "BONUS",
+    "bonus_new_shares": "1",
+    "bonus_existing_shares": "3",
+    "share_multiplier": "4/3",
+    "price_factor": "3/4",
+    "ex_date": "2019-03-06",
+    "record_date": "2019-03-07",
+    "first_observed_session": null,
+    "knowledge_availability": "HISTORICAL_PRIMARY_SOURCE_CONFIRMED",
+    "canonical_status": "CONFIRMED",
+    "evidence_tier": "TIER_2_PRIMARY_SOURCE_FALLBACK",
+    "existing_policy_tier_label": "TIER_2_PRIMARY_SOURCE_FALLBACK",
+    "requested_tier_alias": "TIER_2_PRIMARY_FALLBACK"
+  },
+  "sources": {
+    "issuer": {
+      "source_class": "ISSUER_PRIMARY",
+      "title": "Wipro Limited, Scrutinizer Report and Results of Postal Ballot and e-voting",
+      "url": "https://www.wipro.com/content/dam/nexus/en/investor/corporate-governance/stock-exchange-filing/scrutinizer-report-and-results-of-postal-ballot-and-e-voting.pdf",
+      "sha256": "b63cd07c0ac16b9766c7ce8f8a044eaeb1bacaf7db5277d9651de62bf6c1fbf0",
+      "document_date": "2019-02-24",
+      "approval_date": "2019-02-22",
+      "verified_fields": {
+        "shareholder_approval_date": "2019-02-22",
+        "record_date": "2019-03-07",
+        "bonus_new_shares": "1",
+        "bonus_existing_shares": "3",
+        "share_multiplier": "4/3",
+        "price_factor": "3/4"
+      },
+      "verified_excerpt": "The resolutions for issue of Bonus Shares were approved by Members with requisite majority and deemed passed on February 22, 2019.",
+      "hash_status": "SHA-256 computed from the retrieved Wipro-hosted PDF bytes."
+    },
+    "exchange": {
+      "source_class": "REGULATED_EXCHANGE",
+      "exchange": "National Stock Exchange of India Limited (NSE-hosted issuer filing)",
+      "title": "Wipro Limited Letter of Offer, NSE archive copy",
+      "url": "https://nsearchives.nseindia.com/corporate/WIPRO_24122020085040_SE_LOF_24122020.pdf",
+      "sha256": "1e34ef0feff19d2fd910c9dd14a005e71334d16c340ee05f7501667fb907dc2b",
+      "document_date": "2020-12-24",
+      "verified_fields": {
+        "symbol": "WIPRO",
+        "ex_date": "2019-03-06",
+        "record_date": "2019-03-07",
+        "purpose": "Bonus 1:3"
+      },
+      "verified_excerpt": "Ex-date of Bonus issue of (1:3) on March 6, 2019.",
+      "hash_status": "SHA-256 computed from the retrieved NSE-hosted PDF bytes."
+    },
+    "nse_pre_ex_price": {
+      "source_class": "OFFICIAL_NSE_BHAVCOPY",
+      "source_filename": "cm05MAR2019bhav.csv.zip",
+      "source_url": "https://archives.nseindia.com/content/historical/EQUITIES/2019/MAR/cm05MAR2019bhav.csv.zip",
+      "source_sha256": "cd73956f2934e4395afd6b7849845b8bd4b6fffcdb1f3e28fca8a54f46d648f3",
+      "member_filename": "cm05MAR2019bhav.csv",
+      "member_sha256": "85f4c77e9a832c2edf39b32ae9ed215148364643f4fddcd4d8c49e6c11327584",
+      "source_row_number": 1923,
+      "raw_row": "WIPRO,EQ,374,374.65,362,363.6,362.85,375.7,13515990,4978463992.2,05-MAR-2019,117320,INE075A01022,",
+      "row_sha256": "81f8ac879fc495d7dd0ff450fce241fd6bc77014a76f8b7921ea059eb4bf86ab",
+      "verified_fields": {
+        "trade_date": "2019-03-05",
+        "symbol": "WIPRO",
+        "series": "EQ",
+        "isin": "INE075A01022",
+        "open": "374",
+        "high": "374.65",
+        "low": "362",
+        "close": "363.6",
+        "prev_close": "375.7"
+      }
+    },
+    "nse_ex_date_price": {
+      "source_class": "OFFICIAL_NSE_BHAVCOPY",
+      "source_filename": "cm06MAR2019bhav.csv.zip",
+      "source_url": "https://archives.nseindia.com/content/historical/EQUITIES/2019/MAR/cm06MAR2019bhav.csv.zip",
+      "source_sha256": "cce82e86f2388e48dde19ea8d742c20e233553e74a64c9cf5b4af16af2b136e4",
+      "member_filename": "cm06MAR2019bhav.csv",
+      "member_sha256": "d919d03cc47afcadda15effdab3ff27b1c5451dc59e0443aa5b40e867d839d35",
+      "source_row_number": 1913,
+      "raw_row": "WIPRO,EQ,274.4,285.9,273.1,277.45,278.15,363.6,21507060,6036502652.8,06-MAR-2019,151205,INE075A01022,",
+      "row_sha256": "8c727d26887af010b8a109c0f1670af6cefa6279ba155221fbaf6d642996880d",
+      "verified_fields": {
+        "trade_date": "2019-03-06",
+        "symbol": "WIPRO",
+        "series": "EQ",
+        "isin": "INE075A01022",
+        "open": "274.4",
+        "high": "285.9",
+        "low": "273.1",
+        "close": "277.45",
+        "prev_close": "363.6"
+      }
+    }
+  },
+  "additional_sources": {
+    "issuer_board_recommendation": {
+      "source_class": "ISSUER_PRIMARY",
+      "title": "Wipro Outcome of the Board Meeting, Q3 2018-19",
+      "url": "https://www.wipro.com/content/dam/nexus/en/investor/corporate-governance/stock-exchange-filing/outcome-of-the-board-meeting-q3-2018-19.pdf",
+      "sha256": "4244b8e15d274b1d406e1a5df58542648adbb9811cbc66d4abf8b535387c7789",
+      "verified_fields": {
+        "board_approval_date": "2019-01-18",
+        "bonus_new_shares": "1",
+        "bonus_existing_shares": "3"
+      },
+      "verified_excerpt": "Bonus Ratio 1:3: one bonus equity share for every three fully paid-up equity shares held."
+    },
+    "issuer_record_date": {
+      "source_class": "ISSUER_PRIMARY",
+      "title": "Wipro Intimation of Record Date for Issue of Bonus Equity Shares",
+      "url": "https://www.wipro.com/content/dam/nexus/en/investor/bonus/intimation-of-record-date.pdf",
+      "sha256": "8f7e7382355466d987dbdeab6e5fefa3618035885ef1ee144373dbb80ee930af",
+      "document_date": "2019-02-24",
+      "verified_fields": {"record_date": "2019-03-07"}
+    },
+    "issuer_allotment_and_fractional_entitlements": {
+      "source_class": "ISSUER_PRIMARY",
+      "title": "Wipro Stock Exchange Intimation - Bonus Allotment",
+      "url": "https://www.wipro.com/content/dam/nexus/en/investor/bonus/stock-exchange-intimation-bonus-allotment.pdf",
+      "sha256": "1345a00de99c010d76e1b02c16a84baeb35947942c06846f85fcafc8a6644d8e",
+      "document_date": "2019-03-08",
+      "verified_fields": {
+        "allotment_date": "2019-03-08",
+        "record_date": "2019-03-07",
+        "bonus_new_shares": "1",
+        "bonus_existing_shares": "3",
+        "fractional_entitlements_consolidated_to_trustee": true,
+        "trustee_sale_and_proceeds_distribution": true
+      },
+      "verified_excerpt": "Fractional entitlements were consolidated and allotted to a trustee, who would sell the shares and distribute net sale proceeds, after costs, among eligible members in proportion to their fractional entitlements."
+    },
+    "nse_hosted_fractional_entitlement_record": {
+      "source_class": "OFFICIAL_NSE_HOSTED_ISSUER_FILING",
+      "title": "Wipro Limited Intimation to Stock Exchanges, NSE archive copy",
+      "url": "https://nsearchives.nseindia.com/corporate/listcontract3_2062019175016_SEIntimation_Reg34_301.pdf",
+      "sha256": "ee8cd0b8a5383001453082f9ffac77d6d738982559b12702a4cb9c11a57ee831",
+      "verified_fields": {
+        "allotment_date": "2019-03-08",
+        "fractional_entitlements_consolidated_to_trustee": true,
+        "trustee_sale_and_proceeds_distribution": true
+      }
+    }
+  },
+  "validation": {
+    "official_isin_continuity": true,
+    "ratio_source": "Issuer/exchange documents only; price movement was not used to infer ratio.",
+    "pre_ex_raw_close": "363.60",
+    "pre_ex_adjusted_close": "272.70",
+    "ex_date_raw_ohlc": {"open": "274.40", "high": "285.90", "low": "273.10", "close": "277.45", "prev_close": "363.60"},
+    "raw_open_discontinuity_percent": "-24.5324532453245324532453245325",
+    "adjusted_open_discontinuity_percent": "0.62339567290062339567290062300",
+    "ex_date_raw_bar_unchanged": true
+  },
+  "fractional_entitlement_preflight": {
+    "status": "NOT_DETERMINABLE_FROM_FROZEN_ARTIFACT",
+    "reason": "The V8 stopped-run result persists only open_positions=10 and the stopping security/date; it does not persist the per-position open-state rows or WIPRO quantity.",
+    "strategy_run_performed": false,
+    "requires_reconstruction_or_recovery_of_frozen_position_state": true
+  }
+}

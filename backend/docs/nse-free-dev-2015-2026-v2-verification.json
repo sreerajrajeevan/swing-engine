@@ -1,0 +1,42 @@
+{
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V2",
+  "fingerprint": "864e79d273787780108376e9fa7324e4add9300f919a1f6cc31830a306b1ecf2",
+  "idempotent_skip": true,
+  "rerun_rows_added": 0,
+  "preserved_table_fingerprints": {
+    "canonical_actions": [
+      102,
+      "9c91c8b9f37bb741441866019663033a"
+    ],
+    "daily_indicator": [
+      476505,
+      "f58ee76b121b04f2d6e9b6feed23029b"
+    ],
+    "daily_price": [
+      476505,
+      "e3825e00c4cbd4db8b0346a731be887d"
+    ],
+    "official_artifacts": [
+      3,
+      "b41cd1ae18276151ae85e981e99691d1"
+    ],
+    "official_prices": [
+      2864,
+      "32b15f352d9312edaca0fe62cef179b1"
+    ],
+    "paper_journal": [
+      1,
+      "970756f22ab3c803ed80e11facd0cdd2"
+    ],
+    "paper_signal": [
+      0,
+      "d41d8cd98f00b204e9800998ecf8427e"
+    ],
+    "paper_trade": [
+      0,
+      "d41d8cd98f00b204e9800998ecf8427e"
+    ]
+  },
+  "preservation_verified": true,
+  "checks": "Java 21 ./gradlew test check successful; 17 shield tests including real restricted-reader checks"
+}

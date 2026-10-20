@@ -1,0 +1,103 @@
+{
+  "counts": {
+    "development_research_eligible_rows": 2019354,
+    "eligibility_rows": 3320576,
+    "quarantined_rows": 98438,
+    "securities": 2911,
+    "sessions": 1983,
+    "wipro_bonus_effect_rows": 70
+  },
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V9",
+  "delta_scope": {
+    "affected_securities": 1,
+    "changed_rows": 70,
+    "changed_rows_attributable_only_to": "WIPRO_BONUS_ACTION_EFFECT",
+    "protected_rows_accessed": 0,
+    "turnover_percentile_fields_changed": 0,
+    "unattributed_changes": 0,
+    "unrelated_canonical_actions": 0,
+    "unrelated_instrument_classifications": 0
+  },
+  "fingerprint": "0241a110d87d4ad5d3bb667cd0fae3c1b927af0d53d68ab4cce87626318f7ef9",
+  "first_observed_session": null,
+  "fractional_entitlement_preflight": {
+    "accounting_support": "UNDETERMINABLE_WITHOUT_POSITION_QUANTITY",
+    "exact_entitled_quantity": null,
+    "issuer_process": "Fractional bonus entitlements were consolidated through a trustee, sold, and net proceeds distributed; MECHANICAL_ENTITLEMENT_V1 does not model cash-in-lieu.",
+    "old_quantity": null,
+    "reason": "No exact WIPRO open-position row/quantity is saved in the V8 stopped-run artifacts; no strategy rerun or reconstruction was performed.",
+    "saved_v8_open_positions_aggregate": 10,
+    "saved_v8_stop_date": "2019-03-06",
+    "saved_v8_stop_reason": "UNRESOLVED_DATA_QUALITY",
+    "saved_v8_stop_symbol": "WIPRO",
+    "status": "NOT_DETERMINABLE_FROM_FROZEN_ARTIFACT",
+    "strategy_rerun": false
+  },
+  "idempotency": {
+    "second_pass_persistent_additions": 0,
+    "two_passes_identical": true
+  },
+  "official_evidence_decision": "PASS",
+  "price_rows_unchanged": true,
+  "price_validation": {
+    "adjusted_open_discontinuity_percent": "0.62339567290062339567290062300",
+    "ex_date_raw_bar_unchanged": true,
+    "ex_date_raw_ohlc": {
+      "close": "277.45",
+      "high": "285.90",
+      "low": "273.10",
+      "open": "274.40",
+      "prev_close": "363.60"
+    },
+    "pre_ex_adjusted_close": "272.70",
+    "pre_ex_raw_close": "363.60",
+    "raw_open_discontinuity_percent": "-24.5324532453245324532453245325",
+    "selected_row_sha256": {
+      "nse_ex_date_price": "8c727d26887af010b8a109c0f1670af6cefa6279ba155221fbaf6d642996880d",
+      "nse_pre_ex_price": "81f8ac879fc495d7dd0ff450fce241fd6bc77014a76f8b7921ea059eb4bf86ab"
+    },
+    "source_archive_sha256": {
+      "nse_ex_date_price": "cce82e86f2388e48dde19ea8d742c20e233553e74a64c9cf5b4af16af2b136e4",
+      "nse_pre_ex_price": "cd73956f2934e4395afd6b7849845b8bd4b6fffcdb1f3e28fca8a54f46d648f3"
+    }
+  },
+  "turnover_percentile_rows_changed": 0,
+  "v8_to_v9": {
+    "action_evidence_sources": 8,
+    "canonical_actions": 8,
+    "development_research_eligible_rows": 2019354,
+    "eligibility_delta_rows": 70,
+    "eligibility_rows": 3320576,
+    "official_price_evidence_rows": 2,
+    "price_rows": 3320576,
+    "quarantined_rows": 98438,
+    "securities": 2911,
+    "sessions": 1983,
+    "wipro_bonus_effect_rows": 70
+  },
+  "v8_to_v9_comparison": {
+    "affected_securities": [
+      "WIPRO"
+    ],
+    "development_research_eligible_delta": 70,
+    "development_research_eligible_rows_v8": 2019284,
+    "development_research_eligible_rows_v9": 2019354,
+    "eligibility_rows_changed": 70,
+    "eligibility_rows_v8": 3320576,
+    "eligibility_rows_v9": 3320576,
+    "quarantine_rows_removed": 70,
+    "quarantined_rows_v8": 98508,
+    "quarantined_rows_v9": 98438,
+    "turnover_percentile_downstream_changes": 0,
+    "unrelated_instrument_or_canonical_action_changes": 0
+  },
+  "v9_action_eligibility": {
+    "WIPRO_identity": "INE075A01022",
+    "as_of_2019_03_05": "unadjusted; action not yet effective",
+    "as_of_2019_03_06_and_later": "factor 3/4 applies only to pre-ex-date history",
+    "ex_date_raw_bar": "unchanged",
+    "remaining_wipro_action_quarantine": "none within the 70-row targeted effect; unrelated future/overlapping evidence was not modified",
+    "wipro_rows_recovered": 70
+  }
+}

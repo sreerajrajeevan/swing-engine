@@ -32,8 +32,11 @@ final class PaperTestFixtures {
             .strategy(StrategyAnalysisResult.builder().status(StrategyAnalysisResult.Status.DETECTED).setup(p.getSetup())
                     .score(80).evaluationDate(date).tradingDate(date).reasons(List.of("signal")).build())
             .tradePlan(p).build();}
-    static PaperSignal signal(LocalDate date,TradePlan.EntryMethod method){return PaperSignal.freeze(PaperJournal.open(StrategyVersion.BASELINE_V1,date),
-            StrategyVersion.BASELINE_V1,analysis(date,method),"[\"frozen reason\"]","{\"ATR14\":2}",null,Instant.parse("2026-09-26T00:00:00Z"));}
+    static PaperSignal signal(LocalDate date,TradePlan.EntryMethod method){return signal(date,method,
+            date.atTime(18,0).atZone(ZoneId.of("Asia/Kolkata")).toInstant(),true);}
+    static PaperSignal signal(LocalDate date,TradePlan.EntryMethod method,Instant createdAt,boolean dataFinal){
+        return PaperSignal.freeze(PaperJournal.open(StrategyVersion.BASELINE_V1,date),StrategyVersion.BASELINE_V1,
+                analysis(date,method),"[\"frozen reason\"]","{\"ATR14\":2}",null,createdAt,dataFinal);}
     static DailyPrice bar(Stock stock,LocalDate date,String o,String h,String l,String c){return DailyPrice.builder().stock(stock).tradingDate(date)
             .open(n(o)).high(n(h)).low(n(l)).close(n(c)).volume(1000L).build();}
 }

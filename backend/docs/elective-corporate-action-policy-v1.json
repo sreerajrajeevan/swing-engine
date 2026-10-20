@@ -1,0 +1,35 @@
+{
+  "version": "ELECTIVE_CORPORATE_ACTION_POLICY_V1",
+  "category": "BUYBACK_TENDER_OFFER",
+  "classification": {
+    "required_action_type": ["BUYBACK", "TENDER BUYBACK", "BUYBACK TENDER", "BUYBACK OFFER"],
+    "required_raw_purpose": "Unambiguous BUYBACK / BUY BACK / TENDER BUYBACK wording",
+    "stronger_contaminants": ["RIGHTS", "MERGER", "DEMERGER", "SPLIT", "BONUS", "REVERSE_SPLIT", "SCHEME", "CAPITAL_REDUCTION"],
+    "stronger_contaminants_win": true,
+    "unverified_company_status": "THIRD_PARTY_HINT"
+  },
+  "price_history": {
+    "quarantine_solely_for_buyback": false,
+    "raw_price_movement_is_real_market_data": true,
+    "price_adjustment_factor": null,
+    "share_multiplier": null
+  },
+  "portfolio": {
+    "default_effect": "OPTIONAL_NO_ACTION_BY_DEFAULT",
+    "cross_sectional_relative_strength_v1_election": "DO_NOT_TENDER",
+    "quantity_change": null,
+    "cost_basis_change": null,
+    "stop_change": null,
+    "initial_risk_change": null,
+    "holding_count_change": null,
+    "cash_movement": null,
+    "realized_pnl": null,
+    "tender_acceptance_or_settlement_modelled": false
+  },
+  "scope": {
+    "changes_only_buybacks": true,
+    "rights_policy_unchanged": true,
+    "mechanical_action_policy_unchanged": true,
+    "protected_range_policy_unchanged": true
+  }
+}

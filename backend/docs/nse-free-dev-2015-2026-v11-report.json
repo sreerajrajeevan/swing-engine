@@ -1,0 +1,73 @@
+{
+  "counts": {
+    "aartidrugs_clean_eligible_rows": 123,
+    "aartidrugs_effect_rows": 133415,
+    "aartidrugs_mechanical_quarantine_rows_removed": 123,
+    "canonical_actions": 10,
+    "cross_sectionally_reranked_rows": 148119,
+    "development_research_eligible_rows": 2004903,
+    "eligibility_delta_rows": 148372,
+    "eligibility_rows": 3320576,
+    "price_rows": 3320576,
+    "quarantined_rows": 98314,
+    "securities": 2910,
+    "sessions": 1983
+  },
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V11",
+  "delta_scope": {
+    "attribution_values": [
+      "AARTIDRUGS_BONUS_EFFECT"
+    ],
+    "changed_rows": 148372,
+    "identity_continuity_changes": 0,
+    "protected_rows_accessed": 0,
+    "raw_price_changes": 0,
+    "turnover_percentiles_recomputed_cross_sectionally": true,
+    "unattributed_changes": 0,
+    "unrelated_canonical_actions": 0,
+    "unrelated_instrument_classifications": 0
+  },
+  "fingerprint": "bd49af4f03d0e1b3f7c22145bd5dab9487004f87afbb317b83e44f62aafbf818",
+  "identity_continuity": {
+    "continuity_patch": false,
+    "isin": "INE767A01016",
+    "same_security_id": true
+  },
+  "materialization": {
+    "second_pass_persistent_additions": 0,
+    "two_passes_identical": true
+  },
+  "official_price_validation": {
+    "adjusted_open_discontinuity_percent": "4.995916144840729648788456300",
+    "ex_date_raw_bar_unchanged": true,
+    "ex_date_raw_ohlc": {
+      "CLOSE": "771.3",
+      "HIGH": "771.3",
+      "LOW": "745.75",
+      "OPEN": "771.3"
+    },
+    "ex_date_raw_prevclose": "2938.4",
+    "pre_ex_adjusted_close": "734.6",
+    "pre_ex_raw_close": "2938.4",
+    "price_used_to_infer_action": false,
+    "raw_open_discontinuity_percent": "-73.75102096378981758780288592",
+    "same_isin_across_sessions": true
+  },
+  "protected_data_accessed": false,
+  "strategy_run": false,
+  "v10_to_v11": {
+    "aartidrugs_clean_eligible_rows": 123,
+    "aartidrugs_effect_rows": 133415,
+    "aartidrugs_mechanical_quarantine_rows_removed": 123,
+    "canonical_actions": 10,
+    "cross_sectionally_reranked_rows": 148119,
+    "development_research_eligible_rows": 2004903,
+    "eligibility_delta_rows": 148372,
+    "eligibility_rows": 3320576,
+    "price_rows": 3320576,
+    "quarantined_rows": 98314,
+    "securities": 2910,
+    "sessions": 1983
+  }
+}

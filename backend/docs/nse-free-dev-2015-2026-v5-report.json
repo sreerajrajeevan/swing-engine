@@ -1,0 +1,270 @@
+{
+  "attribution_counts": {
+    "JAYAGROGN_ACTION_EFFECT": 253,
+    "RESTORED_SESSION_EFFECT": 2509713
+  },
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V5",
+  "fingerprint": "47cc134b497c90d4396f3fb33dfeda8b0e69aec05d5af88b91d89e9ce0299676",
+  "jayagrogn": {
+    "action_id": "0a08b1ba-7c3f-505e-b65d-1467fc5fc503",
+    "action_type": "BONUS",
+    "adjusted_lookback_window": [
+      "2017-08-01",
+      "2018-08-03",
+      253
+    ],
+    "bonus_quarantine_rows_remaining": 0,
+    "ex_date": "2017-08-01",
+    "ex_date_raw_ohlc": {
+      "close": "534.200000000000",
+      "high": "570.000000000000",
+      "low": "520.000000000000",
+      "open": "520.000000000000"
+    },
+    "ex_date_raw_ohlc_unchanged": true,
+    "factor_active_before_ex_date": false,
+    "first_observed_session": "2017-07-31",
+    "historical_price_factor": "1/2",
+    "identity_continuity_resolved_to_isin": "INE785A01026",
+    "isin": "INE785A01026",
+    "prior_adjusted_close": "521.300000000000",
+    "prior_raw_close": "1042.600000000000",
+    "ratio": "1:1",
+    "security_id": "2047d6f0-4601-4a43-aeac-140a34e3f713",
+    "share_multiplier": "2"
+  },
+  "jayagrogn_quarantined_rows_after_ex_date": 0,
+  "manifest": {
+    "action_quarantined_row_count": 297191,
+    "action_severity_policy_version": "ACTION-SEVERITY-RETURN-CONTINUITY-V1",
+    "attribution_counts": {
+      "JAYAGROGN_ACTION_EFFECT": 253,
+      "RESTORED_SESSION_EFFECT": 2509713
+    },
+    "base_eligible_row_count": 3555165,
+    "canonical_action_count": 103,
+    "corporate_action_rule_version": "IMMUTABLE-PR-ASOF-WINDOW253-CONSERVATIVE-V1",
+    "dataset_tag": "DEVELOPMENT_ONLY",
+    "dataset_version": "NSE-FREE-DEV-2015-2026-V5",
+    "date_range": [
+      "2015-01-01",
+      "2026-09-23"
+    ],
+    "development_eligible_row_count": 1974740,
+    "development_eligible_security_count": 2079,
+    "eligibility_row_count": 5444225,
+    "eligibility_rule_version": "PIT-UNIVERSE-OBS253-TURNOVER126-MIDRANK-V1",
+    "eligibility_sha256": "f2a8a622901bd10611f4b26cc1cc0799b2a8667e52ea7dc49829e510915ab475",
+    "implementation_version": "V3-EXACT-RULES-WITH-RESTORED-SESSIONS-AND-TARGETED-JAYA-ACTION-V2",
+    "input_sha256": "7b4360db8e96d45ac6fc6ae36550538253072dfaf8156fe28c8f7a751865f11e",
+    "instrument_excluded_row_count": 259131,
+    "official_factor_sha256": "759a804ab31871405acfb2aea6e182b3c94d96ff906395fa64c5f1661b0481c6",
+    "parent_v3_fingerprint": "b225b7a77798e3204929131d794c3efa6e7ca791a7a92b55648912ef9c98c37f",
+    "price_patch_sha256": "7426971cf73e690cc98cf29f19b5d248be79cbdec0ea1b5562bb278f3bc3b8b2",
+    "price_row_count": 5444225,
+    "price_rows_added": 6318,
+    "protected_range_policy_version": "RESERVED-DATES-AND-LOOKBACK-ISOLATION-V1",
+    "protected_ranges": [
+      [
+        "CONFIRMATION_2023",
+        "2023-01-03",
+        "2023-12-29"
+      ],
+      [
+        "DEV_B",
+        "2024-10-30",
+        "2025-03-27"
+      ],
+      [
+        "NEW_FORWARD",
+        "2025-03-28",
+        "2025-05-16"
+      ],
+      [
+        "NEW_HISTORICAL_HOLDOUT",
+        "2025-05-19",
+        "2025-06-30"
+      ],
+      [
+        "OLD_FORWARD_1",
+        "2025-11-12",
+        "2026-01-16"
+      ],
+      [
+        "OLD_FORWARD_2",
+        "2026-01-19",
+        "2026-03-23"
+      ],
+      [
+        "OLD_EXTERNAL_VALIDATION",
+        "2026-03-24",
+        "2026-06-24"
+      ],
+      [
+        "OLD_HOLDOUT",
+        "2026-06-25",
+        "2026-09-18"
+      ]
+    ],
+    "quality_eligible_row_count": 3231842,
+    "restored_bhavcopy_hashes": {
+      "cm01FEB2020bhav.csv.zip": "ebed0938cc885e7f450c19d751fc70dcb8f905384fc96617bec889b9004ffd90",
+      "cm11MAY2022bhav.csv.zip": "836f70fed22fc84dc43c5e1a576ccc771ab4b420c4af1f06b541d70fe05cda30",
+      "cm14NOV2020bhav.csv.zip": "652f8a54ba1481baa92032062aec5d3aa00a9db9e919001fec624d69771f1610",
+      "cm27OCT2019bhav.csv.zip": "b881a41ca300bb9c91d3e532e85cfa6e4f0b79b52840bfee5b921f19e6b38481"
+    },
+    "restored_session_eligibility_rows": 6318,
+    "row_attribution_sha256": "24c2bc698b5399833f13154c913827df7d7b3009686d0112a73eee69862be7fd",
+    "selected_bc_observation_hashes": [
+      {
+        "archive_filename": "PR310717.zip",
+        "archive_session_date": "2017-07-31",
+        "archive_sha256": "3bfdbf2c7d24662a3a31bb1027d33d49442f62b91f21230bcbd3311d0721e3cf",
+        "member_filename": "Bc310717.csv",
+        "member_sha256": "4d3c4c5aa370fe1241d784950057cd356de51a85f688e201adea7712e86f5224",
+        "observation_fingerprint": "3d0cc26a6be921365e18d5c3f308eeda0cf6d2dee55e5d5219cce3354d1425cc",
+        "observation_id": "b0cace52-aed9-4baa-9976-1633ed982f3a",
+        "row_sha256": "2412345c8b993d23c425f4e1ce7097951b621500d769b6c1b542e062d7f80c9a",
+        "series": "BE",
+        "source_row_number": 280
+      },
+      {
+        "archive_filename": "PR310717.zip",
+        "archive_session_date": "2017-07-31",
+        "archive_sha256": "3bfdbf2c7d24662a3a31bb1027d33d49442f62b91f21230bcbd3311d0721e3cf",
+        "member_filename": "Bc310717.csv",
+        "member_sha256": "4d3c4c5aa370fe1241d784950057cd356de51a85f688e201adea7712e86f5224",
+        "observation_fingerprint": "d04c345e8b59c39f485197942cb685d393599d70136677ed7d7d4d42bce1e97f",
+        "observation_id": "3e305659-6f2c-4562-a880-11c54a8bb91a",
+        "row_sha256": "a27eb296131e7b5a34fef2c0da22187f58d146942f1ba166c316f2c6740f7049",
+        "series": "EQ",
+        "source_row_number": 369
+      },
+      {
+        "archive_filename": "PR010817.zip",
+        "archive_session_date": "2017-08-01",
+        "archive_sha256": "bddccf39f5c21fe2b58a40491e345a27985541e42c3104ee4c06675ea9c9616b",
+        "member_filename": "Bc010817.csv",
+        "member_sha256": "f142221701317e870d77faef1e985b8d9688823496dee8078468c45a4495e6fb",
+        "observation_fingerprint": "aeca7406272d9adbe03d7b1f2c3030d94488436f5a8a45c84caf641756feb13a",
+        "observation_id": "5e0787bd-a62c-49cf-b286-a42c082901d8",
+        "row_sha256": "2412345c8b993d23c425f4e1ce7097951b621500d769b6c1b542e062d7f80c9a",
+        "series": "BE",
+        "source_row_number": 268
+      },
+      {
+        "archive_filename": "PR010817.zip",
+        "archive_session_date": "2017-08-01",
+        "archive_sha256": "bddccf39f5c21fe2b58a40491e345a27985541e42c3104ee4c06675ea9c9616b",
+        "member_filename": "Bc010817.csv",
+        "member_sha256": "f142221701317e870d77faef1e985b8d9688823496dee8078468c45a4495e6fb",
+        "observation_fingerprint": "77a33257ec6c2b5977d2d0f0af3735b0622dc95058dfee94e474f73d66f7a5c4",
+        "observation_id": "637c6d03-59f5-422b-868d-4727b96201f0",
+        "row_sha256": "a27eb296131e7b5a34fef2c0da22187f58d146942f1ba166c316f2c6740f7049",
+        "series": "EQ",
+        "source_row_number": 358
+      }
+    ],
+    "session_count": 2905,
+    "source_commit": "a13d8112c71528183fff44ac8b27a1458bea3da4",
+    "targeted_jayagrogn_observations": 4,
+    "targeted_pr_archive_hashes": {
+      "PR010817.zip": "bddccf39f5c21fe2b58a40491e345a27985541e42c3104ee4c06675ea9c9616b",
+      "PR310717.zip": "3bfdbf2c7d24662a3a31bb1027d33d49442f62b91f21230bcbd3311d0721e3cf"
+    },
+    "targeted_pr_patch_sha256": "dc70aca2aa57f67edc800ffa51ae19d2a4601a2f899a6b95578cf8902732326f",
+    "v3_input_sha256": "09e36459127dbfeb883b06f84a672156b587ba5499648ca44c5a7971eb868688",
+    "v4_fingerprint_audit_supersession_only": "924ea305f626cb63b8ede8c8d82b3b3c5b0d8d7e63ee5e79b880068fb1c51f32"
+  },
+  "official_bhavcopy_artifacts": [
+    [
+      "cm01FEB2020bhav.csv.zip",
+      "ebed0938cc885e7f450c19d751fc70dcb8f905384fc96617bec889b9004ffd90",
+      "1471",
+      "1",
+      "2020-02-01",
+      "2020-02-01"
+    ],
+    [
+      "cm11MAY2022bhav.csv.zip",
+      "836f70fed22fc84dc43c5e1a576ccc771ab4b420c4af1f06b541d70fe05cda30",
+      "1768",
+      "1",
+      "2022-05-11",
+      "2022-05-11"
+    ],
+    [
+      "cm14NOV2020bhav.csv.zip",
+      "652f8a54ba1481baa92032062aec5d3aa00a9db9e919001fec624d69771f1610",
+      "1606",
+      "1",
+      "2020-11-14",
+      "2020-11-14"
+    ],
+    [
+      "cm27OCT2019bhav.csv.zip",
+      "b881a41ca300bb9c91d3e532e85cfa6e4f0b79b52840bfee5b921f19e6b38481",
+      "1473",
+      "1",
+      "2019-10-27",
+      "2019-10-27"
+    ]
+  ],
+  "price_rows_added": 6318,
+  "restored_session_detail": [
+    {
+      "base_eligible": 1206,
+      "development_eligible": 1104,
+      "quality_eligible": 1104,
+      "rows": 1473,
+      "symbols": 1473,
+      "trade_date": "2019-10-27"
+    },
+    {
+      "base_eligible": 1204,
+      "development_eligible": 1109,
+      "quality_eligible": 1109,
+      "rows": 1471,
+      "symbols": 1471,
+      "trade_date": "2020-02-01"
+    },
+    {
+      "base_eligible": 1315,
+      "development_eligible": 1237,
+      "quality_eligible": 1237,
+      "rows": 1606,
+      "symbols": 1606,
+      "trade_date": "2020-11-14"
+    },
+    {
+      "base_eligible": 1339,
+      "development_eligible": 1244,
+      "quality_eligible": 1244,
+      "rows": 1768,
+      "symbols": 1768,
+      "trade_date": "2022-05-11"
+    }
+  ],
+  "scope_audit": {
+    "jayagrogn_2016_actions_created": 0,
+    "non_targeted_2017_canonical_actions_added": 0,
+    "non_targeted_pr_rows_imported_into_v5": 0,
+    "shared_row_etf_sme_classification_changes": 0,
+    "shared_row_instrument_exclusion_changes": 0,
+    "unattributed_changed_rows": 0
+  },
+  "targeted_bc_observations": 4,
+  "totals": {
+    "action_quarantined_rows": 297191,
+    "base_eligible_rows": 3555165,
+    "development_eligible_rows": 1974740,
+    "development_eligible_securities": 2079,
+    "instrument_excluded_rows": 259131,
+    "quality_eligible_rows": 3231842,
+    "rows": 5444225,
+    "sessions": 2905
+  },
+  "v3_fingerprint_verified": "b225b7a77798e3204929131d794c3efa6e7ca791a7a92b55648912ef9c98c37f",
+  "v4_used_as_parent": false
+}

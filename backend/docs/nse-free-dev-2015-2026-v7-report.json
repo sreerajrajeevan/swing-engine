@@ -1,0 +1,58 @@
+{
+  "attribution": "ZENSARTECH_IDENTITY_CONTINUITY_EFFECT",
+  "continuity_decision": "CONFIRMED",
+  "continuity_evidence_gates": {
+    "conflicting_action_types": [],
+    "no_conflicting_identity_event": true,
+    "official_new_identifier": true,
+    "official_old_identifier": true,
+    "one_to_one_mapping": true,
+    "same_issuer_name": true,
+    "same_symbol": true,
+    "temporally_contiguous": true
+  },
+  "continuity_policy": "SECURITY_CONTINUITY_EVIDENCE_V1",
+  "dataset_tag": "DEVELOPMENT_ONLY",
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V7",
+  "fingerprint": "dc78840352d18f29011e13f19cc7af67415e61a446e1cf359c1b7648a467fe5e",
+  "january_2023_partition_boundary": "2023-01-02 is the last accessible session; protected confirmation begins 2023-01-03.",
+  "parent_v6_fingerprint": "6aa717b04cb9ac7b891635ff4d10c904a8d77c40e0aa76a233a0941d494a35fc",
+  "reproducibility": {
+    "second_materialization_additions": 0,
+    "target_eligibility_sha256": "f18c81a6e20d9518217cbc2b61a7f108b8fe13ff43b9ffb49163ed63d9b4b024",
+    "turnover_rank_sha256": "8915e85c73083ba791a2da845de9d002562b0dd1b0a57e6b6775e9baf3b96f9c"
+  },
+  "v6_to_v7_delta": {
+    "canonical_identifier_history_rows": 2,
+    "canonical_security_identities": 1,
+    "identity_continuity_rows": 1,
+    "instrument_classification_delta": 0,
+    "non_target_base_eligibility_changes": 25,
+    "non_target_turnover_percentile_changes": 346408,
+    "official_action_count_delta": 0,
+    "officially_corroborated_post_transition_rows_accessible": 1068,
+    "parent_v6": {
+      "action_evidence_rows": 4,
+      "canonical_actions": 104,
+      "development_eligible_rows": 1974741,
+      "development_eligible_securities": 2079,
+      "eligibility_delta_rows": 1,
+      "eligibility_rows": 5444225,
+      "factors": 7,
+      "price_rows": 5444225,
+      "raw_price_evidence_rows": 2,
+      "sessions": 2905,
+      "tier2_action_rows": 1
+    },
+    "protected_rows_accessed": 0,
+    "raw_identities_linked": 2,
+    "raw_price_delta": 0,
+    "target_base_eligibility_changes": 252,
+    "target_v7_base_eligible_rows": 1068,
+    "target_v7_development_eligible_rows": 1068,
+    "target_v7_quality_eligible_rows": 1068,
+    "turnover_rank_rows": 1498659,
+    "v6_target_rows_ineligible_before_repair": 252,
+    "v7_target_eligibility_rows": 1068
+  }
+}

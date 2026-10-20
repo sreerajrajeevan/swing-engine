@@ -19,7 +19,11 @@ public record PaperPerformanceReport(List<Row> rows) {
                 .append(" fills=").append(r.fills()).append(" completed=").append(r.completedTrades())
                 .append(" open=").append(r.openTrades()).append(" expired=").append(r.expiredEntries())
                 .append(" W/L/BE=").append(r.wins()).append('/').append(r.losses()).append('/').append(r.breakeven())
-                .append(" expectancyR=").append(r.expectancyR()).append(" profitFactor=").append(r.profitFactor())
+                .append(" winRate=").append(r.winRate()).append(" expectancyR=").append(r.expectancyR())
+                .append(" avgWinR=").append(r.averageWinR()).append(" avgLossR=").append(r.averageLossR())
+                .append(" profitFactor=").append(r.profitFactor())
+                .append(" stop/target/timeout=").append(r.stopRate()).append('/').append(r.targetRate())
+                .append('/').append(r.timeoutRate()).append(" avgHolding=").append(r.averageHolding())
                 .append(" symbols=").append(r.distinctSymbols()).append(" sample=").append(r.sampleStatus()).append('\n');
         return out.toString().strip();
     }

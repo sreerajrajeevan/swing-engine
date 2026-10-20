@@ -1,1 +1,2 @@
 *.csv text eol=lf
+/backend/tools/research-calendar/nse-research-sessions-2015-2022-v1.csv -text -eol whitespace=cr-at-eol

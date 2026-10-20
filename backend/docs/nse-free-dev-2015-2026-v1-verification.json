@@ -1,0 +1,9 @@
+{
+  "dataset_version": "NSE-FREE-DEV-2015-2026-V1",
+  "fingerprint": "ea6a3cbf3bd404a92c06e812d91c744437ab1c3cd378ce904868c7bd50b75a1f",
+  "rerun_rows_added": 0,
+  "idempotent_skip": true,
+  "protected_and_official_fingerprints_unchanged": true,
+  "first_eligible_session": "2016-01-07",
+  "focused_tests": 17
+}

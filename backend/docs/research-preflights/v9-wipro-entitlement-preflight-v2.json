@@ -1,0 +1,485 @@
+{
+  "boundary_diagnostics": {
+    "boundarySession": "2019-03-05",
+    "primary": {
+      "cash": "598193.97649420000000000000",
+      "completedTrades": 486,
+      "equitySeriesThroughLastProcessedSessionSha256": "7546603127f2a745dbc1c3cc6cbd96748dd0c1542cdf57fdf44c71d615c336df",
+      "fills": 496,
+      "lastProcessedSession": "2019-03-05",
+      "openPositionCount": 10,
+      "portfolioEquity": "1200298.32649420000000000000",
+      "positions": [
+        {
+          "ISIN": "INE451L01014",
+          "canonicalSecurityId": "094b5f45-64b3-4f30-b77f-d91af55e4868",
+          "entryCostBasis": "75254.4084000000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "133.6668000000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5892.8084000000000000",
+          "quantity": 563,
+          "rawSecurityId": "094b5f45-64b3-4f30-b77f-d91af55e4868",
+          "stopPrice": "123.200000000000",
+          "symbol": "MAHASTEEL"
+        },
+        {
+          "ISIN": "INE729D01010",
+          "canonicalSecurityId": "4bbf7880-b36b-40eb-bdce-581e4845f4a6",
+          "entryCostBasis": "72464.6142000000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "194.7973500000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5895.2142000000000000",
+          "quantity": 372,
+          "rawSecurityId": "4bbf7880-b36b-40eb-bdce-581e4845f4a6",
+          "stopPrice": "178.950000000000",
+          "symbol": "KILITCH"
+        },
+        {
+          "ISIN": "INE056I01017",
+          "canonicalSecurityId": "524f4f3a-364d-413c-acf5-c62d33de4a2a",
+          "entryCostBasis": "15626.5593750000000000",
+          "entryDate": "2019-03-05",
+          "entryPrice": "36.7683750000000000",
+          "holdingSessionCount": 1,
+          "initialRiskAmount": "5957.8093750000000000",
+          "quantity": 425,
+          "rawSecurityId": "524f4f3a-364d-413c-acf5-c62d33de4a2a",
+          "stopPrice": "22.750000000000",
+          "symbol": "REFEX"
+        },
+        {
+          "ISIN": "INE075A01022",
+          "canonicalSecurityId": "5c3640ca-0a1e-4243-a0ae-ee6f50c88d6e",
+          "entryCostBasis": "113535.1392000000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "380.9904000000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5897.5392000000000000",
+          "quantity": 298,
+          "rawSecurityId": "5c3640ca-0a1e-4243-a0ae-ee6f50c88d6e",
+          "stopPrice": "361.200000000000",
+          "symbol": "WIPRO"
+        },
+        {
+          "ISIN": "INE497B01018",
+          "canonicalSecurityId": "854c8ace-de7b-4304-b3c9-4b2df37f2032",
+          "entryCostBasis": "32259.3216000000000000",
+          "entryDate": "2019-03-05",
+          "entryPrice": "366.5832000000000000",
+          "holdingSessionCount": 1,
+          "initialRiskAmount": "5934.1216000000000000",
+          "quantity": 88,
+          "rawSecurityId": "854c8ace-de7b-4304-b3c9-4b2df37f2032",
+          "stopPrice": "299.150000000000",
+          "symbol": "SEAMECLTD"
+        },
+        {
+          "ISIN": "INE669C01036",
+          "canonicalSecurityId": "9cf7ef49-fec9-4ebd-bfcd-10c4096f41c5",
+          "entryCostBasis": "91367.6610000000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "830.6151000000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5870.1610000000000000",
+          "quantity": 110,
+          "rawSecurityId": "9cf7ef49-fec9-4ebd-bfcd-10c4096f41c5",
+          "stopPrice": "777.250000000000",
+          "symbol": "TECHM"
+        },
+        {
+          "ISIN": "INE074A01025",
+          "canonicalSecurityId": "9e8fc593-c657-4890-81e0-3cdc4bbad4f8",
+          "entryCostBasis": "68102.0340000000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "143.0715000000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5888.8340000000000000",
+          "quantity": 476,
+          "rawSecurityId": "9e8fc593-c657-4890-81e0-3cdc4bbad4f8",
+          "stopPrice": "130.700000000000",
+          "symbol": "PRAJIND"
+        },
+        {
+          "ISIN": "INE068L01016",
+          "canonicalSecurityId": "a139869f-0aeb-4d06-93ff-f17c71891f57",
+          "entryCostBasis": "21380.2848000000000000",
+          "entryDate": "2019-02-18",
+          "entryPrice": "190.8954000000000000",
+          "holdingSessionCount": 11,
+          "initialRiskAmount": "5896.2848000000000000",
+          "quantity": 112,
+          "rawSecurityId": "a139869f-0aeb-4d06-93ff-f17c71891f57",
+          "stopPrice": "138.250000000000",
+          "symbol": "CANTABIL"
+        },
+        {
+          "ISIN": "INE974X01010",
+          "canonicalSecurityId": "a48127fd-6de5-4291-9472-49eaea2ad347",
+          "entryCostBasis": "65180.5740000000000000",
+          "entryDate": "2019-03-05",
+          "entryPrice": "366.1830000000000000",
+          "holdingSessionCount": 1,
+          "initialRiskAmount": "5933.2740000000000000",
+          "quantity": 178,
+          "rawSecurityId": "a48127fd-6de5-4291-9472-49eaea2ad347",
+          "stopPrice": "332.850000000000",
+          "symbol": "TIINDIA"
+        },
+        {
+          "ISIN": "INE871H01011",
+          "canonicalSecurityId": "fc4e0de4-c0ca-407c-a52f-d7b301c0074e",
+          "entryCostBasis": "26797.0918500000000000",
+          "entryDate": "2019-03-05",
+          "entryPrice": "122.3611500000000000",
+          "holdingSessionCount": 1,
+          "initialRiskAmount": "5948.2918500000000000",
+          "quantity": 219,
+          "rawSecurityId": "fc4e0de4-c0ca-407c-a52f-d7b301c0074e",
+          "stopPrice": "95.200000000000",
+          "symbol": "GSS"
+        }
+      ],
+      "rankingWeeks": 166,
+      "realizedPnL": "180743.63260762500000000000",
+      "signals": 16927,
+      "tradeListThroughLastProcessedSessionSha256": "383dfa1b4f615d21c0b957a1b8781b9169964a1518466637782fd828549c5313"
+    },
+    "rankingWeeks": 166,
+    "stress10bpPerSide": {
+      "cash": "564756.77093590000000000000",
+      "completedTrades": 486,
+      "equitySeriesThroughLastProcessedSessionSha256": "fe226910971ab1abb11959ac71f0deaee44b0ee044399cd53710eedefe120485",
+      "fills": 496,
+      "lastProcessedSession": "2019-03-05",
+      "openPositionCount": 10,
+      "portfolioEquity": "1133357.12093590000000000000",
+      "positions": [
+        {
+          "ISIN": "INE451L01014",
+          "canonicalSecurityId": "094b5f45-64b3-4f30-b77f-d91af55e4868",
+          "entryCostBasis": "71110.7376000000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "133.6668000000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5568.3376000000000000",
+          "quantity": 532,
+          "rawSecurityId": "094b5f45-64b3-4f30-b77f-d91af55e4868",
+          "stopPrice": "123.200000000000",
+          "symbol": "MAHASTEEL"
+        },
+        {
+          "ISIN": "INE729D01010",
+          "canonicalSecurityId": "4bbf7880-b36b-40eb-bdce-581e4845f4a6",
+          "entryCostBasis": "68373.8698500000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "194.7973500000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5562.4198500000000000",
+          "quantity": 351,
+          "rawSecurityId": "4bbf7880-b36b-40eb-bdce-581e4845f4a6",
+          "stopPrice": "178.950000000000",
+          "symbol": "KILITCH"
+        },
+        {
+          "ISIN": "INE056I01017",
+          "canonicalSecurityId": "524f4f3a-364d-413c-acf5-c62d33de4a2a",
+          "entryCostBasis": "14744.1183750000000000",
+          "entryDate": "2019-03-05",
+          "entryPrice": "36.7683750000000000",
+          "holdingSessionCount": 1,
+          "initialRiskAmount": "5621.3683750000000000",
+          "quantity": 401,
+          "rawSecurityId": "524f4f3a-364d-413c-acf5-c62d33de4a2a",
+          "stopPrice": "22.750000000000",
+          "symbol": "REFEX"
+        },
+        {
+          "ISIN": "INE075A01022",
+          "canonicalSecurityId": "5c3640ca-0a1e-4243-a0ae-ee6f50c88d6e",
+          "entryCostBasis": "107058.3024000000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "380.9904000000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5561.1024000000000000",
+          "quantity": 281,
+          "rawSecurityId": "5c3640ca-0a1e-4243-a0ae-ee6f50c88d6e",
+          "stopPrice": "361.200000000000",
+          "symbol": "WIPRO"
+        },
+        {
+          "ISIN": "INE497B01018",
+          "canonicalSecurityId": "854c8ace-de7b-4304-b3c9-4b2df37f2032",
+          "entryCostBasis": "30426.4056000000000000",
+          "entryDate": "2019-03-05",
+          "entryPrice": "366.5832000000000000",
+          "holdingSessionCount": 1,
+          "initialRiskAmount": "5596.9556000000000000",
+          "quantity": 83,
+          "rawSecurityId": "854c8ace-de7b-4304-b3c9-4b2df37f2032",
+          "stopPrice": "299.150000000000",
+          "symbol": "SEAMECLTD"
+        },
+        {
+          "ISIN": "INE669C01036",
+          "canonicalSecurityId": "9cf7ef49-fec9-4ebd-bfcd-10c4096f41c5",
+          "entryCostBasis": "86383.9704000000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "830.6151000000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5549.9704000000000000",
+          "quantity": 104,
+          "rawSecurityId": "9cf7ef49-fec9-4ebd-bfcd-10c4096f41c5",
+          "stopPrice": "777.250000000000",
+          "symbol": "TECHM"
+        },
+        {
+          "ISIN": "INE074A01025",
+          "canonicalSecurityId": "9e8fc593-c657-4890-81e0-3cdc4bbad4f8",
+          "entryCostBasis": "64382.1750000000000000",
+          "entryDate": "2019-02-25",
+          "entryPrice": "143.0715000000000000",
+          "holdingSessionCount": 6,
+          "initialRiskAmount": "5567.1750000000000000",
+          "quantity": 450,
+          "rawSecurityId": "9e8fc593-c657-4890-81e0-3cdc4bbad4f8",
+          "stopPrice": "130.700000000000",
+          "symbol": "PRAJIND"
+        },
+        {
+          "ISIN": "INE068L01016",
+          "canonicalSecurityId": "a139869f-0aeb-4d06-93ff-f17c71891f57",
+          "entryCostBasis": "20234.9124000000000000",
+          "entryDate": "2019-02-18",
+          "entryPrice": "190.8954000000000000",
+          "holdingSessionCount": 11,
+          "initialRiskAmount": "5580.4124000000000000",
+          "quantity": 106,
+          "rawSecurityId": "a139869f-0aeb-4d06-93ff-f17c71891f57",
+          "stopPrice": "138.250000000000",
+          "symbol": "CANTABIL"
+        },
+        {
+          "ISIN": "INE974X01010",
+          "canonicalSecurityId": "a48127fd-6de5-4291-9472-49eaea2ad347",
+          "entryCostBasis": "61518.7440000000000000",
+          "entryDate": "2019-03-05",
+          "entryPrice": "366.1830000000000000",
+          "holdingSessionCount": 1,
+          "initialRiskAmount": "5599.9440000000000000",
+          "quantity": 168,
+          "rawSecurityId": "a48127fd-6de5-4291-9472-49eaea2ad347",
+          "stopPrice": "332.850000000000",
+          "symbol": "TIINDIA"
+        },
+        {
+          "ISIN": "INE871H01011",
+          "canonicalSecurityId": "fc4e0de4-c0ca-407c-a52f-d7b301c0074e",
+          "entryCostBasis": "25328.7580500000000000",
+          "entryDate": "2019-03-05",
+          "entryPrice": "122.3611500000000000",
+          "holdingSessionCount": 1,
+          "initialRiskAmount": "5622.3580500000000000",
+          "quantity": 207,
+          "rawSecurityId": "fc4e0de4-c0ca-407c-a52f-d7b301c0074e",
+          "stopPrice": "95.200000000000",
+          "symbol": "GSS"
+        }
+      ],
+      "rankingWeeks": 166,
+      "realizedPnL": "115417.88859825000000000000",
+      "signals": 16927,
+      "tradeListThroughLastProcessedSessionSha256": "4e5c734e3b4b544ec4e381a9292ce5dc4582cc7be1ddea51af2ef311d596d713"
+    },
+    "wiproActionAppliedBeforeBoundary": false
+  },
+  "dataset_fingerprint": "0241a110d87d4ad5d3bb667cd0fae3c1b927af0d53d68ab4cce87626318f7ef9",
+  "execution_versions": {
+    "corporate_action_evidence": "CORPORATE_ACTION_EVIDENCE_V2",
+    "elective_corporate_action": "ELECTIVE_CORPORATE_ACTION_POLICY_V1",
+    "execution_accounting": "MECHANICAL_ENTITLEMENT_V1",
+    "identity_continuity": "SECURITY_CONTINUITY_EVIDENCE_V1"
+  },
+  "notice": "THIS IS A DIAGNOSTIC STATE RECONSTRUCTION, NOT A BACKTEST OR RESEARCH RESULT.",
+  "runtime": {
+    "database_distribution_version": "2.9.12",
+    "database_driver_available": true,
+    "database_driver_version": "2.9.12 (dt dec pq3 ext lo64)",
+    "python_version": "3.9.6 (default, Nov 11 2024, 03:15:38) \n[Clang 16.0.0 (clang-1600.0.26.6)]",
+    "reader_initialization": "PASS",
+    "required_database_driver": "psycopg2-binary==2.9.12",
+    "sys_executable": "/Library/Developer/CommandLineTools/usr/bin/python3"
+  },
+  "source_verification": {
+    "files": [
+      {
+        "path": "backend/tools/CrossSectionalRelativeStrengthV1V9Runner.py",
+        "sha256": "47731fc58f09e8497b02b015290b0c1e905bd740460ffef720921da301b1cafb"
+      },
+      {
+        "path": "backend/tools/CrossSectionalRelativeStrengthV1V9Adapter.py",
+        "sha256": "253a513dfce4594428f2e17c40d140c633e2006102a35a6ffddd3d5eab85cd73"
+      },
+      {
+        "path": "backend/tools/DevelopmentSeverityV9Reader.py",
+        "sha256": "7191b82e58dc2246be60e4a2f619fe72ccdcf3fc43e702b83e5dbb56a4dab8b9"
+      },
+      {
+        "path": "backend/tools/CrossSectionalRelativeStrengthV1.py",
+        "sha256": "84b8ea4143048c47d8a2306641cd6bf16428e881cf195707aa6a33bd73e453aa"
+      },
+      {
+        "path": "backend/tools/CrossSectionalRelativeStrengthV1V8Adapter.py",
+        "sha256": "e530a9302c4504d763cc64d3a7e999aaaa4fe46d5ac27659388b3b6e323511fc"
+      },
+      {
+        "path": "backend/tools/DevelopmentSeverityV6Adapter.py",
+        "sha256": "9fc48071adcb725d5350210049b7eff17cbe92748bfab6d3aafdea039d92de6c"
+      },
+      {
+        "path": "backend/tools/DevelopmentSeverityReader.py",
+        "sha256": "267c0e85b2da6c34552598905f0647f711454778b8344bcec07b75b1d47799fc"
+      },
+      {
+        "path": "backend/tools/DevelopmentShield.py",
+        "sha256": "2f6715cbd41dec7d77de4ee096e015e624490916e708ddf744e773177edffe5c"
+      },
+      {
+        "path": "backend/tools/DevelopmentUniverse.py",
+        "sha256": "ab486738cf029180dca1ab10351e8385a8140ba82b46df9699de9e2004e6a367"
+      },
+      {
+        "path": "backend/tools/NsedataSeedImport.py",
+        "sha256": "b6a5c34c6114a6a925ce14492fa206051e7cb8c2c956818af0a80c3f3decf1fb"
+      },
+      {
+        "path": "backend/tools/MechanicalEntitlementV1.py",
+        "sha256": "8a5dd0631565b615900246d07e8c68b38647a944c7291a574fd2cfbeaf788c17"
+      },
+      {
+        "path": "backend/tools/CorporateActionEvidencePolicyV2.py",
+        "sha256": "54b24073dfbc899a8fc17e3f6a65676ed924b7c437015687194da068a6beecf5"
+      },
+      {
+        "path": "backend/tools/SecurityContinuityEvidenceV1.py",
+        "sha256": "c153542820c25dc39e26ecd5e0874d908c2e1ed4502ef31131899474153fd91f"
+      },
+      {
+        "path": "backend/tools/ElectiveCorporateActionPolicyV1.py",
+        "sha256": "47b96d936f25bbbc98ee8ccb5609217ffaa14d73af56985ae08805d5ef74d047"
+      },
+      {
+        "path": "backend/docs/cross-sectional-relative-strength-v1-protocol.json",
+        "sha256": "92c9fb979448484dd7f91f80fdf457a41b38789728854d35f300c2d74980d754"
+      },
+      {
+        "path": "backend/docs/security-continuity-evidence-policy-v1.json",
+        "sha256": "23de69c9a381a97ccf765ba9b7b3369c8d127143525421eb10d265f895a89abb"
+      },
+      {
+        "path": "backend/docs/elective-corporate-action-policy-v1.json",
+        "sha256": "91f996cd2b1df52f84e254b1383e6a17e3cca92e9635f29af6eb9d25e191f3a5"
+      },
+      {
+        "path": "backend/tools/nsedata-seed-requirements.txt",
+        "sha256": "ab15d059ddacd1a83fffce6b8a93f82e74d37c6d6283b5e311979ad6871972ed"
+      },
+      {
+        "path": "backend/tools/research-calendar/manifest.json",
+        "sha256": "f2f1222c5f843b2ce7b862823b281b29a9dc7c8e82fc5cf578bf866d3137b735"
+      },
+      {
+        "path": "backend/tools/research-calendar/nse-research-sessions-2015-2022-v1.csv",
+        "sha256": "b9943eceb456ffeb48b83ed4999d0bfaad3d7f96cb64e99f2bb4b4e8a64fd6c8"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/CMTR28337.pdf",
+        "sha256": "5733cf3b16cf5cf05879fb28777d0fbf6636c44c8dd204c8fe2f02ef9bb722c4"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/CMTR31297.pdf",
+        "sha256": "bf33e9aade8773908fc5d6de105cc731e93bf063cd1564a82fe1998c5aaf6432"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/CMTR33746.pdf",
+        "sha256": "2fd7ee17432434df26154bbdb9de549d3e4a7acd4cf567843513457e9c98fbce"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/CMTR36475.pdf",
+        "sha256": "d80ac64d32806f9ada629bc96ba91c6d85546dfde405f4468bbfcb194fdb22fb"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/CMTR39612.pdf",
+        "sha256": "3fe8f7356085b75a14efec16e765216d09b99be6f00ff2305d813a864394ab88"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/CMTR42877.pdf",
+        "sha256": "635535e35ddc37e79b188d9f21409210cfdef00f44cde1cb980c4f64ed005eaf"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/CMTR46623.pdf",
+        "sha256": "3c922e234ad2cbe8320cc34507e281477e0ce273ba9ee39d73da2a49d5629add"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/FAOP40537.pdf",
+        "sha256": "280cb6d14799a9b969eae446d5d7582ca785fc7679551d19ce3da7b28c49d3bc"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/MSD42319.pdf",
+        "sha256": "bc49d7698fefa2b9ed3a5fbb2477dd74e5ed04dc69cec3ff5e9aca074fcc1b8a"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/cm28FEB2015bhav.csv.zip",
+        "sha256": "17741347f64e1ec11d188da503f5aa8ee48ebd45661b383e560f68519f08fb55"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/cm01FEB2020bhav.csv.zip",
+        "sha256": "ebed0938cc885e7f450c19d751fc70dcb8f905384fc96617bec889b9004ffd90"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/cm27OCT2019bhav.csv.zip",
+        "sha256": "b881a41ca300bb9c91d3e532e85cfa6e4f0b79b52840bfee5b921f19e6b38481"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/cm14NOV2020bhav.csv.zip",
+        "sha256": "652f8a54ba1481baa92032062aec5d3aa00a9db9e919001fec624d69771f1610"
+      },
+      {
+        "path": "backend/tools/research-calendar/evidence/CMTR40536.pdf",
+        "sha256": "0ffd5d5c6f2e967947b0fafc45f285c2eff70abbde138b06e35d4ac8169ebc65"
+      },
+      {
+        "path": "backend/src/main/resources/market-data/nse-equity-sessions-2022-2026.csv",
+        "sha256": "40d3b6847ad32aafd37b80be0f05b4a5098d24ce453df00443e5cc053055d1f8"
+      },
+      {
+        "path": ".gitattributes",
+        "sha256": "2579c32bcd50df8ca8f02f48e5e24c7fcba851f7dd88a452f3c29f2d7468cb14"
+      },
+      {
+        "path": "backend/tools/tests/test_v9_execution_adapter.py",
+        "sha256": "601f8f7b5e45b02c00a095c299ed8ff5f39ee65b32f67bd5f75859f4a4490800"
+      },
+      {
+        "path": "backend/docs/research-source-freezes/v8-v9-execution-adapter-diff.json",
+        "sha256": "40ae378a8d0b5db73b3bea4db85e1a063742504b1d4c01573f173c83b23c2035"
+      }
+    ],
+    "frozen_input_count": 38,
+    "manifest_commit_changed_only_manifest": true,
+    "source_freeze_commit": "4caef38147d82db9508e677b1b391b1163a7a7cf",
+    "source_manifest_commit": "18265890704410caa7f0e7c3f8d1ee4ca1ec4b36"
+  },
+  "stopBeforeSession": "2019-03-06",
+  "strategy_fingerprint": "298e702ac792c743375813c636e877bbcb5b0d49d4821617597d44b622060e0d",
+  "wipro_entitlement_preflight": {
+    "ISIN": "INE075A01022",
+    "classification": "UNSUPPORTED_FRACTIONAL_CORPORATE_ACTION",
+    "exact_entitlement": "1192/3",
+    "old_quantity": 298,
+    "price_factor": "3/4",
+    "share_multiplier": "4/3",
+    "symbol": "WIPRO"
+  }
+}

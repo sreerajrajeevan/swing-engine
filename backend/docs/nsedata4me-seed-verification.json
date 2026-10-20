@@ -1,0 +1,20 @@
+{
+  "snapshot_id": "798b33de-3793-4020-bd1a-48692eabd656",
+  "rerun_counts": {
+    "official_exact_matches": 9315,
+    "official_missing_rows": 0,
+    "source_rows": 5830574
+  },
+  "rerun_import": {
+    "artifacts_added": 0,
+    "idempotent_skip": true,
+    "identities_created": 0,
+    "price_rows_added": 0,
+    "snapshot_id": "798b33de-3793-4020-bd1a-48692eabd656"
+  },
+  "preservation_fingerprints_equal": true,
+  "original_anchor_exact_matches": 13568,
+  "original_anchor_mismatches": 0,
+  "original_anchor_missing_rows": 0,
+  "operational_note": "Three PR archives formerly in Downloads disappeared after initial validated import. Rerun used all remaining local official anchors; original hashes/results remain in original manifest/report."
+}

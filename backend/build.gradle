@@ -112,6 +112,17 @@ tasks.register('auditNseCalendar', JavaExec) {
     args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath]
 }
 
+// Explicit bounded append-only prefix backfill; never starts paper trading or the scheduler.
+tasks.register('backfillHistoricalPrefix', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    group = 'verification'
+    description = 'Append verified Angel ONE_DAY rows for 2024-01-01..2024-07-09 and rebuild affected indicators'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/HistoricalPrefixBackfill.java').absolutePath
+    args = [project.findProperty('historicalMode') ?: 'all']
+}
+
 // Locked chronological diagnostics: detailed TRAIN data, counts-only VALIDATION/HOLDOUT.
 tasks.register('diagnoseStrategyTrain', JavaExec) {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
@@ -164,4 +175,356 @@ tasks.register('breakoutV3Research', JavaExec) {
     mainClass = file('tools/BreakoutV3Research.java').absolutePath
     args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath,
             project.findProperty('v3Phase') ?: 'development']
+}
+
+// New clean-history Breakout V4 research. Development is the only initial mode.
+tasks.register('breakoutV4Development', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/BreakoutV4Development.java').absolutePath
+    args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath]
+}
+
+// Compile the development-only source-file runner during check without connecting to the database.
+tasks.register('compileBreakoutV4Tool', JavaCompile) {
+    dependsOn classes
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = file('tools/BreakoutV4Development.java')
+    classpath = sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/v4-tool')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.named('check') { dependsOn 'compileBreakoutV4Tool' }
+
+// Staged append-only 2023 extension; sealed periods and paper tables are hash-checked.
+tasks.register('extendHistorical2023', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/Historical2023Extension.java').absolutePath
+    doFirst {
+        if (!project.hasProperty('extensionPhase')) throw new GradleException('Explicit -PextensionPhase required')
+        args = [project.property('extensionPhase')]
+    }
+}
+
+// Compile historical tools during check; never contact the broker/database from check.
+tasks.register('compileHistorical2023Tools', JavaCompile) {
+    dependsOn classes
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = files('tools/Historical2023Extension.java', 'tools/Historical2023Coverage.java')
+    classpath = sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/historical-2023-tools')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.named('check') { dependsOn 'compileHistorical2023Tools' }
+
+// Read-only snapshot/provenance audit; no strategy or paper execution.
+tasks.register('freezeResearchDataset', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/FreezeResearchDataset.java').absolutePath
+}
+tasks.register('compileResearchFreezeTool', JavaCompile) {
+    dependsOn classes
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = file('tools/FreezeResearchDataset.java')
+    classpath = sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/research-freeze-tool')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.named('check') { dependsOn 'compileResearchFreezeTool' }
+
+tasks.register('verifyResearchDataset', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/VerifyResearchDataset.java').absolutePath
+    doFirst {
+        if (!project.hasProperty('datasetSha')) throw new GradleException('Explicit pinned -PdatasetSha required')
+        args = [project.property('datasetSha')]
+    }
+}
+tasks.named('compileResearchFreezeTool') { source file('tools/VerifyResearchDataset.java') }
+
+// Snapshot-only V5 research: no database configuration or Spring startup.
+tasks.register('compileBreakoutV5Tool', JavaCompile) {
+    dependsOn classes
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = files('tools/BreakoutV5Research.java', 'tools/BreakoutV4Development.java')
+    classpath = sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/v5-tool')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.register('breakoutV5Research', JavaExec) {
+    dependsOn 'compileBreakoutV5Tool'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    classpath = files(layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    mainClass = 'BreakoutV5Research'
+    args = [project.findProperty('v5Phase') ?: 'diagnose']
+}
+tasks.named('check') { dependsOn 'compileBreakoutV5Tool' }
+
+// Staged append-only official NSE 2022 extension. Strategy and paper services are disabled.
+tasks.register('extendHistorical2022', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/Historical2022Extension.java').absolutePath
+    doFirst {
+        if (!project.hasProperty('extensionPhase')) throw new GradleException('Explicit -PextensionPhase required')
+        args = [project.property('extensionPhase')]
+    }
+}
+tasks.register('compileHistorical2022Tools', JavaCompile) {
+    dependsOn classes
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = files('tools/Historical2022Extension.java', 'tools/Historical2022Coverage.java', 'tools/RestoreV1IndicatorsAfter2022.java')
+    classpath = sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/historical-2022-tools')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.named('check') { dependsOn 'compileHistorical2022Tools' }
+tasks.register('auditHistorical2022', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/Historical2022Coverage.java').absolutePath
+}
+tasks.register('freezeResearchDataset2022', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn 'compileHistorical2022Tools'
+    classpath = files(layout.buildDirectory.dir('classes/historical-2022-tools')) + sourceSets.main.runtimeClasspath
+    mainClass = 'FreezeResearchDataset2022'
+}
+tasks.named('compileHistorical2022Tools') { source file('tools/FreezeResearchDataset2022.java'); source file('tools/FreezeResearchDataset.java') }
+tasks.register('restoreV1IndicatorsAfter2022', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    dependsOn 'compileHistorical2022Tools'
+    classpath = files(layout.buildDirectory.dir('classes/historical-2022-tools')) + sourceSets.main.runtimeClasspath
+    mainClass = 'RestoreV1IndicatorsAfter2022'
+}
+sourceSets.test.compileClasspath += files(layout.buildDirectory.dir('classes/v5-tool'))
+sourceSets.test.runtimeClasspath += files(layout.buildDirectory.dir('classes/v5-tool'))
+sourceSets.test.compileClasspath += files(layout.buildDirectory.dir('classes/historical-2022-tools'))
+sourceSets.test.runtimeClasspath += files(layout.buildDirectory.dir('classes/historical-2022-tools'))
+tasks.named('compileTestJava') { dependsOn 'compileBreakoutV5Tool', 'compileHistorical2022Tools' }
+
+// One-use, snapshot-only 2023 confirmation. It has no database or Spring startup path.
+tasks.register('compileBreakoutV5Confirmation2023Tool', JavaCompile) {
+    dependsOn 'compileBreakoutV5Tool'
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = file('tools/BreakoutV5Confirmation2023.java')
+    classpath = files(layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/v5-confirmation-2023-tool')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.register('breakoutV5Confirmation2023', JavaExec) {
+    dependsOn 'compileBreakoutV5Confirmation2023Tool'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    classpath = files(layout.buildDirectory.dir('classes/v5-confirmation-2023-tool'),
+            layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    mainClass = 'BreakoutV5Confirmation2023'
+}
+tasks.named('check') { dependsOn 'compileBreakoutV5Confirmation2023Tool' }
+
+// Explicit one-use DEV-B confirmation; original selection history and gates remain immutable.
+tasks.register('compileBreakoutV5DevBConfirmationTool', JavaCompile) {
+    dependsOn 'compileBreakoutV5Confirmation2023Tool'
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = file('tools/BreakoutV5DevBConfirmation.java')
+    classpath = files(layout.buildDirectory.dir('classes/v5-confirmation-2023-tool'),
+            layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/v5-dev-b-confirmation-tool')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.register('breakoutV5DevBConfirmation', JavaExec) {
+    dependsOn 'compileBreakoutV5DevBConfirmationTool'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    classpath = files(layout.buildDirectory.dir('classes/v5-dev-b-confirmation-tool'),
+            layout.buildDirectory.dir('classes/v5-confirmation-2023-tool'),
+            layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    mainClass = 'BreakoutV5DevBConfirmation'
+}
+tasks.named('check') { dependsOn 'compileBreakoutV5DevBConfirmationTool' }
+
+// Two-phase snapshot-only research for the separate TREND_PULLBACK_V1 family.
+tasks.register('compileTrendPullbackV1Tool', JavaCompile) {
+    dependsOn 'compileBreakoutV5DevBConfirmationTool'
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = file('tools/TrendPullbackV1Research.java')
+    classpath = files(layout.buildDirectory.dir('classes/v5-dev-b-confirmation-tool'),
+            layout.buildDirectory.dir('classes/v5-confirmation-2023-tool'),
+            layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/trend-pullback-v1-tool')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.register('trendPullbackV1Research', JavaExec) {
+    dependsOn 'compileTrendPullbackV1Tool'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    classpath = files(layout.buildDirectory.dir('classes/trend-pullback-v1-tool'),
+            layout.buildDirectory.dir('classes/v5-dev-b-confirmation-tool'),
+            layout.buildDirectory.dir('classes/v5-confirmation-2023-tool'),
+            layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    mainClass = 'TrendPullbackV1Research'
+    doFirst {
+        if (!project.hasProperty('trendPullbackPhase')) throw new GradleException('Explicit -PtrendPullbackPhase=design|confirm required')
+        args = [project.property('trendPullbackPhase')]
+    }
+}
+tasks.named('check') { dependsOn 'compileTrendPullbackV1Tool' }
+
+// Two-phase snapshot-only research for MOMENTUM_CONTINUATION_V1.
+tasks.register('compileMomentumContinuationV1Tool', JavaCompile) {
+    dependsOn 'compileTrendPullbackV1Tool'
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = file('tools/MomentumContinuationV1Research.java')
+    classpath = files(layout.buildDirectory.dir('classes/trend-pullback-v1-tool'),
+            layout.buildDirectory.dir('classes/v5-dev-b-confirmation-tool'),
+            layout.buildDirectory.dir('classes/v5-confirmation-2023-tool'),
+            layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/momentum-continuation-v1-tool')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.register('momentumContinuationV1Research', JavaExec) {
+    dependsOn 'compileMomentumContinuationV1Tool'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    classpath = files(layout.buildDirectory.dir('classes/momentum-continuation-v1-tool'),
+            layout.buildDirectory.dir('classes/trend-pullback-v1-tool'),
+            layout.buildDirectory.dir('classes/v5-dev-b-confirmation-tool'),
+            layout.buildDirectory.dir('classes/v5-confirmation-2023-tool'),
+            layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    mainClass = 'MomentumContinuationV1Research'
+    doFirst {
+        if (!project.hasProperty('momentumContinuationPhase')) throw new GradleException('Explicit -PmomentumContinuationPhase=design|confirm required')
+        args = [project.property('momentumContinuationPhase')]
+    }
+}
+tasks.named('check') { dependsOn 'compileMomentumContinuationV1Tool' }
+
+// Two-phase snapshot-only research for MEAN_REVERSION_V1.
+tasks.register('compileMeanReversionV1Tool', JavaCompile) {
+    dependsOn 'compileMomentumContinuationV1Tool'
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+    source = file('tools/MeanReversionV1Research.java')
+    classpath = files(layout.buildDirectory.dir('classes/momentum-continuation-v1-tool'),
+            layout.buildDirectory.dir('classes/trend-pullback-v1-tool'),
+            layout.buildDirectory.dir('classes/v5-dev-b-confirmation-tool'),
+            layout.buildDirectory.dir('classes/v5-confirmation-2023-tool'),
+            layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/mean-reversion-v1-tool')
+    options.compilerArgs += ['-proc:none']
+}
+tasks.register('meanReversionV1Research', JavaExec) {
+    dependsOn 'compileMeanReversionV1Tool'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = '768m'
+    classpath = files(layout.buildDirectory.dir('classes/mean-reversion-v1-tool'),
+            layout.buildDirectory.dir('classes/momentum-continuation-v1-tool'),
+            layout.buildDirectory.dir('classes/trend-pullback-v1-tool'),
+            layout.buildDirectory.dir('classes/v5-dev-b-confirmation-tool'),
+            layout.buildDirectory.dir('classes/v5-confirmation-2023-tool'),
+            layout.buildDirectory.dir('classes/v5-tool')) + sourceSets.main.runtimeClasspath
+    mainClass = 'MeanReversionV1Research'
+    doFirst {
+        if (!project.hasProperty('meanReversionPhase')) throw new GradleException('Explicit -PmeanReversionPhase=design|confirm required')
+        args = [project.property('meanReversionPhase')]
+    }
+}
+tasks.named('check') { dependsOn 'compileMeanReversionV1Tool' }
+
+// Pure adapter safety tests; no database, downloads, external loader or pyarrow needed.
+tasks.register('testNsedataSeedAdapter', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_nsedata_seed.py'
+    environment 'PYTHONPYCACHEPREFIX', layout.buildDirectory.dir('python-cache').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn 'testNsedataSeedAdapter' }
+
+// Historical development universe safety tests; PostgreSQL fixture is opt-in.
+tasks.register('testDevelopmentUniverse', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_development_universe.py'
+    environment 'PYTHONPYCACHEPREFIX', layout.buildDirectory.dir('python-cache').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn 'testDevelopmentUniverse' }
+
+// Development shield and protected-reader tests; real DB checks are opt-in.
+tasks.register('testDevelopmentShield', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_development_shield.py'
+    environment 'PYTHONPYCACHEPREFIX', layout.buildDirectory.dir('python-cache').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn 'testDevelopmentShield' }
+
+// Isolated read-only official factor bridge; no application/paper startup.
+tasks.register('exportOfficialShieldFactors', JavaExec) {
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/OfficialShieldFactors.java').absolutePath
+    doFirst {
+        if (!project.hasProperty('factorOutput')) throw new GradleException('Explicit -PfactorOutput is required')
+        args = [project.findProperty('dbProperties') ?: file('src/main/resources/application.properties').absolutePath,
+                project.property('factorOutput')]
+    }
+}
+tasks.register('testDevelopmentSeverity', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_development_severity.py'
+    environment 'PYTHONPYCACHEPREFIX', layout.buildDirectory.dir('python-cache').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn 'testDevelopmentSeverity' }
+
+// Isolated shared-portfolio relative-strength safety tests; no real DB/results.
+tasks.register('testCrossSectionalRelativeStrengthV1', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_cross_sectional_relative_strength.py'
+    environment 'PYTHONPYCACHEPREFIX', layout.buildDirectory.dir('python-cache').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn 'testCrossSectionalRelativeStrengthV1' }
+
+// Mechanical corporate-action position accounting; fixture-only, no strategy replay.
+tasks.register('testMechanicalEntitlementV1', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_mechanical_entitlement_v1.py'
+    environment 'PYTHONPYCACHEPREFIX', layout.buildDirectory.dir('python-cache').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn 'testMechanicalEntitlementV1' }
+
+// Elective buyback policy and guarded V8 development-reader regressions.
+tasks.register('testElectiveCorporateActionPolicyV1', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_elective_corporate_action_policy_v1.py'
+}
+tasks.named('check') { dependsOn 'testElectiveCorporateActionPolicyV1' }
+
+// Pure, read-only V6 evidence-aware analytical adjustment adapter tests.
+tasks.register('testV6RunAdapter', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_v6_run_adapter.py'
+    environment 'PYTHONPYCACHEPREFIX', layout.buildDirectory.dir('python-cache').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn 'testV6RunAdapter' }
+
+// Versioned effective-dated security identity continuity; fixture-only, no database or strategy run.
+tasks.register('testSecurityContinuityV1', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_security_continuity_v1.py'
+    environment 'PYTHONPYCACHEPREFIX', layout.buildDirectory.dir('python-cache').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn 'testSecurityContinuityV1' }
+
+// Isolated real-file corporate-action replay; does not connect to the database.
+tasks.register('validateRelativeStrengthOfficialEvidence', JavaExec) {
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = file('tools/RelativeStrengthOfficialEvidence.java').absolutePath
+    args = [file('docs/relative-strength-v1-evidence-audit/evidence').absolutePath,
+            '2047d6f0-4601-4a43-aeac-140a34e3f713', 'INE785A01026']
 }

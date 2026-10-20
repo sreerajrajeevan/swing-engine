@@ -1,0 +1,31 @@
+{
+  "version": "FRACTIONAL_MECHANICAL_ENTITLEMENT_V1",
+  "status": "FROZEN_POLICY",
+  "scope": ["SPLIT", "REVERSE_SPLIT", "BONUS", "CONFIRMED_COMBINED_MECHANICAL"],
+  "requirements": {
+    "action_status": "CONFIRMED",
+    "identity": "resolved",
+    "ratio": "exact deterministic reciprocal rational price factor and share multiplier",
+    "timing": "apply at start of ex-date to positions carried from prior session"
+  },
+  "whole_share_entitlement": {
+    "rule": "Delegate unchanged to MECHANICAL_ENTITLEMENT_V1",
+    "quantity": "exactQuantity"
+  },
+  "fractional_entitlement": {
+    "tradable_quantity": "floor(oldQuantity * shareMultiplier)",
+    "discarded_quantity": "exactQuantity - tradableQuantity",
+    "discarded_value": "zero",
+    "cash_in_lieu": false,
+    "trustee_sale_proceeds": false,
+    "diagnostic_open_close_value": "fractionalQuantity * raw ex-date open/close; diagnostics only",
+    "price_basis": "multiply entry, stop, mark, and exact per-share bases by priceFactor",
+    "entry_cost_basis": "reduce by the zero-valued fractional portion; use tradable quantity times transformed entry basis",
+    "cash_and_realized_pnl": "unchanged by entitlement application",
+    "initial_cash_risk": "preserved exactly",
+    "holding_sessions": "preserved exactly",
+    "idempotency": "applied canonical actionId is recorded on the position"
+  },
+  "combined_actions": "Apply canonical combined factor/multiplier once; never apply components separately",
+  "unsupported": ["ambiguous", "unresolved", "non-mechanical", "non-deterministic", "invalid reciprocal factors"]
+}
