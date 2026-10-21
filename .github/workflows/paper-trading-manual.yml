@@ -59,6 +59,30 @@ jobs:
       - name: Test automation preflight rules
         run: python3 -m unittest discover -s tools/tests -p 'test_paper_preflight.py' -v
 
+      - name: Validate all bootstrap secrets before database changes
+        if: ${{ inputs.operation == 'bootstrap-operational-data' }}
+        env:
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
+        run: |
+          set -euo pipefail
+          for name in PAPER_BOOTSTRAP_DB_URL PAPER_BOOTSTRAP_DB_USERNAME PAPER_BOOTSTRAP_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET ANGEL_CLIENT_PUBLIC_IP; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error title=Missing secret::Set $name in repository Actions secrets. No database changes were made."
+              exit 1
+            fi
+          done
+          if [[ "$PAPER_BOOTSTRAP_DB_URL" != *"sslmode=require"* ]]; then
+            echo "::error title=TLS required::PAPER_BOOTSTRAP_DB_URL must include sslmode=require. No database changes were made."
+            exit 1
+          fi
+
       - name: Prepare empty cloud schema
         if: ${{ inputs.operation == 'bootstrap-operational-data' }}
         env:
