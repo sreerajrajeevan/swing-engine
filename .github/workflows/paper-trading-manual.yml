@@ -237,7 +237,7 @@ jobs:
             echo "- PAPER_TRADING step: ${PAPER_STEP_RESULT:-not run}"
             if [[ "${OPERATION}" == "verify-neon-connection" && -f "$RUNNER_TEMP/neon-connection.log" ]]; then
               echo "- Neon read-only connection result:"
-              grep -E '^(NEON_CONNECTION|database|ssl|logical_database_bytes|logical_database_mib|endpoint_host|branch_name)=' "$RUNNER_TEMP/neon-connection.log" || true
+              grep -E '^(NEON_CONNECTION|NEON_FAILURE_CATEGORY|database|ssl|logical_database_bytes|logical_database_mib|endpoint_host|branch_name)=' "$RUNNER_TEMP/neon-connection.log" || true
               echo "- Branch identity must be confirmed by matching the displayed host in Neon Console."
             elif [[ "${OPERATION}" == "manual-paper-cycle" && "${CONFIRM_PAPER_CYCLE}" != "true" ]]; then
               echo "- Paper cycle: NOT RUN (confirmation was false)."
