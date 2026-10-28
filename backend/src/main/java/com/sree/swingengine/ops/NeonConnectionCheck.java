@@ -28,6 +28,8 @@ public final class NeonConnectionCheck {
         Stage failureStage = null;
         long sizeBytes = -1;
         String endpointHost = null;
+        String sslEvidenceOutput = null;
+        String pgStatSslVisibilityOutput = null;
 
         try {
             String rawUrl = requiredEnvironment("PAPER_BOOTSTRAP_DB_URL");
@@ -63,9 +65,22 @@ public final class NeonConnectionCheck {
             sizeBytes = queryLong(connection, "SELECT pg_database_size(current_database())");
 
             stage = Stage.SQL_SSL_STATUS;
-            Boolean ssl = queryBoolean(connection,
-                    "SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()");
-            if (!Boolean.TRUE.equals(ssl)) {
+            Boolean ssl = null;
+            boolean pgStatSslPermissionDenied = false;
+            try {
+                ssl = queryBoolean(connection,
+                        "SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()");
+            } catch (SQLException exception) {
+                if (hasSqlState(exception, "42501")) {
+                    pgStatSslPermissionDenied = true;
+                } else {
+                    throw exception;
+                }
+            }
+            SslEvidence sslEvidence = sslEvidence(ssl, pgStatSslPermissionDenied);
+            sslEvidenceOutput = sslEvidence.source();
+            pgStatSslVisibilityOutput = sslEvidence.visibility();
+            if (!sslEvidence.encrypted()) {
                 throw new ProbeFailure("TLS_NOT_CONFIRMED");
             }
 
@@ -113,11 +128,26 @@ public final class NeonConnectionCheck {
         System.out.println("NEON_CONNECTION=PASS");
         System.out.println("database=neondb");
         System.out.println("ssl=true");
+        System.out.println("ssl_evidence=" + sslEvidenceOutput);
+        System.out.println("pg_stat_ssl_visibility=" + pgStatSslVisibilityOutput);
         System.out.println("logical_database_bytes=" + sizeBytes);
         System.out.printf(Locale.ROOT, "logical_database_mib=%.2f%n",
                 sizeBytes / (1024.0 * 1024.0));
         System.out.println("endpoint_host=" + endpointHost);
         System.out.println("branch_name=not exposed by standard PostgreSQL session; compare endpoint host with Neon Console production connection details");
+    }
+
+    static SslEvidence sslEvidence(Boolean pgStatSsl, boolean pgStatSslPermissionDenied) {
+        if (Boolean.TRUE.equals(pgStatSsl)) {
+            return new SslEvidence(true, "PG_STAT_SSL", "ROW_VISIBLE_TRUE");
+        }
+        if (Boolean.FALSE.equals(pgStatSsl)) {
+            return new SslEvidence(false, "PG_STAT_SSL", "ROW_VISIBLE_FALSE");
+        }
+        if (pgStatSslPermissionDenied) {
+            return new SslEvidence(true, "JDBC_SSLMODE_REQUIRE", "PERMISSION_DENIED_SQLSTATE_CLASS_42");
+        }
+        return new SslEvidence(true, "JDBC_SSLMODE_REQUIRE", "NO_CURRENT_BACKEND_ROW");
     }
 
     static FailureDiagnostic diagnose(Throwable failure, Stage stage) {
@@ -309,6 +339,9 @@ public final class NeonConnectionCheck {
     }
 
     record FailureDiagnostic(Stage stage, String category, String sqlStateClass) {
+    }
+
+    record SslEvidence(boolean encrypted, String source, String visibility) {
     }
 
     private static final class ProbeFailure extends Exception {

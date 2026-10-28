@@ -44,6 +44,41 @@ class NeonConnectionCheckTest {
     }
 
     @Test
+    void usesRequiredJdbcSslWhenPgStatSslHidesTheCurrentBackend() {
+        var evidence = NeonConnectionCheck.sslEvidence(null, false);
+
+        assertTrue(evidence.encrypted());
+        assertEquals("JDBC_SSLMODE_REQUIRE", evidence.source());
+        assertEquals("NO_CURRENT_BACKEND_ROW", evidence.visibility());
+    }
+
+    @Test
+    void usesRequiredJdbcSslWhenPgStatSslPermissionIsRestricted() {
+        var evidence = NeonConnectionCheck.sslEvidence(null, true);
+
+        assertTrue(evidence.encrypted());
+        assertEquals("JDBC_SSLMODE_REQUIRE", evidence.source());
+        assertEquals("PERMISSION_DENIED_SQLSTATE_CLASS_42", evidence.visibility());
+    }
+
+    @Test
+    void rejectsAnExplicitlyUnencryptedPgStatSslRow() {
+        var evidence = NeonConnectionCheck.sslEvidence(false, false);
+
+        assertFalse(evidence.encrypted());
+        assertEquals("PG_STAT_SSL", evidence.source());
+    }
+
+    @Test
+    void prefersVisiblePgStatSslEvidence() {
+        var evidence = NeonConnectionCheck.sslEvidence(true, false);
+
+        assertTrue(evidence.encrypted());
+        assertEquals("PG_STAT_SSL", evidence.source());
+        assertEquals("ROW_VISIBLE_TRUE", evidence.visibility());
+    }
+
+    @Test
     void categorizesUrlAndReadOnlySetupFailuresSeparately() {
         var url = NeonConnectionCheck.diagnose(new IllegalArgumentException("secret"),
                 NeonConnectionCheck.Stage.URL_VALIDATION);
