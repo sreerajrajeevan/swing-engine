@@ -528,3 +528,23 @@ tasks.register('validateRelativeStrengthOfficialEvidence', JavaExec) {
     args = [file('docs/relative-strength-v1-evidence-audit/evidence').absolutePath,
             '2047d6f0-4601-4a43-aeac-140a34e3f713', 'INE785A01026']
 }
+
+
+// Manual read-only provider probe. Runs without Spring Boot or any database connection.
+tasks.register('validateUpstoxProvider', JavaExec) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    group = 'verification'
+    description = 'Validate read-only Upstox daily OHLCV coverage for five representative NSE equities'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.sree.swingengine.market.client.upstox.UpstoxProviderValidation'
+    doFirst {
+        ['fromDate', 'toDate'].each {
+            if (!project.hasProperty(it)) throw new GradleException("Explicit -P${it}=YYYY-MM-DD is required")
+        }
+        if (!System.getenv('UPSTOX_ANALYTICS_TOKEN')) {
+            throw new GradleException('UPSTOX_ANALYTICS_TOKEN is required; no provider request was made')
+        }
+        args = [project.property('fromDate'), project.property('toDate')]
+    }
+}
