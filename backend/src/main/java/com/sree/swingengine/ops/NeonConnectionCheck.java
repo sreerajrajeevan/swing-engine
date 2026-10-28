@@ -61,8 +61,40 @@ public final class NeonConnectionCheck {
             }
         } catch (Exception exception) {
             System.err.println("NEON_CONNECTION=FAIL (connection details and credentials redacted)");
+            System.err.println("NEON_FAILURE_CATEGORY=" + failureCategory(exception));
             System.exit(1);
         }
+    }
+
+    static String failureCategory(Throwable failure) {
+        for (Throwable current = failure; current != null; current = current.getCause()) {
+            if (current instanceof SQLException sqlException) {
+                String sqlState = sqlException.getSQLState();
+                if (sqlState != null && sqlState.startsWith("28")) {
+                    return "DATABASE_AUTHENTICATION_OR_AUTHORIZATION";
+                }
+                if (sqlState != null && sqlState.startsWith("08")) {
+                    return "DATABASE_CONNECTION_OR_TLS";
+                }
+            }
+            String type = current.getClass().getSimpleName();
+            if ("UnknownHostException".equals(type)) {
+                return "DNS_RESOLUTION";
+            }
+            if ("ConnectException".equals(type)) {
+                return "NETWORK_CONNECTION";
+            }
+            if ("SocketTimeoutException".equals(type)) {
+                return "NETWORK_TIMEOUT";
+            }
+            if ("SSLException".equals(type) || "SSLHandshakeException".equals(type)) {
+                return "TLS_HANDSHAKE";
+            }
+            if (current instanceof IllegalArgumentException) {
+                return "LOCAL_CONFIGURATION";
+            }
+        }
+        return "CONNECTION_CHECK_FAILED";
     }
 
     static String validateAndSanitizeUrl(String rawUrl) {
