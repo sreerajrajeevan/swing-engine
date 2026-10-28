@@ -38,3 +38,13 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+
+// Read-only Neon smoke test. Runs a standalone JDBC probe without Spring/Hibernate startup.
+tasks.register('verifyNeonConnection', JavaExec) {
+    group = 'verification'
+    description = 'Verify SSL connectivity and logical size for configured Neon neondb'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.sree.swingengine.ops.NeonConnectionCheck'
+}
