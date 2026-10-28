@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Validate only, initialize a new cloud database, or run one prospective paper cycle
+        description: Validate, verify Neon connectivity, initialize a new cloud database, or run one prospective paper cycle
         required: true
         type: choice
         default: validate-only
         options:
           - validate-only
+          - verify-neon-connection
           - bootstrap-operational-data
           - manual-paper-cycle
       confirm_paper_cycle:
@@ -37,10 +38,12 @@ jobs:
       - name: Check out selected branch
         uses: actions/checkout@v4
 
-      - name: Require the development branch
+      - name: Restrict operations to approved branches
+        env:
+          OPERATION: ${{ inputs.operation }}
         run: |
-          if [[ "$GITHUB_REF" != "refs/heads/build-with-ai" ]]; then
-            echo "::error title=Wrong branch::Run this preparation workflow on build-with-ai only."
+          if [[ "$GITHUB_REF" != "refs/heads/build-with-ai" && ! ( "$GITHUB_REF" == "refs/heads/main" && "$OPERATION" == "verify-neon-connection" ) ]]; then
+            echo "::error title=Wrong branch::Only Neon read-only verification may run from main; other operations are restricted to build-with-ai."
             exit 1
           fi
 
@@ -58,6 +61,33 @@ jobs:
 
       - name: Test automation preflight rules
         run: python3 -m unittest discover -s tools/tests -p 'test_paper_preflight.py' -v
+
+      - name: Validate Neon verification secrets and target before connection
+        if: ${{ inputs.operation == 'verify-neon-connection' }}
+        env:
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in PAPER_BOOTSTRAP_DB_URL PAPER_BOOTSTRAP_DB_USERNAME PAPER_BOOTSTRAP_DB_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error title=Missing secret::Set $name in repository Actions secrets. No database changes were made."
+              exit 1
+            fi
+          done
+          if [[ "$PAPER_BOOTSTRAP_DB_URL" != *"sslmode=require"* ]]; then
+            echo "::error title=TLS required::PAPER_BOOTSTRAP_DB_URL must include sslmode=require. No database changes were made."
+            exit 1
+          fi
+
+      - name: Verify Neon connection without modifying database
+        if: ${{ inputs.operation == 'verify-neon-connection' }}
+        env:
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+        run: ./gradlew verifyNeonConnection
 
       - name: Validate all bootstrap secrets before database changes
         if: ${{ inputs.operation == 'bootstrap-operational-data' }}
