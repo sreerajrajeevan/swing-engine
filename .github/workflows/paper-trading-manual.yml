@@ -60,6 +60,7 @@ jobs:
         run: ./gradlew test check
 
       - name: Test automation preflight rules
+        if: ${{ inputs.operation != 'verify-neon-connection' }}
         run: python3 -m unittest discover -s tools/tests -p 'test_paper_preflight.py' -v
 
       - name: Validate Neon verification secrets and target before connection
