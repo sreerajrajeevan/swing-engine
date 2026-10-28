@@ -47,11 +47,11 @@ public final class NeonConnectionCheck {
             try (Statement statement = connection.createStatement()) {
                 statement.execute("SET TRANSACTION READ ONLY");
             }
+            readOnlyTransactionStarted = true;
             if (!"on".equalsIgnoreCase(queryString(connection,
                     "SELECT current_setting('transaction_read_only')"))) {
                 throw new ProbeFailure("READ_ONLY_SETUP_FAILED");
             }
-            readOnlyTransactionStarted = true;
 
             stage = Stage.SQL_DATABASE_IDENTITY;
             String database = queryString(connection, "SELECT current_database()");
