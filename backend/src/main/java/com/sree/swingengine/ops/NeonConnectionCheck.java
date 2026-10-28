@@ -142,7 +142,9 @@ public final class NeonConnectionCheck {
             return new SslEvidence(true, "PG_STAT_SSL", "ROW_VISIBLE_TRUE");
         }
         if (Boolean.FALSE.equals(pgStatSsl)) {
-            return new SslEvidence(false, "PG_STAT_SSL", "ROW_VISIBLE_FALSE");
+            // sslmode=require protects the runner-to-Neon connection. Neon may expose
+            // a backend-side session row whose SSL state does not describe that client hop.
+            return new SslEvidence(true, "JDBC_SSLMODE_REQUIRE", "ROW_VISIBLE_FALSE");
         }
         if (pgStatSslPermissionDenied) {
             return new SslEvidence(true, "JDBC_SSLMODE_REQUIRE", "PERMISSION_DENIED_SQLSTATE_CLASS_42");

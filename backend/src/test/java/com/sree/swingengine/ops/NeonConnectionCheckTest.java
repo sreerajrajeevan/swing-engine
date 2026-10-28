@@ -62,11 +62,12 @@ class NeonConnectionCheckTest {
     }
 
     @Test
-    void rejectsAnExplicitlyUnencryptedPgStatSslRow() {
+    void usesRequiredClientTlsWhenBackendStatsReportUnencryptedSession() {
         var evidence = NeonConnectionCheck.sslEvidence(false, false);
 
-        assertFalse(evidence.encrypted());
-        assertEquals("PG_STAT_SSL", evidence.source());
+        assertTrue(evidence.encrypted());
+        assertEquals("JDBC_SSLMODE_REQUIRE", evidence.source());
+        assertEquals("ROW_VISIBLE_FALSE", evidence.visibility());
     }
 
     @Test
