@@ -2,6 +2,8 @@ package com.sree.swingengine.ops;
 
 import org.junit.jupiter.api.Test;
 
+import java.sql.SQLException;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -9,13 +11,48 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NeonConnectionCheckTest {
     @Test
-    void categorizesFailuresWithoutExposingMessages() {
-        assertEquals("DATABASE_AUTHENTICATION_OR_AUTHORIZATION",
-                NeonConnectionCheck.failureCategory(new java.sql.SQLException("secret", "28P01")));
-        assertEquals("DATABASE_CONNECTION_OR_TLS",
-                NeonConnectionCheck.failureCategory(new java.sql.SQLException("secret", "08006")));
-        assertEquals("LOCAL_CONFIGURATION",
-                NeonConnectionCheck.failureCategory(new IllegalArgumentException("secret")));
+    void categorizesAuthenticationFailureBySqlStateClassWithoutMessage() {
+        var diagnostic = NeonConnectionCheck.diagnose(
+                new SQLException("password must never appear", "28P01"),
+                NeonConnectionCheck.Stage.JDBC_CONNECTION);
+
+        assertEquals(NeonConnectionCheck.Stage.JDBC_CONNECTION, diagnostic.stage());
+        assertEquals("DATABASE_AUTHENTICATION", diagnostic.category());
+        assertEquals("28", diagnostic.sqlStateClass());
+        assertFalse(diagnostic.toString().contains("password must never appear"));
+    }
+
+    @Test
+    void categorizesConnectionAndPermissionFailuresAtTheirExactStages() {
+        var connection = NeonConnectionCheck.diagnose(
+                new SQLException("private host", "08006"),
+                NeonConnectionCheck.Stage.JDBC_CONNECTION);
+        var databaseSize = NeonConnectionCheck.diagnose(
+                new SQLException("permission detail", "42501"),
+                NeonConnectionCheck.Stage.SQL_DATABASE_SIZE);
+        var sslStats = NeonConnectionCheck.diagnose(
+                new SQLException("permission detail", "42501"),
+                NeonConnectionCheck.Stage.SQL_SSL_STATUS);
+
+        assertEquals("DATABASE_CONNECTION_OR_TLS", connection.category());
+        assertEquals("08", connection.sqlStateClass());
+        assertEquals(NeonConnectionCheck.Stage.SQL_DATABASE_SIZE, databaseSize.stage());
+        assertEquals("DATABASE_PERMISSION_DENIED", databaseSize.category());
+        assertEquals(NeonConnectionCheck.Stage.SQL_SSL_STATUS, sslStats.stage());
+        assertEquals("DATABASE_PERMISSION_DENIED", sslStats.category());
+        assertEquals("42", sslStats.sqlStateClass());
+    }
+
+    @Test
+    void categorizesUrlAndReadOnlySetupFailuresSeparately() {
+        var url = NeonConnectionCheck.diagnose(new IllegalArgumentException("secret"),
+                NeonConnectionCheck.Stage.URL_VALIDATION);
+        var readOnly = NeonConnectionCheck.diagnose(new SQLException("secret", "25006"),
+                NeonConnectionCheck.Stage.READ_ONLY_SETUP);
+
+        assertEquals("URL_VALIDATION_FAILED", url.category());
+        assertEquals("READ_ONLY_SETUP_FAILED", readOnly.category());
+        assertEquals("25", readOnly.sqlStateClass());
     }
 
     @Test
