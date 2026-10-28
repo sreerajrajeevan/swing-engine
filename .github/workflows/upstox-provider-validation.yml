@@ -1,0 +1,75 @@
+name: Upstox market-data provider validation (manual only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_date:
+        description: Historical start date (YYYY-MM-DD; at least one year before end)
+        required: true
+        type: string
+        default: '2025-01-01'
+      to_date:
+        description: Historical end date (YYYY-MM-DD; must be before today in Asia/Kolkata)
+        required: true
+        type: string
+        default: '2026-09-30'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstox-provider-validation-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  validate-read-only-provider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+
+      - name: Restrict provider validation to development branch
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/build-with-ai" ]]; then
+            echo "::error title=Wrong branch::Run this manual provider-validation workflow on build-with-ai only."
+            exit 1
+          fi
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run offline-compatible unit and project checks
+        run: ./gradlew test check
+
+      - name: Check whether the Upstox Analytics Token is configured
+        id: upstox-token
+        env:
+          UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${UPSTOX_ANALYTICS_TOKEN:-}" ]]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "UPSTOX_ANALYTICS_TOKEN is not configured; offline tests passed and no provider request was made."
+            echo "UPSTOX_ANALYTICS_TOKEN is not configured; no provider request was made." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "UPSTOX_ANALYTICS_TOKEN is configured; value is not displayed."
+            echo "UPSTOX_ANALYTICS_TOKEN is configured; value is hidden." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Validate historical daily OHLCV sample
+        if: steps.upstox-token.outputs.available == 'true'
+        env:
+          UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
+        run: ./gradlew validateUpstoxProvider -PfromDate="${{ inputs.from_date }}" -PtoDate="${{ inputs.to_date }}"
