@@ -29,6 +29,7 @@ public final class NeonConnectionCheck {
 
             try (Connection connection = DriverManager.getConnection(jdbcUrl, username, password)) {
                 connection.setReadOnly(true);
+                connection.setAutoCommit(false);
                 try (Statement statement = connection.createStatement();
                      ResultSet result = statement.executeQuery("""
                              SELECT current_database(),
@@ -54,6 +55,8 @@ public final class NeonConnectionCheck {
                             sizeBytes / (1024.0 * 1024.0));
                     System.out.println("endpoint_host=" + URI.create(stripJdbcPrefix(rawUrl)).getHost());
                     System.out.println("branch_name=not exposed by standard PostgreSQL session; compare endpoint host with Neon Console production connection details");
+                } finally {
+                    connection.rollback();
                 }
             }
         } catch (Exception exception) {
