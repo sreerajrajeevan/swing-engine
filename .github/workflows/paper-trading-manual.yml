@@ -87,7 +87,7 @@ jobs:
           PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
           PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
           PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
-        run: ./gradlew verifyNeonConnection
+        run: ./gradlew verifyNeonConnection 2>&1 | tee "$RUNNER_TEMP/neon-connection.log"
 
       - name: Validate all bootstrap secrets before database changes
         if: ${{ inputs.operation == 'bootstrap-operational-data' }}
@@ -234,7 +234,11 @@ jobs:
             echo "- Requested operation: ${OPERATION}"
             echo "- Workflow result: ${JOB_RESULT}"
             echo "- PAPER_TRADING step: ${PAPER_STEP_RESULT:-not run}"
-            if [[ "${OPERATION}" == "manual-paper-cycle" && "${CONFIRM_PAPER_CYCLE}" != "true" ]]; then
+            if [[ "${OPERATION}" == "verify-neon-connection" && -f "$RUNNER_TEMP/neon-connection.log" ]]; then
+              echo "- Neon read-only connection result:"
+              grep -E '^(NEON_CONNECTION|database|ssl|logical_database_bytes|logical_database_mib|endpoint_host|branch_name)=' "$RUNNER_TEMP/neon-connection.log" || true
+              echo "- Branch identity must be confirmed by matching the displayed host in Neon Console."
+            elif [[ "${OPERATION}" == "manual-paper-cycle" && "${CONFIRM_PAPER_CYCLE}" != "true" ]]; then
               echo "- Paper cycle: NOT RUN (confirmation was false)."
             elif [[ -f "$RUNNER_TEMP/paper-cycle.log" ]]; then
               echo "- Paper cycle result:"
