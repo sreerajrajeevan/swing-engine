@@ -25,6 +25,7 @@ public final class NeonConnectionCheck {
         Connection connection = null;
         boolean readOnlyTransactionStarted = false;
         Throwable failure = null;
+        Stage failureStage = null;
         long sizeBytes = -1;
         String endpointHost = null;
 
@@ -73,6 +74,7 @@ public final class NeonConnectionCheck {
             readOnlyTransactionStarted = false;
         } catch (Exception exception) {
             failure = exception;
+            failureStage = stage;
         } finally {
             if (connection != null) {
                 if (readOnlyTransactionStarted) {
@@ -82,6 +84,7 @@ public final class NeonConnectionCheck {
                     } catch (SQLException cleanupFailure) {
                         if (failure == null) {
                             failure = cleanupFailure;
+                            failureStage = stage;
                         }
                     }
                 }
@@ -91,13 +94,14 @@ public final class NeonConnectionCheck {
                 } catch (SQLException cleanupFailure) {
                     if (failure == null) {
                         failure = cleanupFailure;
+                        failureStage = stage;
                     }
                 }
             }
         }
 
         if (failure != null) {
-            FailureDiagnostic diagnostic = diagnose(failure, stage);
+            FailureDiagnostic diagnostic = diagnose(failure, failureStage == null ? stage : failureStage);
             System.err.println("NEON_CONNECTION=FAIL (connection details and credentials redacted)");
             System.err.println("NEON_FAILURE_STAGE=" + diagnostic.stage());
             System.err.println("NEON_FAILURE_CATEGORY=" + diagnostic.category());
