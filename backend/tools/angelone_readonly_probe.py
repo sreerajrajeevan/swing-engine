@@ -39,7 +39,7 @@ class ProbeFailure(Exception):
 
 
 def totp(secret: str, at: int | None = None) -> str:
-    cleaned = re.sub(r"\\s+", "", secret).upper()
+    cleaned = re.sub(r"\s+", "", secret).upper()
     try:
         key = base64.b32decode(cleaned + "=" * ((8 - len(cleaned) % 8) % 8), casefold=True)
     except (ValueError, base64.binascii.Error) as exc:
