@@ -38,7 +38,7 @@ jobs:
       - name: Check out selected development branch
         uses: actions/checkout@v4
         with:
-          ref: build-with-ai
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'build-with-ai' }}
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -61,7 +61,7 @@ jobs:
       - name: Check out selected development branch
         uses: actions/checkout@v4
         with:
-          ref: build-with-ai
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'build-with-ai' }}
       - name: Check required secret presence without printing values
         id: secret_check
         shell: bash
