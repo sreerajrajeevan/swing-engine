@@ -548,3 +548,11 @@ tasks.register('validateUpstoxProvider', JavaExec) {
         args = [project.property('fromDate'), project.property('toDate')]
     }
 }
+
+
+// Isolated Angel One SmartAPI read-only probe tests; no database or provider network calls.
+tasks.register('testAngelOneReadonlyProbe', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools/tests', '-p', 'test_angelone_readonly_probe.py'
+    environment 'PYTHONPYCACHEPREFIX', layout.buildDirectory.dir('python-cache').get().asFile.absolutePath
+}
+tasks.named('check') { dependsOn 'testAngelOneReadonlyProbe' }
