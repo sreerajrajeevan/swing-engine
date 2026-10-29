@@ -13,8 +13,8 @@ on:
       confirm_read_only_probe:
         description: Explicitly allow one Angel login and one historical ONE_DAY candle request
         type: choice
-        options: [no, yes]
-        default: no
+        options: ["no", "yes"]
+        default: "no"
         required: true
       candle_date:
         description: One historical NSE session date for RELIANCE (token 2885)
