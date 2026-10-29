@@ -39,7 +39,7 @@ class AngelProbeTests(unittest.TestCase):
     def test_totp_is_six_digits_and_deterministic(self):
         self.assertEqual(totp("JBSWY3DPEHPK3PXP", at=1_700_000_000),
                          totp("JBSWY3DPEHPK3PXP", at=1_700_000_000))
-        self.assertRegex(totp("JBSWY3DPEHPK3PXP", at=1_700_000_000), r"^\\d{6}$")
+        self.assertRegex(totp("JBSWY3DPEHPK3PXP", at=1_700_000_000), r"^\d{6}$")
 
     def test_success_authenticates_then_makes_exactly_one_candle_request(self):
         calls = []
