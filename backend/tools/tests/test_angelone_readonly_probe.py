@@ -1,3 +1,4 @@
+import datetime as dt
 import json
 import pathlib
 import sys
@@ -94,6 +95,16 @@ class AngelProbeTests(unittest.TestCase):
                       addresses=ADDRESSES, now=1_700_000_000)
         self.assertEqual(caught.exception.stage, "preflight")
         self.assertIn("ANGEL_PIN", caught.exception.category)
+
+
+    def test_future_date_stops_before_any_request(self):
+        def opener(*_args, **_kwargs):
+            self.fail("No provider request is allowed for a future date")
+
+        with self.assertRaises(ProbeFailure) as caught:
+            run_probe(ENV, "2026-09-30", opener=opener, addresses=ADDRESSES,
+                      now=1_700_000_000, today=dt.date(2026, 9, 29))
+        self.assertEqual(caught.exception.category, "future_candle_date")
 
     def test_invalid_date_stops_before_any_request(self):
         def opener(*_args, **_kwargs):
