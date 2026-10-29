@@ -19,6 +19,7 @@ import socket
 import struct
 import sys
 import time
+from zoneinfo import ZoneInfo
 import urllib.error
 import urllib.request
 
@@ -136,6 +137,7 @@ def run_probe(
     opener=urllib.request.urlopen,
     addresses: tuple[str, str, str] | None = None,
     now: int | None = None,
+    today: dt.date | None = None,
 ) -> dict[str, object]:
     try:
         date = dt.date.fromisoformat(candle_date)
@@ -143,6 +145,9 @@ def run_probe(
         raise ProbeFailure("preflight", "invalid_candle_date") from None
     if date.isoformat() != candle_date:
         raise ProbeFailure("preflight", "invalid_candle_date")
+    effective_today = today or dt.datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    if date > effective_today:
+        raise ProbeFailure("preflight", "future_candle_date")
 
     credentials = required_credentials(env)
     local_ip, public_ip, mac = addresses if addresses else actual_runner_addresses()
