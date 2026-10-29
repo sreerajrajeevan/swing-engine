@@ -1,6 +1,9 @@
 import json
-import urllib.request
+import pathlib
+import sys
 import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from angelone_readonly_probe import (
     API_ROOT,
