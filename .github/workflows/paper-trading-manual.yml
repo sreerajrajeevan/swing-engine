@@ -4,13 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Validate, verify Neon connectivity, initialize a new cloud database, or run one prospective paper cycle
+        description: Validate, verify Neon connectivity, run a read-only bootstrap preflight, initialize a new cloud database, or run one prospective paper cycle
         required: true
         type: choice
         default: validate-only
         options:
           - validate-only
           - verify-neon-connection
+          - bootstrap-preflight
           - bootstrap-operational-data
           - manual-paper-cycle
       confirm_paper_cycle:
@@ -42,8 +43,8 @@ jobs:
         env:
           OPERATION: ${{ inputs.operation }}
         run: |
-          if [[ "$GITHUB_REF" != "refs/heads/build-with-ai" && ! ( "$GITHUB_REF" == "refs/heads/main" && "$OPERATION" == "verify-neon-connection" ) ]]; then
-            echo "::error title=Wrong branch::Only Neon read-only verification may run from main; other operations are restricted to build-with-ai."
+          if [[ "$GITHUB_REF" != "refs/heads/build-with-ai" && ! ( "$GITHUB_REF" == "refs/heads/main" && ( "$OPERATION" == "verify-neon-connection" || "$OPERATION" == "bootstrap-preflight" ) ) ]]; then
+            echo "::error title=Wrong branch::Only read-only Neon verification or bootstrap preflight may run from main; other operations are restricted to build-with-ai."
             exit 1
           fi
 
@@ -89,6 +90,128 @@ jobs:
           PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
           PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
         run: ./gradlew verifyNeonConnection 2>&1 | tee "$RUNNER_TEMP/neon-connection.log"
+
+      - name: Read-only bootstrap preflight (Neon connection and empty-schema check)
+        if: ${{ inputs.operation == 'bootstrap-preflight' }}
+        env:
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+          PAPER_BOOTSTRAP_EXPECTED_DB_HOST: ${{ vars.PAPER_BOOTSTRAP_EXPECTED_DB_HOST }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          from urllib.parse import parse_qs, urlsplit
+
+          required = ("PAPER_BOOTSTRAP_DB_URL", "PAPER_BOOTSTRAP_DB_USERNAME",
+                      "PAPER_BOOTSTRAP_DB_PASSWORD", "PAPER_BOOTSTRAP_EXPECTED_DB_HOST")
+          missing = [key for key in required if not os.environ.get(key)]
+          if missing:
+              print("::error title=Preflight configuration::Missing required secret or repository variable: " + ", ".join(missing))
+              sys.exit(2)
+
+          jdbc_url = os.environ["PAPER_BOOTSTRAP_DB_URL"]
+          expected_host = os.environ["PAPER_BOOTSTRAP_EXPECTED_DB_HOST"].strip().lower()
+          if not jdbc_url.startswith("jdbc:postgresql://"):
+              print("::error title=Preflight endpoint::Unsupported JDBC URL format")
+              sys.exit(2)
+          parsed = urlsplit(jdbc_url[len("jdbc:"):])
+          query = parse_qs(parsed.query, keep_blank_values=True)
+          if (not parsed.hostname or parsed.username or parsed.password
+                  or parsed.hostname.lower() != expected_host
+                  or not expected_host.endswith(".neon.tech")
+                  or parsed.path.lstrip("/") != "neondb"
+                  or query.get("sslmode") != ["verify-full"]
+                  or any(key.lower() in {"user", "username", "password", "pwd"} for key in query)):
+              print("::error title=Preflight endpoint::Expected Neon neondb endpoint with separate credentials and sslmode=verify-full")
+              sys.exit(2)
+          try:
+              port = parsed.port or 5432
+          except ValueError:
+              print("::error title=Preflight endpoint::Invalid database port")
+              sys.exit(2)
+
+          pg_env = dict(os.environ)
+          pg_env.update({
+              "PGHOST": parsed.hostname,
+              "PGPORT": str(port),
+              "PGDATABASE": "neondb",
+              "PGUSER": os.environ["PAPER_BOOTSTRAP_DB_USERNAME"],
+              "PGPASSWORD": os.environ["PAPER_BOOTSTRAP_DB_PASSWORD"],
+              "PGSSLMODE": "verify-full",
+              "PGSSLROOTCERT": "/etc/ssl/certs/ca-certificates.crt",
+              "PGCONNECT_TIMEOUT": "10",
+              "PGAPPNAME": "swing-engine-main-bootstrap-preflight",
+          })
+          sql = """BEGIN READ ONLY;
+          WITH app_schemas AS (
+            SELECT oid, nspname FROM pg_catalog.pg_namespace
+            WHERE nspname NOT IN ('pg_catalog', 'information_schema')
+              AND nspname !~ '^pg_toast'
+          ), app_objects AS (
+            SELECT c.oid
+            FROM pg_catalog.pg_class c JOIN app_schemas n ON n.oid = c.relnamespace
+            WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
+              AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d
+                WHERE d.classid = 'pg_catalog.pg_class'::pg_catalog.regclass
+                  AND d.objid = c.oid AND d.deptype = 'e')
+            UNION ALL
+            SELECT p.oid
+            FROM pg_catalog.pg_proc p JOIN app_schemas n ON n.oid = p.pronamespace
+            WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d
+              WHERE d.classid = 'pg_catalog.pg_proc'::pg_catalog.regclass
+                AND d.objid = p.oid AND d.deptype = 'e')
+            UNION ALL
+            SELECT t.oid
+            FROM pg_catalog.pg_type t JOIN app_schemas n ON n.oid = t.typnamespace
+            WHERE t.typtype <> 'c' AND t.typelem = 0
+              AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d
+                WHERE d.classid = 'pg_catalog.pg_type'::pg_catalog.regclass
+                  AND d.objid = t.oid AND d.deptype = 'e')
+          )
+          SELECT json_build_object(
+            'database', current_database(),
+            'database_size_bytes', pg_catalog.pg_database_size(current_database()),
+            'schemas', (SELECT json_agg(nspname ORDER BY nspname) FROM app_schemas),
+            'application_object_count', (SELECT count(*) FROM app_objects),
+            'marker_exists', pg_catalog.to_regclass('public.swing_engine_bootstrap_state') IS NOT NULL
+          )::text;
+          COMMIT;"""
+          try:
+              result = subprocess.run(
+                  ["psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1", "-c", sql],
+                  env=pg_env, capture_output=True, text=True, timeout=20, check=False)
+          except FileNotFoundError:
+              print("::error title=Preflight unavailable::PostgreSQL client is unavailable on this runner")
+              sys.exit(2)
+          except subprocess.TimeoutExpired:
+              print("::error title=Preflight connection::Database connection timed out")
+              sys.exit(2)
+          if result.returncode != 0:
+              print("::error title=Preflight connection::TLS-verified read-only database query failed; diagnostics were suppressed")
+              sys.exit(2)
+          try:
+              metadata = json.loads(result.stdout.strip())
+          except (TypeError, json.JSONDecodeError):
+              print("::error title=Preflight response::Database returned invalid metadata")
+              sys.exit(2)
+
+          fresh = (metadata.get("database") == "neondb"
+                   and metadata.get("schemas") == ["public"]
+                   and metadata.get("application_object_count") == 0
+                   and metadata.get("marker_exists") is False)
+          state = "fresh" if fresh else "nonempty_or_unrecognized"
+          size = metadata.get("database_size_bytes")
+          print(f"NEON_BOOTSTRAP_PREFLIGHT database=neondb tls=verify-full state={state} database_size_bytes={size}")
+          if not fresh:
+              print("::error title=Preflight schema::Main-branch preflight accepts only an empty fresh database; use the full guarded validator on build-with-ai for any existing schema")
+              sys.exit(2)
+          print("Read-only preflight passed. No schema or data was changed.")
+          PY
 
       - name: Validate all bootstrap secrets before database changes
         if: ${{ inputs.operation == 'bootstrap-operational-data' }}
