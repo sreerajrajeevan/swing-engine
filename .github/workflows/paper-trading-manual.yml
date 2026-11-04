@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: baseline-v1-paper-${{ github.repository }}
+  group: swing-engine-angel-one-${{ github.repository }}
   cancel-in-progress: false
 
 jobs:
