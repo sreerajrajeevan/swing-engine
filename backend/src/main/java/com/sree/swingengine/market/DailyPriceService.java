@@ -32,6 +32,8 @@ public class DailyPriceService {
     /** Optional bound for a fresh operational database; unset preserves the existing five-year bootstrap. */
     @Value("${marketdata.initial-lookback-days:0}")
     private int initialLookbackDays;
+    @Value("${bootstrap.fail-on-refresh-errors:false}")
+    private boolean failOnRefreshErrors;
 
     public DailyPriceService(AngelOneClient angelOneClient, StockRepository stockRepository,
             DailyPriceRepository dailyPriceRepository, CandleMapper candleMapper) {
@@ -86,6 +88,11 @@ public class DailyPriceService {
             } catch (Exception ex) {
 
                 failed++;
+                if (failOnRefreshErrors) {
+                    log.error("Bootstrap price refresh stopped for {} ({})", stock.getSymbol(), ex.getClass().getSimpleName());
+                    throw new IllegalStateException("Bootstrap price refresh stopped for " + stock.getSymbol()
+                            + "; successful earlier symbols are append-only and safe to resume.");
+                }
 
                 log.error("[{}/{}] Failed to sync {}",
                         i + 1,
@@ -161,6 +168,9 @@ public class DailyPriceService {
                     + (response == null ? "null response" : response.getMessage()));
         }
         if (response.getData() == null || response.getData().isEmpty()) {
+            if (failOnRefreshErrors) {
+                throw new IllegalStateException("No historical candles returned for " + stock.getSymbol());
+            }
             log.info("No candles found for {}", stock.getSymbol());
             return;
         }
