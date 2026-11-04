@@ -155,7 +155,7 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
         self.assertEqual(actual["database_size"], 4096)
         self.assertEqual(run.call_count, 2)
 
-    def test_schema_checkpoint_is_transactional_and_verifies_resume_marker(self):
+    def test_schema_checkpoint_executes_literal_marker_sql_without_psql_variables(self):
         relations = [{"schema": "public", "name": "stocks", "kind": "r", "columns": []}]
         before = metadata(relations=relations)
         canonical = json.dumps(before["schema_document"], sort_keys=True, separators=(",", ":"))
@@ -173,7 +173,9 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
 
         write_args, write_kwargs = run.call_args_list[1]
         self.assertIn("CREATE TABLE public.swing_engine_bootstrap_state", write_args[0][-1])
-        self.assertIn(":'bootstrap_state'", write_args[0][-1])
+        self.assertIn(f"VALUES ('{expected_state}')", write_args[0][-1])
+        self.assertNotIn(":'bootstrap_state'", write_args[0][-1])
+        self.assertNotIn("bootstrap_state=", " ".join(write_args[0]))
         self.assertEqual(write_kwargs["env"]["PGSSLMODE"], "verify-full")
         self.assertEqual(run.call_args_list[1][1]["env"]["PGAPPNAME"], "swing-engine-bootstrap-preflight")
 
@@ -203,12 +205,16 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
             inspect_database(ENV, run=Mock(return_value=process(json.dumps(data))))
         self.assertEqual(caught.exception.category, "incompatible_bootstrap_marker")
 
-    def test_rejects_server_side_tls_false_even_with_validated_client_connection(self):
+    def test_accepts_neon_proxy_server_tls_false_when_client_verify_full_succeeds(self):
         data = metadata()
         data["server_tls"] = False
-        with self.assertRaises(PreflightFailure) as caught:
-            inspect_database(ENV, run=Mock(return_value=process(json.dumps(data))))
-        self.assertEqual(caught.exception.category, "database_or_server_tls_mismatch")
+        run = Mock(return_value=process(json.dumps(data)))
+        state, actual = check_read_only_connection(ENV, run=run)
+        self.assertEqual(state, "fresh")
+        self.assertEqual(actual, 4096)
+        self.assertEqual(run.call_args.kwargs["env"]["PGSSLMODE"], "verify-full")
+        self.assertEqual(run.call_args.kwargs["env"]["PGSSLROOTCERT"],
+                         "/etc/ssl/certs/ca-certificates.crt")
 
     def test_connection_error_is_sanitized(self):
         with self.assertRaises(PreflightFailure) as caught:

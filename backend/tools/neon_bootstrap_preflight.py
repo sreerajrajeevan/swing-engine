@@ -259,8 +259,15 @@ def _metadata(env: dict[str, str], run=subprocess.run) -> dict:
         metadata = json.loads(output)
     except (TypeError, json.JSONDecodeError):
         raise PreflightFailure("database_verification", "invalid_metadata_response") from None
-    if metadata.get("database") != "neondb" or metadata.get("server_tls") is not True:
-        raise PreflightFailure("database_verification", "database_or_server_tls_mismatch")
+    # The successful libpq connection above used PGSSLMODE=verify-full and a
+    # trusted root certificate, so client-to-Neon TLS and hostname validation
+    # are mandatory. Neon may terminate TLS at its proxy; in that topology
+    # pg_stat_ssl describes the proxy-to-Postgres hop and can legitimately be
+    # false. Keep server_tls as diagnostic metadata, never as the TLS gate.
+    if metadata.get("database") != "neondb":
+        raise PreflightFailure("database_verification", "database_mismatch")
+    if not isinstance(metadata.get("server_tls"), bool):
+        raise PreflightFailure("database_verification", "invalid_server_tls_diagnostic")
     if not isinstance(metadata.get("database_size"), int) or metadata["database_size"] < 0:
         raise PreflightFailure("database_verification", "invalid_database_size")
     if not isinstance(metadata.get("relation_count"), int) or not isinstance(metadata.get("object_count"), int) or not isinstance(metadata.get("schema_document"), list):
@@ -342,13 +349,17 @@ def record_bootstrap_schema(env: dict[str, str], source_commit: str, run=subproc
     if metadata.get("schemas") != ["public"] or metadata.get("marker_exists") or metadata["object_count"] == 0:
         raise PreflightFailure("schema_checkpoint", "schema_checkpoint_not_allowed")
     state = MARKER_PREFIX + source_commit + "|" + _schema_fingerprint(metadata)
+    # psql does not interpolate variables in SQL supplied with -c. The
+    # marker format is validated above and contains only a fixed ASCII
+    # alphabet, so pass it as an SQL string literal instead of relying on
+    # psql interpolation.
+    state_literal = "'" + state.replace("'", "''") + "'"
     _psql(
         env,
         "CREATE TABLE public.swing_engine_bootstrap_state (state text NOT NULL PRIMARY KEY); "
-        "INSERT INTO public.swing_engine_bootstrap_state (state) VALUES (:'bootstrap_state')",
+        f"INSERT INTO public.swing_engine_bootstrap_state (state) VALUES ({state_literal})",
         run=run,
         read_only=False,
-        variables={"bootstrap_state": state},
     )
     state, _ = inspect_database(env, run=run)
     if state != "resume":
