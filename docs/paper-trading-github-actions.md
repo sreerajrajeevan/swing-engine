@@ -66,5 +66,6 @@ Do not add a schedule yet. After the manual workflow succeeds on `build-with-ai`
 ## Known operational prerequisites
 
 - The canonical calendar resource currently covers 2022–2026. Extend and verify it before running cycles in 2027; the guard rejects out-of-coverage dates.
-- Angel One login sends a configured public-IP header while standard GitHub-hosted runner egress addresses are not pinned to this workflow. Confirm SmartAPI accepts that hosted-runner network path before relying on the bootstrap or refresh; if not, a stable-egress market-data runner/provider is needed.
+- The first bootstrap remains blocked until `bootstrap-preflight` passes using the current secrets and the production-branch hostname copied into `PAPER_BOOTSTRAP_EXPECTED_DB_HOST`.
+- Bootstrap derives the actual runner egress IP at runtime with the same helper used by the successful Angel One read-only test. This header is not pinned across separate GitHub-hosted runs; if Angel later rejects the hosted-runner network path, stop and use an allowed stable-egress runner/provider rather than spoofing an address.
 - The current local PostgreSQL size could not be measured because the local password was unavailable. The Neon estimate is based on the bounded row window and should be checked on the new cloud database before enabling any future schedule.
