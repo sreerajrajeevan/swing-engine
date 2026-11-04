@@ -13,6 +13,7 @@ import com.sree.swingengine.repository.StockRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -44,6 +45,9 @@ public class IndicatorService {
     private final VolumeSmaCalculator volumeSmaCalculator;
     private final RelativeVolumeCalculator relativeVolumeCalculator;
 
+    @Value("${bootstrap.fail-on-refresh-errors:false}")
+    private boolean failOnRefreshErrors;
+
     public void calculateIndicators() {
 
         long startTime = System.currentTimeMillis();
@@ -71,6 +75,11 @@ public class IndicatorService {
             } catch (Exception ex) {
 
                 failed++;
+                if (failOnRefreshErrors) {
+                    log.error("Bootstrap indicator update stopped for {} ({})", stock.getSymbol(), ex.getClass().getSimpleName());
+                    throw new IllegalStateException("Bootstrap indicator update stopped for " + stock.getSymbol()
+                            + "; successful earlier symbols are idempotent and safe to resume.");
+                }
 
                 log.error("[{}/{}] Failed for {}",
                         i + 1,
@@ -124,6 +133,9 @@ public class IndicatorService {
                 dailyPriceRepository.findByStockOrderByTradingDateAsc(stock);
 
         if (prices.isEmpty()) {
+            if (failOnRefreshErrors) {
+                throw new IllegalStateException("No price history available for " + stock.getSymbol());
+            }
             log.warn("No price data found for {}", stock.getSymbol());
             return;
         }
