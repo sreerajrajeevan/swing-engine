@@ -11,6 +11,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,8 @@ public class AngelInstrumentService {
     private final AngelOneClient angelOneClient;
     private final ObjectMapper objectMapper;
     private final StockRepository stockRepository;
+    @Value("${bootstrap.append-only:false}")
+    private boolean appendOnly;
 
     public List<AngelInstrumentDto> getNseEquities() throws JsonProcessingException {
 
@@ -59,21 +62,21 @@ public class AngelInstrumentService {
         Map<String, String> tokenMap = getTokenMap();
 
         List<Stock> stocks = stockRepository.findAll();
-
-        int updated = 0;
+        List<Stock> changed = new java.util.ArrayList<>();
 
         for (Stock stock : stocks) {
-
             String token = tokenMap.get(stock.getSymbol());
-
-            if (token != null) {
+            boolean tokenMissing = stock.getSymbolToken() == null || stock.getSymbolToken().isBlank();
+            if (token != null && (!appendOnly || tokenMissing)
+                    && !token.equals(stock.getSymbolToken())) {
                 stock.setSymbolToken(token);
-                updated++;
+                changed.add(stock);
             }
         }
 
-        stockRepository.saveAll(stocks);
-
-        log.info("Updated {} stocks with symbol tokens", updated);
+        if (!changed.isEmpty()) {
+            stockRepository.saveAll(changed);
+        }
+        log.info("Updated {} stocks with symbol tokens", changed.size());
     }
 }
