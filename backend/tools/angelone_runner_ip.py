@@ -12,14 +12,15 @@ from angelone_readonly_probe import ProbeFailure, actual_runner_addresses
 
 def write_public_ip(github_env: pathlib.Path, addresses=None) -> None:
     _, public_ip, _ = addresses if addresses is not None else actual_runner_addresses()
-    # actual_runner_addresses validates IPv4 and rejects missing/ambiguous interfaces.
+    # Validate again at the export boundary, even for test-injected values.
+    try:
+        ipaddress.IPv4Address(public_ip)
+    except ipaddress.AddressValueError:
+        raise ProbeFailure("runner_identity", "invalid_public_ip") from None
     if any(ch in public_ip for ch in "\r\n="):
         raise ProbeFailure("runner_identity", "invalid_public_ip")
     with github_env.open("a", encoding="utf-8") as stream:
-        stream.write(f"ANGEL_CLIENT_PUBLIC_IP={public_ip}\n")
-
-
-def main(argv: list[str]) -> int:
+        stream.write(f"ANGEL_CLIENT_PUBLIC_IP={public_ip}\\n")(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--github-env", required=True)
     args = parser.parse_args(argv[1:])
