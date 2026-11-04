@@ -5,6 +5,8 @@ on:
     branches: [build-with-ai]
     paths:
       - 'backend/tools/angelone_readonly_probe.py'
+      - 'backend/tools/angelone_runner_ip.py'
+      - 'backend/tools/tests/test_angelone_runner_ip.py'
       - 'backend/tools/tests/test_angelone_readonly_probe.py'
       - 'backend/build.gradle'
       - '.github/workflows/angelone-readonly-validation.yml'
@@ -26,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: angelone-readonly-${{ github.ref }}
+  group: swing-engine-angel-one-${{ github.repository }}
   cancel-in-progress: false
 
 jobs:
