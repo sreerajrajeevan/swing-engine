@@ -51,6 +51,8 @@ def validate_environment(env: dict[str, str]):
     if unquote(parsed.path.lstrip("/")) != "neondb":
         raise PreflightFailure("endpoint_validation", "database_must_be_neondb")
     query = parse_qs(parsed.query, keep_blank_values=True)
+    if any(key.lower() in {"user", "username", "password", "pwd"} for key in query):
+        raise PreflightFailure("endpoint_validation", "credentials_must_be_separate_secrets")
     if query.get("sslmode", [""])[-1].lower() != "require":
         raise PreflightFailure("endpoint_validation", "sslmode_require_required")
     try:
@@ -60,7 +62,7 @@ def validate_environment(env: dict[str, str]):
     return host, port
 
 
-def check_read_only_connection(env: dict[str, str], run=subprocess.run) -> None:
+def check_read_only_connection(env: dict[str, str], run=subprocess.run) -> int:
     host, port = validate_environment(env)
     psql_env = {
         **os.environ,
@@ -76,7 +78,8 @@ def check_read_only_connection(env: dict[str, str], run=subprocess.run) -> None:
     sql = (
         "BEGIN READ ONLY; "
         "SELECT current_database() || '|' || "
-        "COALESCE((SELECT ssl::text FROM pg_stat_ssl WHERE pid = pg_backend_pid()), 'f'); "
+        "COALESCE((SELECT ssl::text FROM pg_stat_ssl WHERE pid = pg_backend_pid()), 'f') || '|' || "
+        "pg_database_size(current_database())::text; "
         "COMMIT;"
     )
     try:
@@ -92,8 +95,12 @@ def check_read_only_connection(env: dict[str, str], run=subprocess.run) -> None:
         # Deliberately discard stderr; client errors may contain connection details.
         raise PreflightFailure("database_connection", "connection_or_authentication_failed")
     rows = [line.strip() for line in (result.stdout or "").splitlines() if line.strip()]
-    if rows != ["neondb|true"]:
+    if len(rows) != 1:
         raise PreflightFailure("database_verification", "database_or_tls_mismatch")
+    parts = rows[0].split("|")
+    if len(parts) != 3 or parts[0] != "neondb" or parts[1] != "true" or not parts[2].isdigit():
+        raise PreflightFailure("database_verification", "database_or_tls_mismatch")
+    return int(parts[2])
 
 
 def main(argv: list[str]) -> int:
@@ -101,11 +108,15 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--check-connection", action="store_true")
     args = parser.parse_args(argv[1:])
     try:
+        database_size = None
         if args.check_connection:
-            check_read_only_connection(dict(os.environ))
+            database_size = check_read_only_connection(dict(os.environ))
         else:
             validate_environment(dict(os.environ))
-        print("Neon bootstrap preflight: PASS (endpoint, database=neondb, TLS=require; read-only)")
+        result = "Neon bootstrap preflight: PASS (endpoint, database=neondb, TLS=require; read-only)"
+        if database_size is not None:
+            result += f" database_size_bytes={database_size}"
+        print(result)
         return 0
     except PreflightFailure as exc:
         print(f"Neon bootstrap preflight: FAIL stage={exc.stage} category={exc.category}")
