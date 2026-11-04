@@ -81,8 +81,8 @@ jobs:
               exit 1
             fi
           done
-          if [[ "$PAPER_BOOTSTRAP_DB_URL" != *"sslmode=require"* ]]; then
-            echo "::error title=TLS required::PAPER_BOOTSTRAP_DB_URL must include sslmode=require. No database changes were made."
+          if [[ "$PAPER_BOOTSTRAP_DB_URL" != *"sslmode=verify-full"* ]]; then
+            echo "::error title=TLS required::PAPER_BOOTSTRAP_DB_URL must include sslmode=verify-full. No database changes were made."
             exit 1
           fi
 
@@ -91,6 +91,7 @@ jobs:
         run: python3 tools/angelone_runner_ip.py --github-env "$GITHUB_ENV"
 
       - name: Read-only Neon and Angel One preflight
+        id: bootstrap_preflight
         if: ${{ inputs.operation == 'bootstrap-operational-data' || inputs.operation == 'bootstrap-preflight' }}
         env:
           PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
@@ -103,11 +104,11 @@ jobs:
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
         run: |
           set -euo pipefail
-          python3 tools/neon_bootstrap_preflight.py --check-connection
+          python3 tools/neon_bootstrap_preflight.py --check-connection --github-output "$GITHUB_OUTPUT"
           python3 tools/angelone_readonly_probe.py 2026-09-30
 
       - name: Prepare empty cloud schema
-        if: ${{ inputs.operation == 'bootstrap-operational-data' }}
+        if: ${{ inputs.operation == 'bootstrap-operational-data' && steps.bootstrap_preflight.outputs.bootstrap_state == 'fresh' }}
         env:
           SPRING_PROFILES_ACTIVE: paper-bootstrap
           PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
@@ -118,12 +119,21 @@ jobs:
           for name in PAPER_BOOTSTRAP_DB_URL PAPER_BOOTSTRAP_DB_USERNAME PAPER_BOOTSTRAP_DB_PASSWORD; do
             if [[ -z "${!name:-}" ]]; then echo "::error title=Missing secret::Set $name in repository Actions secrets."; exit 1; fi
           done
-          if [[ "$PAPER_BOOTSTRAP_DB_URL" != *"sslmode=require"* ]]; then
-            echo "::error title=TLS required::PAPER_BOOTSTRAP_DB_URL must include sslmode=require."; exit 1
+          if [[ "$PAPER_BOOTSTRAP_DB_URL" != *"sslmode=verify-full"* ]]; then
+            echo "::error title=TLS required::PAPER_BOOTSTRAP_DB_URL must include sslmode=verify-full."; exit 1
           fi
-          ./gradlew bootRun --args='--application.mode=NONE'
+          ./gradlew bootRun --args='--application.mode=NONE --spring.jpa.hibernate.ddl-auto=create-only'
 
-      - name: Load current stock universe into the new cloud database
+      - name: Record verified bootstrap schema checkpoint
+        if: ${{ inputs.operation == 'bootstrap-operational-data' && steps.bootstrap_preflight.outputs.bootstrap_state == 'fresh' }}
+        env:
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+          PAPER_BOOTSTRAP_EXPECTED_DB_HOST: ${{ vars.PAPER_BOOTSTRAP_EXPECTED_DB_HOST }}
+        run: python3 tools/neon_bootstrap_preflight.py --record-schema --source-commit "$GITHUB_SHA"
+
+      - name: Load current stock universe into the operational database
         if: ${{ inputs.operation == 'bootstrap-operational-data' }}
         env:
           SPRING_PROFILES_ACTIVE: paper-bootstrap
@@ -189,8 +199,8 @@ jobs:
           for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET ANGEL_CLIENT_PUBLIC_IP; do
             if [[ -z "${!name:-}" ]]; then echo "::error title=Missing secret::Set $name in repository Actions secrets."; exit 1; fi
           done
-          if [[ "$PAPER_DB_URL" != *"sslmode=require"* ]]; then
-            echo "::error title=TLS required::PAPER_DB_URL must include sslmode=require."; exit 1
+          if [[ "$PAPER_DB_URL" != *"sslmode=verify-full"* ]]; then
+            echo "::error title=TLS required::PAPER_DB_URL must include sslmode=verify-full."; exit 1
           fi
 
       - name: Recheck cutoff and run one prospective BASELINE_V1 paper cycle

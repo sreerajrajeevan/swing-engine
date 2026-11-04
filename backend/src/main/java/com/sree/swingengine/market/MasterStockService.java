@@ -7,6 +7,7 @@ import com.sree.swingengine.repository.StockRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +19,10 @@ public class MasterStockService {
             LoggerFactory.getLogger(MasterStockService.class);
     private final MarketDataClient marketDataClient;
     private final StockRepository stockRepository;
+    @Value("${bootstrap.append-only:false}")
+    private boolean appendOnly;
+    @Value("${bootstrap.fail-on-refresh-errors:false}")
+    private boolean failOnRefreshErrors;
 
     public MasterStockService(MarketDataClient marketDataClient, StockRepository stockRepository) {
         this.marketDataClient = marketDataClient;
@@ -27,6 +32,13 @@ public class MasterStockService {
 
         List<StockMasterDto> stocks = marketDataClient.downloadNifty500();
 
+        if (stocks == null || stocks.isEmpty()) {
+            if (failOnRefreshErrors) {
+                throw new IllegalStateException("Bootstrap stock-universe response was empty");
+            }
+            log.warn("Stock-universe response was empty");
+            return;
+        }
         log.info("Downloaded {} stocks", stocks.size());
 
         for (StockMasterDto dto : stocks) {
@@ -42,6 +54,9 @@ public class MasterStockService {
 
         if (existingStock.isPresent()) {
 
+            if (appendOnly) {
+                return;
+            }
             Stock stock = existingStock.get();
 
             stock.setCompanyName(dto.getCompanyName());

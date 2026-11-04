@@ -103,6 +103,27 @@ class DailyPriceServiceTest {
         when(prices.findTopByStockOrderByTradingDateDesc(stock)).thenReturn(Optional.of(DailyPrice.builder().tradingDate(yesterday).build()));
         service.loadDailyPrices(false); verifyNoInteractions(client); verify(prices,never()).saveAll(any());
     }
+    @Test void resumedImportSkipsAlreadyPersistedStockAndAddsOnlyMissingRows() {
+        Stock completed = Stock.builder().symbol("DONE").symbolToken("111").build();
+        Stock pending = Stock.builder().symbol("PENDING").symbolToken("222").build();
+        when(stocks.findAll()).thenReturn(List.of(completed, pending));
+        when(prices.findTopByStockOrderByTradingDateDesc(completed)).thenReturn(Optional.of(
+                DailyPrice.builder().tradingDate(yesterday).build()));
+        when(prices.findTopByStockOrderByTradingDateDesc(pending)).thenReturn(Optional.of(
+                DailyPrice.builder().tradingDate(yesterday.minusDays(1)).build()));
+        response(true, List.of(candle(yesterday)));
+
+        service.loadDailyPrices(false);
+
+        verify(client, never()).downloadHistoricalCandles("111", yesterday, yesterday);
+        verify(client, times(1)).downloadHistoricalCandles("222", yesterday, yesterday);
+        verify(prices, times(1)).saveAll(argThat(rows -> {
+            var iterator = rows.iterator();
+            return iterator.hasNext()
+                    && "PENDING".equals(iterator.next().getStock().getSymbol())
+                    && !iterator.hasNext();
+        }));
+    }
     @Test void fullSyncPreservesExistingRows() {
         response(true,List.of(candle(yesterday)));
         when(prices.findByStockAndTradingDate(stock,yesterday)).thenReturn(Optional.of(DailyPrice.builder().tradingDate(yesterday).build()));
