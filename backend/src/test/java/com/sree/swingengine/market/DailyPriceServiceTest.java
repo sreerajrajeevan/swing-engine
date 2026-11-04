@@ -12,6 +12,8 @@ import java.time.*;
 import java.util.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class DailyPriceServiceTest {
     AngelOneClient client = mock(AngelOneClient.class);
@@ -68,6 +70,12 @@ class DailyPriceServiceTest {
         response(true,List.of(List.of(yesterday+"T00:00:00+05:30",100,102,99,101,0)));
         service.loadDailyPrices(false);
         verify(prices).saveAll(argThat(rows -> rows.iterator().next().getVolume()==0));
+    }
+    @Test void bootstrapFailsClosedWhenProviderReturnsNoWarmupCandles() {
+        response(true, List.of());
+        ReflectionTestUtils.setField(service, "failOnRefreshErrors", true);
+        assertThrows(IllegalStateException.class, () -> service.loadDailyPrices(false));
+        verify(prices, never()).saveAll(any());
     }
     @Test void rejectsProviderDatesBeforeRequestedWindow() {
         response(true,List.of(candle(yesterday.minusDays(1))));
