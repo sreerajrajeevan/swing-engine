@@ -27,14 +27,20 @@ ENV = {
 
 
 class NeonBootstrapPreflightTests(unittest.TestCase):
-    def test_accepts_neon_production_host_database_and_tls(self):
+    def test_accepts_expected_neon_host_database_and_tls(self):
         self.assertEqual(validate_environment(ENV), (HOST, 5432))
 
-    def test_reports_missing_names_without_values(self):
+    def test_all_bootstrap_secret_names_are_required(self):
+        for name in REQUIRED_SECRETS:
+            with self.subTest(name=name), self.assertRaises(PreflightFailure) as caught:
+                validate_environment({**ENV, name: ""})
+            self.assertIn(name, caught.exception.category)
+            self.assertNotIn(ENV["PAPER_BOOTSTRAP_DB_PASSWORD"], str(caught.exception))
+
+    def test_expected_host_variable_is_required(self):
         with self.assertRaises(PreflightFailure) as caught:
-            validate_environment({**ENV, "ANGEL_PIN": ""})
-        self.assertEqual(caught.exception.category, "missing_values:ANGEL_PIN")
-        self.assertNotIn("password-test", str(caught.exception))
+            validate_environment({key: value for key, value in ENV.items() if key != EXPECTED_HOST_VARIABLE})
+        self.assertEqual(caught.exception.category, "missing_variable:" + EXPECTED_HOST_VARIABLE)
 
     def test_rejects_wrong_endpoint_host(self):
         with self.assertRaises(PreflightFailure) as caught:
@@ -52,27 +58,30 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
                 validate_environment({**ENV, "PAPER_BOOTSTRAP_DB_URL": url})
             self.assertEqual(caught.exception.category, expected)
 
-    def test_rejects_missing_tls_and_url_embedded_credentials(self):
-        with self.assertRaises(PreflightFailure) as caught:
-            validate_environment({**ENV, "PAPER_BOOTSTRAP_DB_URL":
-                f"jdbc:postgresql://{HOST}:5432/neondb"})
-        self.assertEqual(caught.exception.category, "sslmode_require_required")
-        with self.assertRaises(PreflightFailure) as caught:
-            validate_environment({**ENV, "PAPER_BOOTSTRAP_DB_URL":
-                f"jdbc:postgresql://user:pw@{HOST}:5432/neondb?sslmode=require"})
-        self.assertEqual(caught.exception.category, "invalid_or_embedded_credentials")
+    def test_rejects_missing_tls_or_credentials_inside_url(self):
+        cases = [
+            (f"jdbc:postgresql://{HOST}:5432/neondb", "sslmode_require_required"),
+            (f"jdbc:postgresql://{HOST}:5432/neondb?sslmode=require&password=secret",
+             "credentials_must_be_separate_secrets"),
+            (f"jdbc:postgresql://user:pw@{HOST}:5432/neondb?sslmode=require",
+             "invalid_or_embedded_credentials"),
+        ]
+        for url, category in cases:
+            with self.subTest(url=url), self.assertRaises(PreflightFailure) as caught:
+                validate_environment({**ENV, "PAPER_BOOTSTRAP_DB_URL": url})
+            self.assertEqual(caught.exception.category, category)
 
-    def test_connection_is_read_only_and_never_prints_or_passes_password_in_arguments(self):
-        result = Mock(returncode=0, stdout="neondb|true\n", stderr="")
+    def test_connection_is_read_only_and_reports_database_size_without_argv_password(self):
+        result = Mock(returncode=0, stdout="neondb|true|4096\n", stderr="")
         run = Mock(return_value=result)
-        check_read_only_connection(ENV, run=run)
+        self.assertEqual(check_read_only_connection(ENV, run=run), 4096)
         args, kwargs = run.call_args
         self.assertEqual(args[0][0], "psql")
         self.assertNotIn("password-test", " ".join(args[0]))
         self.assertIn("BEGIN READ ONLY", args[0][-1])
+        self.assertIn("pg_database_size", args[0][-1])
         self.assertEqual(kwargs["env"]["PGPASSWORD"], ENV["PAPER_BOOTSTRAP_DB_PASSWORD"])
         self.assertEqual(kwargs["env"]["PGSSLMODE"], "require")
-        self.assertNotIn("password-test", str(PreflightFailure("db", "safe")))
 
     def test_connection_error_is_sanitized(self):
         result = Mock(returncode=2, stdout="", stderr="password-test leaked")
