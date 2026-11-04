@@ -58,7 +58,10 @@ jobs:
         run: ./gradlew test check
 
       - name: Test automation preflight rules
-        run: python3 -m unittest discover -s tools/tests -p 'test_paper_preflight.py' -v
+        run: |
+          python3 -m unittest discover -s tools/tests -p 'test_paper_preflight.py' -v
+          python3 -m unittest discover -s tools/tests -p 'test_neon_bootstrap_preflight.py' -v
+          python3 -m unittest discover -s tools/tests -p 'test_angelone_runner_ip.py' -v
 
       - name: Validate all bootstrap secrets before database changes
         if: ${{ inputs.operation == 'bootstrap-operational-data' || inputs.operation == 'bootstrap-preflight' }}
