@@ -12,10 +12,11 @@ Neon announced 1 GB of Postgres storage per Free project on 2 October 2026, so t
 
 ## One-time cloud bootstrap
 
-Create a **new, empty** Neon project/database. Do not restore or dump the local database. Use a project-owner connection only for the one-time bootstrap. The bootstrap workflow creates the application schema, loads the current Nifty 500 list, attaches Angel One instrument tokens, then fetches the bounded price warmup and calculates indicators. It does not create a paper journal, signal, trade, or portfolio. It does not access research tables’ contents.
+Create a **new, empty** Neon project/database. Do not restore or dump the local database. Use a project-owner connection only for the one-time bootstrap. The bootstrap workflow creates the application schema, loads the current Nifty 500 list, attaches Angel One instrument tokens, then fetches up to 460 calendar days of price history (about 300–330 sessions) and calculates indicators. The completed-session selector excludes an unconfirmed current-day daily bar. Existing prices and indicators are append-only and duplicate dates are skipped. Each stock is persisted independently; if the workflow stops, rerun the same operation after fixing the reported cause. The stock-list/token steps are idempotent, successful price/indicator rows remain, and the runner continues from stored per-stock watermarks. In the bootstrap profile, missing candles or any price/indicator error fail the workflow immediately, so a partial import cannot be mistaken for success. No price is synthesized. It does not create a paper journal, signal, trade, or portfolio, and it does not read research tables.
 
-Configure these GitHub Actions secrets in the private repository. For each database URL, use a JDBC URL with `?sslmode=require`; keep the username and password in separate secrets.
+Configure these GitHub Actions secrets in the private repository. For the database URL, use a JDBC URL with `?sslmode=require`; keep username and password in separate secrets.
 
+Secrets:
 - `PAPER_BOOTSTRAP_DB_URL`
 - `PAPER_BOOTSTRAP_DB_USERNAME`
 - `PAPER_BOOTSTRAP_DB_PASSWORD`
@@ -23,9 +24,12 @@ Configure these GitHub Actions secrets in the private repository. For each datab
 - `ANGEL_CLIENT_CODE`
 - `ANGEL_PIN`
 - `ANGEL_TOTP_SECRET`
-- `ANGEL_CLIENT_PUBLIC_IP`
 
-Then choose **Actions → BASELINE_V1 paper trading (manual only) → Run workflow**, select branch `build-with-ai`, and choose `bootstrap-operational-data`. This only bootstraps market data; automatic scheduling and paper trading remain disabled.
+Add the GitHub Actions **variable** `PAPER_BOOTSTRAP_EXPECTED_DB_HOST` (not a secret) with the hostname shown for the Neon `production` branch. The preflight compares this exact host with the hostname in the secret URL, requires the Neon host suffix, database `neondb`, and TLS. It then runs a read-only PostgreSQL query in a read-only transaction to verify the connected database and TLS. It never prints the URL, host, username or password. The expected-host variable is an operator-pinned check; it does not call the Neon management API.
+
+Choose **Actions → BASELINE_V1 paper trading (manual only) → Run workflow**, select `build-with-ai`, and first choose `bootstrap-preflight`. This operation checks required-secret presence, read-only Neon connectivity and TLS, derives the actual GitHub runner egress IP using the already-tested Angel probe logic, and performs only the known read-only RELIANCE historical-candle probe. It does not create schema or import data.
+
+Only after that operation passes should you select `bootstrap-operational-data`. The import workflow again runs these read-only checks before schema creation. It derives `ANGEL_CLIENT_PUBLIC_IP` at runtime from the runner's actual egress address; no static-IP secret is needed for bootstrap. Both operations remain manual-only; automatic scheduling and paper trading stay disabled.
 
 After bootstrap, create a separate login role named `swing_paper_runtime` in Neon and set its password there. As the project owner, run [`cloud-paper-runtime-grants.sql`](../backend/src/main/resources/db/cloud-paper-runtime-grants.sql). It grants access only to the stock, daily-price, daily-indicator, and BASELINE_V1 paper tables; it grants no access to `historical_*` tables. Put its connection details in these runtime secrets:
 
@@ -34,6 +38,10 @@ After bootstrap, create a separate login role named `swing_paper_runtime` in Neo
 - `PAPER_DB_PASSWORD`
 
 Keep the bootstrap-owner secrets out of routine paper cycles. The cloud runtime profile uses TLS and disables Hibernate DDL, so routine execution cannot alter the schema. Do not migrate credentials, old paper journals, old paper trades, or portfolio records. The first fresh paper journal and virtual portfolio are created prospectively by a later, explicitly confirmed paper cycle; the approved settings remain ₹100,000 capital, 0.5% risk/trade, 10% position cap, 10 positions, 100% gross exposure, no leverage.
+
+## Angel One bootstrap request pacing
+
+SmartAPI currently documents historical candle limits of 3 requests/second, 120/minute, and 5,000/hour; limits are enforced per client code. Login is limited to one request/second. The import performs one ONE_DAY candle request per stock, paced at one request per second, and the 460-day range is below the documented 2,000-day per-request maximum. The flow deliberately does not automatically retry failed/rate-limited requests: it stops on the first symbol failure, keeps already committed per-stock rows, and can be safely dispatched again after the issue is resolved. This avoids retry storms and duplicate writes. Ensure no other process is using the same Angel client code during the import.
 
 ## Manual paper-cycle safeguards
 
