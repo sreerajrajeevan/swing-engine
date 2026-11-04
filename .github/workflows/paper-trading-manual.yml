@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Validate only, initialize a new cloud database, or run one prospective paper cycle
+        description: Validate only, run a read-only bootstrap preflight, initialize a new cloud database, or run one prospective paper cycle
         required: true
         type: choice
         default: validate-only
         options:
           - validate-only
+          - bootstrap-preflight
           - bootstrap-operational-data
           - manual-paper-cycle
       confirm_paper_cycle:
@@ -60,7 +61,7 @@ jobs:
         run: python3 -m unittest discover -s tools/tests -p 'test_paper_preflight.py' -v
 
       - name: Validate all bootstrap secrets before database changes
-        if: ${{ inputs.operation == 'bootstrap-operational-data' }}
+        if: ${{ inputs.operation == 'bootstrap-operational-data' || inputs.operation == 'bootstrap-preflight' }}
         env:
           PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
           PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
@@ -69,10 +70,9 @@ jobs:
           ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
           ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
-          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
         run: |
           set -euo pipefail
-          for name in PAPER_BOOTSTRAP_DB_URL PAPER_BOOTSTRAP_DB_USERNAME PAPER_BOOTSTRAP_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET ANGEL_CLIENT_PUBLIC_IP; do
+          for name in PAPER_BOOTSTRAP_DB_URL PAPER_BOOTSTRAP_DB_USERNAME PAPER_BOOTSTRAP_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET; do
             if [[ -z "${!name:-}" ]]; then
               echo "::error title=Missing secret::Set $name in repository Actions secrets. No database changes were made."
               exit 1
@@ -82,6 +82,26 @@ jobs:
             echo "::error title=TLS required::PAPER_BOOTSTRAP_DB_URL must include sslmode=require. No database changes were made."
             exit 1
           fi
+
+      - name: Resolve actual Angel One runner egress IP
+        if: ${{ inputs.operation == 'bootstrap-operational-data' || inputs.operation == 'bootstrap-preflight' }}
+        run: python3 tools/angelone_runner_ip.py --github-env "$GITHUB_ENV"
+
+      - name: Read-only Neon and Angel One preflight
+        if: ${{ inputs.operation == 'bootstrap-operational-data' || inputs.operation == 'bootstrap-preflight' }}
+        env:
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+          PAPER_BOOTSTRAP_EXPECTED_DB_HOST: ${{ vars.PAPER_BOOTSTRAP_EXPECTED_DB_HOST }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+        run: |
+          set -euo pipefail
+          python3 tools/neon_bootstrap_preflight.py --check-connection
+          python3 tools/angelone_readonly_probe.py 2026-09-30
 
       - name: Prepare empty cloud schema
         if: ${{ inputs.operation == 'bootstrap-operational-data' }}
@@ -120,10 +140,9 @@ jobs:
           ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
           ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
-          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
         run: |
           set -euo pipefail
-          for name in ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET ANGEL_CLIENT_PUBLIC_IP; do
+          for name in ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET; do
             if [[ -z "${!name:-}" ]]; then echo "::error title=Missing secret::Set $name in repository Actions secrets."; exit 1; fi
           done
           ./gradlew bootRun --args='--application.mode=SYNC_SYMBOL_TOKENS'
@@ -139,10 +158,9 @@ jobs:
           ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
           ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
-          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
         run: |
           set -euo pipefail
-          for name in ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET ANGEL_CLIENT_PUBLIC_IP; do
+          for name in ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET; do
             if [[ -z "${!name:-}" ]]; then echo "::error title=Missing secret::Set $name in repository Actions secrets."; exit 1; fi
           done
           ./gradlew bootRun --args='--application.mode=DATA_REFRESH'
