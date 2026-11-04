@@ -72,7 +72,7 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
             self.assertEqual(caught.exception.category, category)
 
     def test_connection_is_read_only_and_reports_database_size_without_argv_password(self):
-        result = Mock(returncode=0, stdout="neondb|true|4096\n", stderr="")
+        result = Mock(returncode=0, stdout="neondb|true|4096|0\n", stderr="")
         run = Mock(return_value=result)
         self.assertEqual(check_read_only_connection(ENV, run=run), 4096)
         args, kwargs = run.call_args
@@ -80,8 +80,15 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
         self.assertNotIn("password-test", " ".join(args[0]))
         self.assertIn("BEGIN READ ONLY", args[0][-1])
         self.assertIn("pg_database_size", args[0][-1])
+        self.assertIn("pg_catalog.pg_class", args[0][-1])
         self.assertEqual(kwargs["env"]["PGPASSWORD"], ENV["PAPER_BOOTSTRAP_DB_PASSWORD"])
         self.assertEqual(kwargs["env"]["PGSSLMODE"], "require")
+
+    def test_rejects_nonempty_database_before_bootstrap(self):
+        result = Mock(returncode=0, stdout="neondb|true|4096|2\n", stderr="")
+        with self.assertRaises(PreflightFailure) as caught:
+            check_read_only_connection(ENV, run=Mock(return_value=result))
+        self.assertEqual(caught.exception.category, "database_not_empty")
 
     def test_connection_error_is_sanitized(self):
         result = Mock(returncode=2, stdout="", stderr="password-test leaked")

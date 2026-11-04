@@ -79,7 +79,14 @@ def check_read_only_connection(env: dict[str, str], run=subprocess.run) -> int:
         "BEGIN READ ONLY; "
         "SELECT current_database() || '|' || "
         "COALESCE((SELECT ssl::text FROM pg_stat_ssl WHERE pid = pg_backend_pid()), 'f') || '|' || "
-        "pg_database_size(current_database())::text; "
+        "pg_database_size(current_database())::text || '|' || "
+        "COALESCE((SELECT count(*) FROM pg_catalog.pg_class c "
+        "JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace "
+        "WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') "
+        "AND n.nspname !~ '^pg_toast' AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S') "
+        "AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d "
+        "WHERE d.classid = 'pg_catalog.pg_class'::pg_catalog.regclass "
+        "AND d.objid = c.oid AND d.deptype = 'e')), 0)::text; "
         "COMMIT;"
     )
     try:
@@ -98,8 +105,10 @@ def check_read_only_connection(env: dict[str, str], run=subprocess.run) -> int:
     if len(rows) != 1:
         raise PreflightFailure("database_verification", "database_or_tls_mismatch")
     parts = rows[0].split("|")
-    if len(parts) != 3 or parts[0] != "neondb" or parts[1] != "true" or not parts[2].isdigit():
+    if len(parts) != 4 or parts[0] != "neondb" or parts[1] != "true" or not parts[2].isdigit() or not parts[3].isdigit():
         raise PreflightFailure("database_verification", "database_or_tls_mismatch")
+    if int(parts[3]) != 0:
+        raise PreflightFailure("database_verification", "database_not_empty")
     return int(parts[2])
 
 
