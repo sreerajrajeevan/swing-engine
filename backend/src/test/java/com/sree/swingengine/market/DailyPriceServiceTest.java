@@ -71,6 +71,20 @@ class DailyPriceServiceTest {
         service.loadDailyPrices(false);
         verify(prices).saveAll(argThat(rows -> rows.iterator().next().getVolume()==0));
     }
+    @Test void bootstrapFailsClosedWhenInterruptedDuringApiPacing() {
+        Stock second = Stock.builder().symbol("TEST2").symbolToken("456").build();
+        when(stocks.findAll()).thenReturn(List.of(stock, second));
+        response(true, List.of(candle(yesterday)));
+        ReflectionTestUtils.setField(service, "failOnRefreshErrors", true);
+        Thread.currentThread().interrupt();
+        try {
+            assertThrows(IllegalStateException.class, () -> service.loadDailyPrices(false));
+        } finally {
+            Thread.interrupted(); // clear the deliberately restored interrupt for the test runner
+        }
+        verify(prices).saveAll(any());
+        verify(client, times(1)).downloadHistoricalCandles(any(), any(), any());
+    }
     @Test void bootstrapFailsClosedWhenProviderReturnsNoWarmupCandles() {
         response(true, List.of());
         ReflectionTestUtils.setField(service, "failOnRefreshErrors", true);

@@ -106,6 +106,10 @@ public class DailyPriceService {
                     Thread.sleep(1000);
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
+                    if (failOnRefreshErrors) {
+                        throw new IllegalStateException(
+                                "Bootstrap price refresh interrupted; successful per-stock writes are append-only and safe to resume.");
+                    }
                     log.warn("Sync interrupted.");
                     break;
                 }
