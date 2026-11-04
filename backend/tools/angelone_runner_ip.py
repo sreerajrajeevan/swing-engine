@@ -20,7 +20,10 @@ def write_public_ip(github_env: pathlib.Path, addresses=None) -> None:
     if any(ch in public_ip for ch in "\r\n="):
         raise ProbeFailure("runner_identity", "invalid_public_ip")
     with github_env.open("a", encoding="utf-8") as stream:
-        stream.write(f"ANGEL_CLIENT_PUBLIC_IP={public_ip}\\n")(argv: list[str]) -> int:
+        stream.write(f"ANGEL_CLIENT_PUBLIC_IP={public_ip}\n")
+
+
+def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--github-env", required=True)
     args = parser.parse_args(argv[1:])
