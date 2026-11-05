@@ -13,6 +13,10 @@ from neon_bootstrap_preflight import (
     PreflightFailure,
     REQUIRED_SECRETS,
     check_read_only_connection,
+    audit_recovery_schema,
+    capture_reference_schema,
+    recover_bootstrap_checkpoint,
+    _recovery_transaction_sql,
     inspect_database,
     record_bootstrap_schema,
     validate_environment,
@@ -34,6 +38,8 @@ ENV = {
 def metadata(*, relations=None, marker=False, marker_relation=None):
     return {
         "database": "neondb",
+        "database_objects": {"extensions": [], "event_triggers": [], "publications": [], "foreign_data_wrappers": [], "foreign_servers": [], "large_object_count": 0},
+        "server_version_num": 170000,
         "server_tls": True,
         "database_size": 4096,
         "schemas": ["public"],
@@ -223,6 +229,208 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
             inspect_database(ENV, run=Mock(return_value=process(returncode=2, stderr="password-test leaked")))
         self.assertEqual(caught.exception.category, "connection_or_query_failed")
         self.assertNotIn("password-test", str(caught.exception))
+
+
+    def recovery_reference(self, relations=None):
+        relations = relations or [{
+            "schema": "public", "name": "stocks", "kind": "r",
+            "columns": [{"position": 1, "name": "symbol", "type": "text", "not_null": True, "default": None}],
+            "constraints": [], "indexes": [], "triggers": [], "policies": [], "rules": [],
+        }]
+        canonical = json.dumps(relations, sort_keys=True, separators=(",", ":"))
+        return {
+            "format": "SWING_ENGINE_GENERATED_SCHEMA_V1",
+            "source_commit": "b" * 40,
+            "database": "swing_reference",
+            "database_objects": {"extensions": [], "event_triggers": [], "publications": [], "foreign_data_wrappers": [], "foreign_servers": [], "large_object_count": 0},
+            "sequence_states": {},
+            "server_version_num": 170000,
+            "schemas": ["public"],
+            "object_count": len(relations),
+            "relation_count": len(relations),
+            "schema_document": relations,
+            "schema_fingerprint": hashlib.sha256(canonical.encode()).hexdigest(),
+            "empty_table_count": sum(item.get("kind") in {"r", "p", "m"} for item in relations),
+        }
+
+    def test_local_reference_connection_is_forced_to_loopback_and_never_neon(self):
+        from neon_bootstrap_preflight import _reference_psql
+        local_env = {"SWING_REFERENCE_DB_USERNAME": "reference", "SWING_REFERENCE_DB_PASSWORD": "local-only"}
+        run = Mock(return_value=process("1"))
+        self.assertEqual(_reference_psql("SELECT 1", local_env, run=run), "1")
+        self.assertEqual(run.call_args.kwargs["env"]["PGHOST"], "127.0.0.1")
+        self.assertEqual(run.call_args.kwargs["env"]["PGSSLMODE"], "disable")
+        with self.assertRaises(PreflightFailure) as caught:
+            _reference_psql("SELECT 1", {**local_env, "SWING_REFERENCE_DB_HOST": "example.org"}, run=run)
+        self.assertEqual(caught.exception.category, "reference_target_must_be_local_ephemeral")
+        self.assertEqual(run.call_count, 1)
+
+    def test_recovery_audit_keeps_production_verify_full_required(self):
+        from unittest.mock import patch
+        reference = self.recovery_reference()
+        insecure = {**ENV, "PAPER_BOOTSTRAP_DB_URL": f"jdbc:postgresql://{HOST}:5432/neondb?sslmode=require"}
+        with patch("neon_bootstrap_preflight._metadata") as metadata_call:
+            with self.assertRaises(PreflightFailure) as caught:
+                audit_recovery_schema(insecure, reference, "b" * 40)
+        self.assertEqual(caught.exception.category, "sslmode_verify_full_required")
+        metadata_call.assert_not_called()
+
+    def test_row_audit_disables_rls_filtering_and_quotes_identifiers(self):
+        from neon_bootstrap_preflight import _table_row_counts
+        run = Mock(return_value=process("0"))
+        counts = _table_row_counts(ENV, [{"schema": "public", "name": "a\"b", "kind": "r"}], run=run)
+        self.assertEqual(counts, {"public.a\"b": 0})
+        sql = run.call_args.args[0][-1]
+        self.assertIn("BEGIN READ ONLY; SET row_security = off; SELECT count(*) FROM \"public\".\"a\"\"b\"; COMMIT;", sql)
+
+    def test_recovery_audit_accepts_only_exact_empty_reference_schema(self):
+        from unittest.mock import patch
+        reference = self.recovery_reference()
+        live = metadata(relations=reference["schema_document"])
+        with patch("neon_bootstrap_preflight._metadata", return_value=live), \
+             patch("neon_bootstrap_preflight._table_row_counts", return_value={"public.stocks": 0}):
+            report = audit_recovery_schema(ENV, reference, "b" * 40)
+        self.assertEqual(report["table_count"], 1)
+        self.assertEqual(report["object_count"], 1)
+        self.assertTrue(report["empty"])
+
+    def test_recovery_audit_rejects_unexpected_objects_and_schema_drift(self):
+        from unittest.mock import patch
+        reference = self.recovery_reference()
+        live = metadata(relations=reference["schema_document"] + [{"schema": "public", "name": "surprise", "kind": "r"}])
+        with patch("neon_bootstrap_preflight._metadata", return_value=live), \
+             patch("neon_bootstrap_preflight._table_row_counts") as counts:
+            with self.assertRaises(PreflightFailure) as caught:
+                audit_recovery_schema(ENV, reference, "b" * 40)
+        self.assertEqual(caught.exception.category, "schema_mismatch")
+        counts.assert_not_called()
+
+    def test_recovery_audit_rejects_nonzero_existing_records(self):
+        from unittest.mock import patch
+        reference = self.recovery_reference()
+        live = metadata(relations=reference["schema_document"])
+        with patch("neon_bootstrap_preflight._metadata", return_value=live), \
+             patch("neon_bootstrap_preflight._table_row_counts", return_value={"public.stocks": 1}):
+            with self.assertRaises(PreflightFailure) as caught:
+                audit_recovery_schema(ENV, reference, "b" * 40)
+        self.assertEqual(caught.exception.category, "existing_records")
+
+    def test_recovery_audit_rejects_unexpected_schema_marker_or_server_version(self):
+        from unittest.mock import patch
+        reference = self.recovery_reference()
+        for change, category in [
+            ({"schemas": ["public", "extra"]}, "unexpected_schema"),
+            ({"marker_exists": True}, "marker_already_exists"),
+            ({"server_version_num": 160000}, "reference_server_version_mismatch"),
+        ]:
+            with self.subTest(category=category):
+                changed = metadata(relations=reference["schema_document"])
+                changed.update(change)
+                with patch("neon_bootstrap_preflight._metadata", return_value=changed), \
+                     patch("neon_bootstrap_preflight._table_row_counts", return_value={"public.stocks": 0}):
+                    with self.assertRaises(PreflightFailure) as caught:
+                        audit_recovery_schema(ENV, reference, "b" * 40)
+                    self.assertEqual(caught.exception.category, category)
+
+    def test_recovery_audit_rejects_advanced_sequences_even_when_tables_are_empty(self):
+        from unittest.mock import patch
+        reference = self.recovery_reference([{
+            "schema": "public", "name": "stock_seq", "kind": "S",
+            "sequence_definition": {"start": 1, "increment": 1},
+        }])
+        reference["sequence_states"] = {"public.stock_seq": {"start": 1, "last_value": 1, "is_called": False}}
+        live = metadata(relations=reference["schema_document"])
+        with patch("neon_bootstrap_preflight._metadata", return_value=live), \
+             patch("neon_bootstrap_preflight._table_row_counts", return_value={}), \
+             patch("neon_bootstrap_preflight._sequence_states", return_value={"public.stock_seq": {"start": 1, "last_value": 2, "is_called": True}}):
+            with self.assertRaises(PreflightFailure) as caught:
+                audit_recovery_schema(ENV, reference, "b" * 40)
+        self.assertEqual(caught.exception.category, "sequence_state_mismatch")
+
+    def test_recovery_audit_rejects_unexpected_database_level_objects(self):
+        from unittest.mock import patch
+        reference = self.recovery_reference()
+        live = metadata(relations=reference["schema_document"])
+        live["database_objects"]["publications"] = [{"name": "unexpected"}]
+        with patch("neon_bootstrap_preflight._metadata", return_value=live), \
+             patch("neon_bootstrap_preflight._table_row_counts") as counts:
+            with self.assertRaises(PreflightFailure) as caught:
+                audit_recovery_schema(ENV, reference, "b" * 40)
+        self.assertEqual(caught.exception.category, "schema_mismatch")
+        counts.assert_not_called()
+
+    def test_reference_fingerprint_and_source_commit_are_verified(self):
+        from neon_bootstrap_preflight import _validate_reference
+        reference = self.recovery_reference()
+        _validate_reference(reference, "b" * 40)
+        with self.assertRaises(PreflightFailure) as caught:
+            _validate_reference(reference, "c" * 40)
+        self.assertEqual(caught.exception.category, "reference_code_version_mismatch")
+        tampered = {**reference, "schema_document": reference["schema_document"] + [{"schema": "public", "name": "extra", "kind": "r"}]}
+        with self.assertRaises(PreflightFailure) as caught:
+            _validate_reference(tampered, "b" * 40)
+        self.assertEqual(caught.exception.category, "reference_fingerprint_mismatch")
+
+    def test_reference_capture_requires_generated_empty_local_schema_and_writes_manifest(self):
+        import tempfile
+        from unittest.mock import patch
+        reference = self.recovery_reference()
+        local = {**metadata(relations=reference["schema_document"]), "database": "swing_reference"}
+        with tempfile.NamedTemporaryFile() as output, \
+             patch("neon_bootstrap_preflight._local_metadata", return_value=local), \
+             patch("neon_bootstrap_preflight._table_row_counts", return_value={"public.stocks": 0}):
+            saved = capture_reference_schema(output.name, "b" * 40, env={})
+            output.seek(0)
+            parsed = json.load(output)
+        self.assertEqual(parsed["schema_fingerprint"], saved["schema_fingerprint"])
+        self.assertEqual(parsed["source_commit"], "b" * 40)
+        self.assertEqual(parsed["empty_table_count"], 1)
+
+    def test_reference_capture_rejects_nonempty_generated_schema(self):
+        from unittest.mock import patch
+        reference = self.recovery_reference()
+        local = {**metadata(relations=reference["schema_document"]), "database": "swing_reference"}
+        with patch("neon_bootstrap_preflight._local_metadata", return_value=local), \
+             patch("neon_bootstrap_preflight._table_row_counts", return_value={"public.stocks": 1}):
+            with self.assertRaises(PreflightFailure) as caught:
+                capture_reference_schema("/unused", "b" * 40, env={})
+        self.assertEqual(caught.exception.category, "reference_database_not_empty")
+
+    def test_recovery_requires_explicit_authorization_before_any_database_call(self):
+        from unittest.mock import Mock
+        run = Mock()
+        with self.assertRaises(PreflightFailure) as caught:
+            recover_bootstrap_checkpoint(ENV, self.recovery_reference(), "b" * 40, authorized=False, run=run)
+        self.assertEqual(caught.exception.category, "explicit_authorization_required")
+        run.assert_not_called()
+
+    def test_recovery_transaction_rechecks_locked_schema_and_rows_before_marker_atomically(self):
+        from unittest.mock import patch
+        reference = self.recovery_reference()
+        live = metadata(relations=reference["schema_document"])
+        with patch("neon_bootstrap_preflight._metadata", return_value=live), \
+             patch("neon_bootstrap_preflight._table_row_counts", return_value={"public.stocks": 0}), \
+             patch("neon_bootstrap_preflight._psql") as psql, \
+             patch("neon_bootstrap_preflight.inspect_database", return_value=("resume", live)):
+            recover_bootstrap_checkpoint(ENV, reference, "b" * 40, authorized=True)
+        sql = psql.call_args.args[1]
+        self.assertIn("LOCK TABLE \"public\".\"stocks\" IN SHARE MODE", sql)
+        self.assertIn("RECOVERY_SCHEMA_CHANGED", sql)
+        self.assertIn("RECOVERY_RECORDS_FOUND", sql)
+        self.assertIn("RECOVERY_SEQUENCE_STATE_CHANGED", sql)
+        self.assertIn("SET LOCAL row_security = off", sql)
+        self.assertIn("CREATE TABLE public.swing_engine_bootstrap_state", sql)
+        self.assertIn("INSERT INTO public.swing_engine_bootstrap_state", sql)
+        self.assertFalse(psql.call_args.kwargs["read_only"])
+
+    def test_transaction_sql_quotes_untrusted_identifiers_and_binds_reference_fingerprint(self):
+        reference = self.recovery_reference([{
+            "schema": 'public"; DROP SCHEMA public;--', "name": 'x"; select 1;--', "kind": "r",
+        }])
+        sql = _recovery_transaction_sql(reference, "b" * 40)
+        self.assertIn('"public""; DROP SCHEMA public;--"."x""; select 1;--"', sql)
+        self.assertIn(reference["schema_fingerprint"], sql)
+
 
 
 if __name__ == "__main__":
