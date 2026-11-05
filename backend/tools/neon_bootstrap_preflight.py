@@ -234,7 +234,9 @@ def _psql(env: dict[str, str], sql: str, *, run=subprocess.run, read_only=True, 
         "PGCONNECT_TIMEOUT": "10",
         "PGAPPNAME": "swing-engine-bootstrap-preflight",
     }
-    statement = ("BEGIN READ ONLY; " if read_only else "BEGIN; ") + sql + " COMMIT;"
+    # Callers may supply SQL with or without a final terminator. COMMIT must
+    # always be a separate statement, including for the checkpoint INSERT.
+    statement = ("BEGIN READ ONLY; " if read_only else "BEGIN; ") + sql.rstrip().rstrip(";") + "; COMMIT;"
     try:
         command = ["psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1"]
         for name, value in (variables or {}).items():
