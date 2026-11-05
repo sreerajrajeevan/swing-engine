@@ -4,15 +4,21 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Validate only, run a read-only bootstrap preflight, initialize a new cloud database, or run one prospective paper cycle
+        description: Validate, read-only bootstrap preflight, schema recovery audit, initialize a new cloud database, or run one prospective paper cycle
         required: true
         type: choice
         default: validate-only
         options:
           - validate-only
           - bootstrap-preflight
+          - bootstrap-recovery
           - bootstrap-operational-data
           - manual-paper-cycle
+      confirm_schema_recovery:
+        description: Explicitly authorize creating the bootstrap checkpoint only after the exact empty-schema audit passes
+        required: true
+        type: boolean
+        default: false
       confirm_paper_cycle:
         description: Required confirmation before the manual PAPER_TRADING mode can run
         required: true
@@ -27,7 +33,109 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  bootstrap-recovery:
+    if: ${{ inputs.operation == 'bootstrap-recovery' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      reference-postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: swing_reference
+          POSTGRES_USER: swing_reference
+          POSTGRES_PASSWORD: local-reference-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U swing_reference -d swing_reference"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+      - name: Require the development branch
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/build-with-ai" ]]; then
+            echo "::error title=Wrong branch::Run this preparation workflow on build-with-ai only."
+            exit 1
+          fi
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run tests before recovery audit
+        run: |
+          ./gradlew test check
+          python3 -m unittest discover -s tools/tests -p 'test_neon_bootstrap_preflight.py' -v
+      - name: Generate fresh reference schema from this exact commit
+        env:
+          SPRING_PROFILES_ACTIVE: paper-bootstrap
+          PAPER_BOOTSTRAP_DB_URL: jdbc:postgresql://127.0.0.1:5432/swing_reference?sslmode=disable
+          PAPER_BOOTSTRAP_DB_USERNAME: swing_reference
+          PAPER_BOOTSTRAP_DB_PASSWORD: local-reference-only
+          SWING_REFERENCE_DB_USERNAME: swing_reference
+          SWING_REFERENCE_DB_PASSWORD: local-reference-only
+        run: |
+          set -euo pipefail
+          ./gradlew bootRun --args='--application.mode=NONE --spring.jpa.hibernate.ddl-auto=create-only --spring.datasource.hikari.data-source-properties.sslmode=disable'
+          python3 tools/neon_bootstrap_preflight.py --capture-reference --reference-output "$RUNNER_TEMP/schema-reference.json" --source-commit "$GITHUB_SHA"
+      - name: Audit existing Neon schema read-only
+        id: recovery_audit
+        env:
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+          PAPER_BOOTSTRAP_EXPECTED_DB_HOST: ${{ vars.PAPER_BOOTSTRAP_EXPECTED_DB_HOST }}
+        run: |
+          set -euo pipefail
+          for name in PAPER_BOOTSTRAP_DB_URL PAPER_BOOTSTRAP_DB_USERNAME PAPER_BOOTSTRAP_DB_PASSWORD PAPER_BOOTSTRAP_EXPECTED_DB_HOST; do
+            if [[ -z "${!name:-}" ]]; then echo "::error title=Missing connection setting::Set $name. No database changes were made."; exit 1; fi
+          done
+          python3 tools/neon_bootstrap_preflight.py --audit-recovery --reference "$RUNNER_TEMP/schema-reference.json" --source-commit "$GITHUB_SHA"
+      - name: Recover bootstrap checkpoint only with explicit authorization
+        id: recovery_write
+        if: ${{ inputs.confirm_schema_recovery }}
+        env:
+          PAPER_BOOTSTRAP_DB_URL: ${{ secrets.PAPER_BOOTSTRAP_DB_URL }}
+          PAPER_BOOTSTRAP_DB_USERNAME: ${{ secrets.PAPER_BOOTSTRAP_DB_USERNAME }}
+          PAPER_BOOTSTRAP_DB_PASSWORD: ${{ secrets.PAPER_BOOTSTRAP_DB_PASSWORD }}
+          PAPER_BOOTSTRAP_EXPECTED_DB_HOST: ${{ vars.PAPER_BOOTSTRAP_EXPECTED_DB_HOST }}
+        run: |
+          set -euo pipefail
+          python3 tools/neon_bootstrap_preflight.py --recover-schema --authorize-recovery --reference "$RUNNER_TEMP/schema-reference.json" --source-commit "$GITHUB_SHA"
+      - name: Write safe recovery summary
+        if: always()
+        env:
+          CONFIRM_SCHEMA_RECOVERY: ${{ inputs.confirm_schema_recovery }}
+          JOB_RESULT: ${{ job.status }}
+          AUDIT_RESULT: ${{ steps.recovery_audit.outcome }}
+          WRITE_RESULT: ${{ steps.recovery_write.outcome }}
+        run: |
+          {
+            echo "## Neon bootstrap schema recovery"
+            echo "- Branch: ${GITHUB_REF_NAME}"
+            echo "- Recovery job: ${JOB_RESULT}"
+            echo "- Read-only exact-schema audit: ${AUDIT_RESULT:-not run}"
+            echo "- Checkpoint recovery: ${WRITE_RESULT:-not authorized}"
+            echo "- Explicit recovery confirmation: ${CONFIRM_SCHEMA_RECOVERY}"
+            echo "- Database bootstrap, market-data import, paper trading, and scheduling: not run."
+            echo "- Credentials: never printed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   manual-operation:
+    if: ${{ inputs.operation != 'bootstrap-recovery' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
