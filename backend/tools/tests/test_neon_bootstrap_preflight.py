@@ -174,6 +174,8 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
         write_args, write_kwargs = run.call_args_list[1]
         self.assertIn("CREATE TABLE public.swing_engine_bootstrap_state", write_args[0][-1])
         self.assertIn(f"VALUES ('{expected_state}')", write_args[0][-1])
+        # COMMIT must be a separate SQL statement, not part of INSERT.
+        self.assertTrue(write_args[0][-1].endswith(f"VALUES ('{expected_state}'); COMMIT;"))
         self.assertNotIn(":'bootstrap_state'", write_args[0][-1])
         self.assertNotIn("bootstrap_state=", " ".join(write_args[0]))
         self.assertEqual(write_kwargs["env"]["PGSSLMODE"], "verify-full")
