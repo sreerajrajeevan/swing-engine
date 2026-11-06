@@ -454,7 +454,7 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
         self.assertIn("database_objects.publications", rendered)
         self.assertNotIn("varchar(32)", rendered)
         self.assertNotIn("text", rendered)
-        self.assertNotIn("unexpected_publication", rendered)
+        self.assertIn("database_objects.publications[unexpected_publication]", rendered)
 
         with patch("neon_bootstrap_preflight._metadata", return_value=live):
             with self.assertRaises(PreflightFailure) as caught:
