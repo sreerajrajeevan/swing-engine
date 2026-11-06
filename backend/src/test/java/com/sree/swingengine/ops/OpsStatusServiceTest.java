@@ -22,7 +22,7 @@ class OpsStatusServiceTest {
         var properties=new PaperTradingProperties();properties.setScheduleEnabled(false);
         var safe=LocalDate.of(2026,9,29);when(selector.select(any())).thenReturn(safe);
         when(prices.findLatestTradingDate()).thenReturn(safe);when(indicators.findLatestTradingDate()).thenReturn(safe);
-        when(stocks.findAll()).thenReturn(List.of());when(signals.findAll()).thenReturn(List.of());
+        when(stocks.findAllByActiveTrue()).thenReturn(List.of());when(signals.findAll()).thenReturn(List.of());
         when(journals.findByStrategyVersion(StrategyVersion.BASELINE_V1)).thenReturn(Optional.empty());
         var calendar=new NseTradingCalendar(List.of(
                 new NseTradingCalendar.Session(LocalDate.of(2026,9,28), NseTradingCalendar.SessionType.NORMAL,"test"),

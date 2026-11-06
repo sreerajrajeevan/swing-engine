@@ -45,6 +45,23 @@ class PaperBootstrapConfigurationTest {
     }
 
     @Test
+    void cloudPaperRuntimeRequiresHostVerifiedTlsWithRunnerCaBundle() throws Exception {
+        Properties properties = new Properties();
+        try (InputStream stream = getClass().getResourceAsStream("/application-paper-cloud.properties")) {
+            assertNotNull(stream, "paper-cloud profile must be packaged on the runtime classpath");
+            properties.load(stream);
+        }
+
+        assertEquals("verify-full",
+                properties.getProperty("spring.datasource.hikari.data-source-properties.sslmode"));
+        assertEquals("/etc/ssl/certs/ca-certificates.crt",
+                properties.getProperty("spring.datasource.hikari.data-source-properties.sslrootcert"));
+        assertEquals("none", properties.getProperty("spring.jpa.hibernate.ddl-auto"));
+        assertEquals("false", properties.getProperty("paper.trading.enabled"));
+        assertEquals("false", properties.getProperty("paper.trading.schedule-enabled"));
+    }
+
+    @Test
     void oneShotCommandRunnerReturnsWithoutWebServerOrScheduledTasks() {
         OPERATION_RUNS.set(0);
         SpringApplication application = new SpringApplication(OneShotBootstrapApplication.class);

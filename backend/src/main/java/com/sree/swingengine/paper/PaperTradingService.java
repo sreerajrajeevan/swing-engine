@@ -33,7 +33,7 @@ public class PaperTradingService {
         var journal=journalService.openOrGet(session);portfolios.openOrGet(journal,policy);
         portfolios.markAtOpen(journal,session);
         int ok=0,failed=0,newSignals=0,breakouts=0,pullbacks=0,actionable=0,riskUnavailable=0,stale=0;
-        var universe=stocks.findAll().stream().sorted(Comparator.comparing(s->s.getSymbol()==null?"":s.getSymbol())).toList();
+        var universe=stocks.findAllByActiveTrue().stream().sorted(Comparator.comparing(s->s.getSymbol()==null?"":s.getSymbol())).toList();
         for(var stock:universe){try{
             var a=analysis.analyze(stock,session);ok++;
             if(a.getRisk()==null||a.getRisk().getStrength()==RiskStrength.UNAVAILABLE){riskUnavailable++;continue;}

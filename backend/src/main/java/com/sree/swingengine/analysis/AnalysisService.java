@@ -39,7 +39,7 @@ public class AnalysisService {
 
     public void analyzeStocks() {
 
-        List<Stock> stocks = stockRepository.findAll();
+        List<Stock> stocks = stockRepository.findAllByActiveTrue();
 
         List<StockAnalysisResult> shortlisted = new ArrayList<>();
 

@@ -53,7 +53,7 @@ To prepare for a later test, add the runtime database secrets and Angel One secr
 4. Rechecks the cutoff and passes the completed evaluation session as the prospective start. The existing signal timestamp guard rejects any next-open fill whose signal was not created before that session’s official open; journal-gap fills remain rejected.
 5. Uses workflow-level concurrency serialization, plus the existing unique/idempotent paper journal and trade keys. Scheduling remains disabled.
 
-If any stock remains stale (including a suspended or failed-refresh symbol), the cycle stops before journal mutation. Resolve or explicitly exclude the data problem through the existing supported operations before trying again; never create a synthetic bar.
+If any active stock remains stale (including a suspended or failed-refresh symbol), the cycle stops before journal mutation. Reviewed operational exclusions are documented in [operational-marketdata-eligibility.md](../backend/docs/operational-marketdata-eligibility.md); they remain inactive until their classification or provider mapping is reverified. Never create a synthetic bar.
 
 The workflow writes a concise paper-cycle result to the GitHub Actions run summary. On failure, the summary reports the failed run status and the step logs contain the operational error; secret values are not echoed.
 

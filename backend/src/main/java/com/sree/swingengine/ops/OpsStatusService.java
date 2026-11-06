@@ -88,7 +88,7 @@ public class OpsStatusService {
 
         var stale = new ArrayList<StaleSymbol>();
         var warnings = new ArrayList<String>();
-        for (var stock : stocks.findAll().stream().sorted(Comparator.comparing(s -> s.getSymbol() == null ? "" : s.getSymbol())).toList()) {
+        for (var stock : stocks.findAllByActiveTrue().stream().sorted(Comparator.comparing(s -> s.getSymbol() == null ? "" : s.getSymbol())).toList()) {
             var latest = prices.findTopByStockOrderByTradingDateDesc(stock).map(p -> p.getTradingDate()).orElse(null);
             if (latest == null || latest.isBefore(safe)) {
                 int lag = latest == null || latest.isBefore(calendar.coverageStart()) ? -1 : calendar.sessionDistance(latest, safe);

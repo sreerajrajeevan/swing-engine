@@ -20,7 +20,7 @@ class PaperTradingServiceTest {
     PaperTradingService service=new PaperTradingService(stocks,analysis,journals,execution,signals,properties,portfolios);
     void configure(){properties.setAccountCapital(n("100000"));properties.setRiskPercentPerTrade(n("0.5"));properties.setMaxPositionExposurePercent(n("10"));
         properties.setMaxConcurrentPositions(10);properties.setMaxGrossExposurePercent(n("100"));}
-    void base(){configure();var stock=stock();when(stocks.findAll()).thenReturn(List.of(stock));when(journals.openOrGet(date)).thenReturn(PaperJournal.open(StrategyVersion.BASELINE_V1,date));
+    void base(){configure();var stock=stock();when(stocks.findAllByActiveTrue()).thenReturn(List.of(stock));when(journals.openOrGet(date)).thenReturn(PaperJournal.open(StrategyVersion.BASELINE_V1,date));
         when(signals.findByStatusIn(any())).thenReturn(List.of());when(signals.countByStatusIn(any())).thenReturn(0L);}
 
     @Test void riskUnavailableCreatesNoPaperSignal(){
