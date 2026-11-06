@@ -433,5 +433,52 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
 
 
 
+    def test_recovery_audit_emits_sanitized_schema_diff_without_values(self):
+        from unittest.mock import patch
+        from neon_bootstrap_preflight import schema_diff_summary
+        reference = self.recovery_reference([
+            {"schema": "public", "name": "stocks", "kind": "r",
+             "columns": [{"name": "symbol", "type": "text"}]},
+        ])
+        live = metadata(relations=[
+            {"schema": "public", "name": "stocks", "kind": "r",
+             "columns": [{"name": "symbol", "type": "varchar(32)"}]},
+            {"schema": "public", "name": "extra_table", "kind": "r", "columns": []},
+        ])
+        live["database_objects"]["publications"] = [{"name": "unexpected_publication"}]
+        report = schema_diff_summary(reference, live)
+        rendered = json.dumps(report, sort_keys=True)
+        self.assertEqual(report["missing_object_count"], 0)
+        self.assertEqual(report["unexpected_objects"], ["public.extra_table"])
+        self.assertEqual(report["changed_objects"][0]["fields"], ["columns[symbol].type"])
+        self.assertIn("database_objects.publications", rendered)
+        self.assertNotIn("varchar(32)", rendered)
+        self.assertNotIn("text", rendered)
+        self.assertIn("database_objects.publications[unexpected_publication]", rendered)
+
+        with patch("neon_bootstrap_preflight._metadata", return_value=live):
+            with self.assertRaises(PreflightFailure) as caught:
+                audit_recovery_schema(ENV, reference, "b" * 40)
+        self.assertEqual(caught.exception.category, "schema_mismatch")
+        self.assertEqual(caught.exception.details, report)
+
+    def test_schema_diff_never_emits_routine_source_or_nonstandard_identifiers(self):
+        from neon_bootstrap_preflight import schema_diff_summary
+        reference = self.recovery_reference([
+            {"schema": "public", "name": "safe_fn", "kind": "routine",
+             "identity_arguments": "", "source": "expected"},
+        ])
+        live = metadata(relations=[
+            {"schema": "public", "name": "safe_fn", "kind": "routine",
+             "identity_arguments": "", "source": "password=do-not-log"},
+            {"schema": "public", "name": "password=secret-value", "kind": "routine",
+             "identity_arguments": "", "source": "x"},
+        ])
+        report = schema_diff_summary(reference, live)
+        rendered = json.dumps(report, sort_keys=True)
+        self.assertNotIn("password=do-not-log", rendered)
+        self.assertNotIn("secret-value", rendered)
+        self.assertIn("<nonstandard_identifier>", rendered)
+
 if __name__ == "__main__":
     unittest.main()
