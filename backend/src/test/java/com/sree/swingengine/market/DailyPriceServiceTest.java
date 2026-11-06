@@ -29,7 +29,7 @@ class DailyPriceServiceTest {
     LocalDate yesterday = LocalDate.of(2026,9,23);
 
     @BeforeEach void setup() {
-        when(stocks.findAll()).thenReturn(List.of(stock));
+        when(stocks.findAllByActiveTrue()).thenReturn(List.of(stock));
         when(prices.findTopByStockOrderByTradingDateDesc(stock)).thenReturn(Optional.of(
                 DailyPrice.builder().tradingDate(yesterday.minusDays(1)).build()));
     }
@@ -73,7 +73,7 @@ class DailyPriceServiceTest {
     }
     @Test void bootstrapFailsClosedWhenInterruptedDuringApiPacing() {
         Stock second = Stock.builder().symbol("TEST2").symbolToken("456").build();
-        when(stocks.findAll()).thenReturn(List.of(stock, second));
+        when(stocks.findAllByActiveTrue()).thenReturn(List.of(stock, second));
         response(true, List.of(candle(yesterday)));
         ReflectionTestUtils.setField(service, "failOnRefreshErrors", true);
         Thread.currentThread().interrupt();
@@ -106,7 +106,7 @@ class DailyPriceServiceTest {
     @Test void resumedImportSkipsAlreadyPersistedStockAndAddsOnlyMissingRows() {
         Stock completed = Stock.builder().symbol("DONE").symbolToken("111").build();
         Stock pending = Stock.builder().symbol("PENDING").symbolToken("222").build();
-        when(stocks.findAll()).thenReturn(List.of(completed, pending));
+        when(stocks.findAllByActiveTrue()).thenReturn(List.of(completed, pending));
         when(prices.findTopByStockOrderByTradingDateDesc(completed)).thenReturn(Optional.of(
                 DailyPrice.builder().tradingDate(yesterday).build()));
         when(prices.findTopByStockOrderByTradingDateDesc(pending)).thenReturn(Optional.of(
@@ -157,4 +157,11 @@ class DailyPriceServiceTest {
         response(true,List.of(candle(LocalDate.of(2026,9,19))));
         service.loadDailyPrices(false);verify(prices,never()).saveAll(any());
     }
+    @Test void refreshUsesOnlyOperationallyActiveStocks() {
+        response(true, List.of(candle(yesterday)));
+        service.loadDailyPrices(false);
+        verify(stocks).findAllByActiveTrue();
+        verify(stocks, never()).findAll();
+    }
+
 }
