@@ -13,6 +13,7 @@ import java.util.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.springframework.test.util.ReflectionTestUtils;
 
 class DailyPriceServiceTest {
@@ -89,6 +90,17 @@ class DailyPriceServiceTest {
         response(true, List.of());
         ReflectionTestUtils.setField(service, "failOnRefreshErrors", true);
         assertThrows(IllegalStateException.class, () -> service.loadDailyPrices(false));
+        verify(prices, never()).saveAll(any());
+    }
+    @Test void bootstrapFailureReportsSafeCandleValidationCategoryAndDate() {
+        response(true, List.of(List.of(yesterday+"T00:00:00+05:30",100,90,99,101,1000)));
+        ReflectionTestUtils.setField(service, "failOnRefreshErrors", true);
+
+        var failure = assertThrows(IllegalStateException.class, () -> service.loadDailyPrices(false));
+
+        assertTrue(failure.getMessage().contains("VALIDATE_HISTORICAL_CANDLES"));
+        assertTrue(failure.getMessage().contains("INCONSISTENT_OHLC_RANGE"));
+        assertTrue(failure.getMessage().contains("date=" + yesterday));
         verify(prices, never()).saveAll(any());
     }
     @Test void rejectsProviderDatesBeforeRequestedWindow() {
