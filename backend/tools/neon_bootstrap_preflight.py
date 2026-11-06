@@ -216,15 +216,22 @@ WITH app_schemas AS (
     FROM pg_catalog.pg_type t
     JOIN app_schemas n ON n.oid = t.typnamespace
     WHERE t.typtype <> 'p'
-      -- A table's implicit composite row type is catalog metadata for that
-      -- relation, not an independent application object. Exclude only the
-      -- recovery marker's generated row type so its creation does not change
-      -- the fingerprint recorded immediately before the marker transaction.
+      -- The checkpoint table creates both an implicit composite row type and
+      -- its array type. Neither is an independent application object; exclude
+      -- only these generated types so the pre-marker fingerprint remains stable.
       AND NOT (
-        pg_catalog.to_regclass('public.swing_engine_bootstrap_state') IS NOT NULL
-        AND n.nspname = 'public'
-        AND t.typtype = 'c'
-        AND t.typrelid = pg_catalog.to_regclass('public.swing_engine_bootstrap_state')
+        n.nspname = 'public'
+        AND pg_catalog.to_regclass('public.swing_engine_bootstrap_state') IS NOT NULL
+        AND (
+          t.oid = (
+            SELECT c.reltype FROM pg_catalog.pg_class c
+            WHERE c.oid = pg_catalog.to_regclass('public.swing_engine_bootstrap_state')
+          )
+          OR t.typelem = (
+            SELECT c.reltype FROM pg_catalog.pg_class c
+            WHERE c.oid = pg_catalog.to_regclass('public.swing_engine_bootstrap_state')
+          )
+        )
       )
       AND NOT EXISTS (
         SELECT 1 FROM pg_catalog.pg_depend d
