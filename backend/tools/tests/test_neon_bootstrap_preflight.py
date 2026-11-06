@@ -480,5 +480,27 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
         self.assertNotIn("secret-value", rendered)
         self.assertIn("<nonstandard_identifier>", rendered)
 
+    def test_schema_diff_reports_index_names_and_hashes_without_sql(self):
+        from neon_bootstrap_preflight import schema_diff_summary
+        expected_def = "CREATE INDEX stock_old_idx ON public.stocks USING btree (symbol)"
+        actual_def = "CREATE INDEX stock_new_idx ON public.stocks USING btree (symbol DESC /* password=never-log */)"
+        reference = self.recovery_reference([{
+            "schema": "public", "name": "stocks", "kind": "r",
+            "indexes": [{"definition": expected_def, "unique": False, "primary": False,
+                         "valid": True, "ready": True, "replica_identity": False}],
+        }])
+        live = metadata(relations=[{
+            "schema": "public", "name": "stocks", "kind": "r",
+            "indexes": [{"definition": actual_def, "unique": False, "primary": False,
+                         "valid": True, "ready": True, "replica_identity": False}],
+        }])
+        detail = schema_diff_summary(reference, live)["changed_objects"][0]
+        self.assertEqual(detail["expected_indexes"][0]["name"], "stock_old_idx")
+        self.assertEqual(detail["actual_indexes"][0]["name"], "stock_new_idx")
+        self.assertNotEqual(detail["expected_indexes"][0]["definition_sha256"],
+                            detail["actual_indexes"][0]["definition_sha256"])
+        self.assertNotIn("CREATE INDEX", json.dumps(detail))
+        self.assertNotIn("password=never-log", json.dumps(detail))
+
 if __name__ == "__main__":
     unittest.main()
