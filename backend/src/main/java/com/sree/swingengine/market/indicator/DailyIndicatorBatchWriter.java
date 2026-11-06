@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -37,13 +38,19 @@ public class DailyIndicatorBatchWriter {
         if (indicators == null || indicators.isEmpty()) {
             return;
         }
+        for (DailyIndicator indicator : indicators) {
+            if (indicator == null || indicator.getStock() == null || indicator.getStock().getId() == null
+                    || indicator.getTradingDate() == null) {
+                throw new IllegalArgumentException("Persisted stock and trading date are required for indicators");
+            }
+        }
         LocalDateTime persistedAt = LocalDateTime.now();
         jdbcTemplate.batchUpdate(INSERT_SQL, new BatchPreparedStatementSetter() {
             @Override
             public void setValues(PreparedStatement statement, int index) throws SQLException {
                 DailyIndicator indicator = indicators.get(index);
                 statement.setLong(1, indicator.getStock().getId());
-                statement.setObject(2, indicator.getTradingDate());
+                statement.setDate(2, java.sql.Date.valueOf(indicator.getTradingDate()));
                 statement.setBigDecimal(3, indicator.getEma20());
                 statement.setBigDecimal(4, indicator.getEma50());
                 statement.setBigDecimal(5, indicator.getEma200());
@@ -70,8 +77,8 @@ public class DailyIndicatorBatchWriter {
                 statement.setBigDecimal(22, indicator.getMfi());
                 statement.setBigDecimal(23, indicator.getVolumeSma20());
                 statement.setBigDecimal(24, indicator.getRelativeVolume());
-                statement.setObject(25, persistedAt);
-                statement.setObject(26, persistedAt);
+                statement.setTimestamp(25, Timestamp.valueOf(persistedAt));
+                statement.setTimestamp(26, Timestamp.valueOf(persistedAt));
             }
 
             @Override
