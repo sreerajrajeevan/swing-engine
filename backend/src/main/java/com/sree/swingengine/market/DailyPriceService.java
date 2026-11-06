@@ -63,7 +63,7 @@ public class DailyPriceService {
 
         long startTime = System.currentTimeMillis();
 
-        List<Stock> stocks = stockRepository.findAll();
+        List<Stock> stocks = stockRepository.findAllByActiveTrue();
 
         int success = 0;
         int failed = 0;
