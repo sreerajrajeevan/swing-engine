@@ -108,8 +108,10 @@ public class DailyPriceService {
                     log.error("Bootstrap price refresh stopped for {} (stage={}, category={}, date={}, exception={})",
                             stock.getSymbol(), stage, category,
                             ex instanceof RefreshFailure rf ? rf.date : "n/a", ex.getClass().getSimpleName());
+                    String dateContext = ex instanceof RefreshFailure rf && rf.date != null
+                            ? ", date=" + rf.date : "";
                     throw new IllegalStateException("Bootstrap price refresh stopped for " + stock.getSymbol()
-                            + " at " + stage + " (" + category
+                            + " at " + stage + " (" + category + dateContext
                             + "); successful earlier symbols are append-only and safe to resume.");
                 }
                 log.error("[{}/{}] Failed to sync {} (stage={}, category={}, exception={})",
