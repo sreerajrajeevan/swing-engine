@@ -628,6 +628,30 @@ def _schema_field_paths(expected: object, actual: object, prefix: str, *, limit:
     return [prefix or "<root>"]
 
 
+def _index_manifest(items: object) -> list[dict]:
+    if not isinstance(items, list):
+        return []
+    result = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        definition = item.get("definition", "")
+        match = re.search(r'\bINDEX\s+(?:CONCURRENTLY\s+)?(?P<name>"[^"]+"|[^\s]+)\s+ON\b', str(definition), re.IGNORECASE)
+        raw_name = match.group("name") if match else "<unparsed_index>"
+        if raw_name.startswith('"') and raw_name.endswith('"'):
+            raw_name = raw_name[1:-1].replace('""', '"')
+        result.append({
+            "name": _safe_schema_identifier(raw_name),
+            "definition_sha256": hashlib.sha256(str(definition).encode("utf-8")).hexdigest(),
+            "unique": item.get("unique"),
+            "primary": item.get("primary"),
+            "valid": item.get("valid"),
+            "ready": item.get("ready"),
+            "replica_identity": item.get("replica_identity"),
+        })
+    return sorted(result, key=lambda item: (item["name"], item["definition_sha256"]))
+
+
 def schema_diff_summary(reference: dict, metadata: dict, *, max_items: int = 50) -> dict:
     """Produce bounded schema differences without values, SQL, row data, or credentials."""
     expected_items = reference.get("schema_document", [])
@@ -644,7 +668,11 @@ def schema_diff_summary(reference: dict, metadata: dict, *, max_items: int = 50)
             object_name = f"{_safe_schema_identifier(schema)}.{_safe_schema_identifier(name)}"
             if signature:
                 object_name += "(overload)"
-            changed.append({"object": object_name, "kind": _safe_schema_identifier(kind), "fields": fields[:20]})
+            detail = {"object": object_name, "kind": _safe_schema_identifier(kind), "fields": fields[:20]}
+            if "indexes" in fields:
+                detail["expected_indexes"] = _index_manifest(expected[key].get("indexes"))
+                detail["actual_indexes"] = _index_manifest(actual[key].get("indexes"))
+            changed.append(detail)
     db_fields = _schema_field_paths(
         reference.get("database_objects", {}), metadata.get("database_objects", {}),
         "database_objects", limit=100,
