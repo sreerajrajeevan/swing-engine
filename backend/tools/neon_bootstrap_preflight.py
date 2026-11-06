@@ -122,7 +122,7 @@ WITH app_schemas AS (
           'initially_deferred', c.condeferred,
           'validated', c.convalidated,
           'no_inherit', c.connoinherit
-        ) ORDER BY c.contype, pg_catalog.pg_get_constraintdef(c.oid, true))
+        ) ORDER BY c.contype, pg_catalog.pg_get_constraintdef(c.oid, true) COLLATE "C")
         FROM pg_catalog.pg_constraint c WHERE c.conrelid = r.oid
       ), '[]'::jsonb),
       'indexes', COALESCE((
@@ -156,7 +156,7 @@ WITH app_schemas AS (
       'row_security', (SELECT c2.relrowsecurity FROM pg_catalog.pg_class c2 WHERE c2.oid = r.oid),
       'force_row_security', (SELECT c2.relforcerowsecurity FROM pg_catalog.pg_class c2 WHERE c2.oid = r.oid),
       'triggers', COALESCE((
-        SELECT jsonb_agg(jsonb_build_object('definition', pg_catalog.pg_get_triggerdef(t.oid, true), 'enabled', t.tgenabled) ORDER BY pg_catalog.pg_get_triggerdef(t.oid, true))
+        SELECT jsonb_agg(jsonb_build_object('definition', pg_catalog.pg_get_triggerdef(t.oid, true), 'enabled', t.tgenabled) ORDER BY pg_catalog.pg_get_triggerdef(t.oid, true) COLLATE "C")
         FROM pg_catalog.pg_trigger t WHERE t.tgrelid = r.oid AND NOT t.tgisinternal
       ), '[]'::jsonb),
       'policies', COALESCE((
@@ -165,18 +165,18 @@ WITH app_schemas AS (
           'roles', (SELECT jsonb_agg(CASE WHEN role_oid = 0 THEN 'PUBLIC' ELSE (SELECT rolname FROM pg_catalog.pg_roles WHERE oid = role_oid) END ORDER BY role_oid) FROM unnest(p.polroles) AS role_table(role_oid)),
           'using', pg_catalog.pg_get_expr(p.polqual, p.polrelid),
           'with_check', pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid)
-        ) ORDER BY p.polname)
+        ) ORDER BY p.polname COLLATE "C")
         FROM pg_catalog.pg_policy p WHERE p.polrelid = r.oid
       ), '[]'::jsonb),
       'rules', COALESCE((
-        SELECT jsonb_agg(jsonb_build_object('name', rw.rulename, 'definition', pg_catalog.pg_get_ruledef(rw.oid, true)) ORDER BY rw.rulename)
+        SELECT jsonb_agg(jsonb_build_object('name', rw.rulename, 'definition', pg_catalog.pg_get_ruledef(rw.oid, true)) ORDER BY rw.rulename COLLATE "C")
         FROM pg_catalog.pg_rewrite rw WHERE rw.ev_class = r.oid AND rw.rulename <> '_RETURN'
       ), '[]'::jsonb)
-    ) ORDER BY r.nspname, r.relname
+    ) ORDER BY r.nspname COLLATE "C", r.relname COLLATE "C"
   ), '[]'::jsonb) AS doc
   FROM app_relations r
 ), other_objects AS (
-  SELECT COALESCE(jsonb_agg(obj ORDER BY obj->>'schema', obj->>'kind', obj->>'name'), '[]'::jsonb) AS doc
+  SELECT COALESCE(jsonb_agg(obj ORDER BY (obj->>'schema') COLLATE "C", (obj->>'kind') COLLATE "C", (obj->>'name') COLLATE "C"), '[]'::jsonb) AS doc
   FROM (
     SELECT jsonb_build_object(
       'schema', n.nspname, 'kind', 'routine', 'name', p.proname,
@@ -202,12 +202,12 @@ WITH app_schemas AS (
     SELECT jsonb_build_object(
       'schema', n.nspname, 'kind', 'type', 'name', t.typname,
       'type_code', t.typtype, 'category', t.typcategory,
-      'constraints', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', con.conname, 'definition', pg_catalog.pg_get_constraintdef(con.oid, true)) ORDER BY con.conname) FROM pg_catalog.pg_constraint con WHERE con.contypid = t.oid), '[]'::jsonb),
+      'constraints', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', con.conname, 'definition', pg_catalog.pg_get_constraintdef(con.oid, true)) ORDER BY con.conname COLLATE "C") FROM pg_catalog.pg_constraint con WHERE con.contypid = t.oid), '[]'::jsonb),
       'element_type', CASE WHEN t.typelem = 0 THEN NULL ELSE pg_catalog.format_type(t.typelem, NULL) END,
       'base_type', CASE WHEN t.typbasetype = 0 THEN NULL ELSE pg_catalog.format_type(t.typbasetype, t.typtypmod) END,
       'relation', CASE WHEN t.typrelid = 0 THEN NULL ELSE t.typrelid::regclass::text END,
       'not_null', t.typnotnull, 'default', t.typdefault,
-      'constraints', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', con.conname, 'definition', pg_catalog.pg_get_constraintdef(con.oid, true)) ORDER BY con.conname) FROM pg_catalog.pg_constraint con WHERE con.contypid = t.oid), '[]'::jsonb),
+      'constraints', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', con.conname, 'definition', pg_catalog.pg_get_constraintdef(con.oid, true)) ORDER BY con.conname COLLATE "C") FROM pg_catalog.pg_constraint con WHERE con.contypid = t.oid), '[]'::jsonb),
       'enum_values', COALESCE((
         SELECT jsonb_agg(e.enumlabel ORDER BY e.enumsortorder)
         FROM pg_catalog.pg_enum e WHERE e.enumtypid = t.oid
@@ -277,7 +277,7 @@ SELECT jsonb_build_object(
   'server_version_num', current_setting('server_version_num')::integer,
   'server_tls', COALESCE((SELECT ssl FROM pg_catalog.pg_stat_ssl WHERE pid = pg_backend_pid()), false),
   'database_size', pg_catalog.pg_database_size(current_database()),
-  'schemas', COALESCE((SELECT jsonb_agg(nspname ORDER BY nspname) FROM app_schemas), '[]'::jsonb),
+  'schemas', COALESCE((SELECT jsonb_agg(nspname ORDER BY nspname COLLATE "C") FROM app_schemas), '[]'::jsonb),
   'relation_count', (SELECT count(*) FROM app_relations),
   'object_count', (SELECT count(*) FROM app_relations) + jsonb_array_length((SELECT doc FROM other_objects)),
   'schema_document', (SELECT doc FROM relation_json) || (SELECT doc FROM other_objects),
@@ -307,7 +307,7 @@ SELECT jsonb_build_object(
         FROM pg_catalog.pg_index i WHERE i.indrelid = c.oid
       ), '[]'::jsonb),
       'triggers', COALESCE((
-        SELECT jsonb_agg(pg_catalog.pg_get_triggerdef(t.oid, true) ORDER BY pg_catalog.pg_get_triggerdef(t.oid, true))
+        SELECT jsonb_agg(pg_catalog.pg_get_triggerdef(t.oid, true) ORDER BY pg_catalog.pg_get_triggerdef(t.oid, true) COLLATE "C")
         FROM pg_catalog.pg_trigger t WHERE t.tgrelid = c.oid AND NOT t.tgisinternal
       ), '[]'::jsonb),
       'row_security', c.relrowsecurity,
@@ -318,28 +318,28 @@ SELECT jsonb_build_object(
   ),
   'database_objects', jsonb_build_object(
     'extensions', COALESCE((
-      SELECT jsonb_agg(jsonb_build_object('name', e.extname, 'version', e.extversion, 'schema', n.nspname) ORDER BY e.extname)
+      SELECT jsonb_agg(jsonb_build_object('name', e.extname, 'version', e.extversion, 'schema', n.nspname) ORDER BY e.extname COLLATE "C")
       FROM pg_catalog.pg_extension e JOIN pg_catalog.pg_namespace n ON n.oid = e.extnamespace
     ), '[]'::jsonb),
     'event_triggers', COALESCE((
       SELECT jsonb_agg(jsonb_build_object('name', e.evtname, 'event', e.evtevent, 'enabled', e.evtenabled,
-        'function', e.evtfoid::regprocedure::text) ORDER BY e.evtname)
+        'function', e.evtfoid::regprocedure::text) ORDER BY e.evtname COLLATE "C")
       FROM pg_catalog.pg_event_trigger e
     ), '[]'::jsonb),
     'publications', COALESCE((
       SELECT jsonb_agg(jsonb_build_object('name', p.pubname, 'all_tables', p.puballtables,
         'insert', p.pubinsert, 'update', p.pubupdate, 'delete', p.pubdelete, 'truncate', p.pubtruncate)
-        ORDER BY p.pubname)
+        ORDER BY p.pubname COLLATE "C")
       FROM pg_catalog.pg_publication p
     ), '[]'::jsonb),
     'foreign_data_wrappers', COALESCE((
       SELECT jsonb_agg(jsonb_build_object('name', f.fdwname, 'handler', f.fdwhandler::regproc::text,
-        'validator', f.fdwvalidator::regproc::text) ORDER BY f.fdwname)
+        'validator', f.fdwvalidator::regproc::text) ORDER BY f.fdwname COLLATE "C")
       FROM pg_catalog.pg_foreign_data_wrapper f
     ), '[]'::jsonb),
     'foreign_servers', COALESCE((
       SELECT jsonb_agg(jsonb_build_object('name', f.srvname, 'wrapper', w.fdwname,
-        'type', f.srvtype, 'version', f.srvversion) ORDER BY f.srvname)
+        'type', f.srvtype, 'version', f.srvversion) ORDER BY f.srvname COLLATE "C")
       FROM pg_catalog.pg_foreign_server f JOIN pg_catalog.pg_foreign_data_wrapper w ON w.oid = f.srvfdw
     ), '[]'::jsonb),
     'large_object_count', (SELECT count(*) FROM pg_catalog.pg_largeobject_metadata)

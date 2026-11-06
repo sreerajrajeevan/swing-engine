@@ -505,11 +505,29 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
 
     def test_index_metadata_aggregation_uses_locale_independent_ordering(self):
         from neon_bootstrap_preflight import METADATA_SQL
-        self.assertEqual(METADATA_SQL.count('COLLATE "C"'), 2)
+        self.assertEqual(METADATA_SQL.count('pg_catalog.pg_get_indexdef(i.indexrelid) COLLATE "C"'), 2)
         self.assertNotIn(
             "ORDER BY pg_catalog.pg_get_indexdef(i.indexrelid))",
             METADATA_SQL,
         )
+
+
+    def test_schema_document_text_aggregations_use_c_collation(self):
+        from neon_bootstrap_preflight import METADATA_SQL
+        required_orderings = [
+            'ORDER BY r.nspname COLLATE "C", r.relname COLLATE "C"',
+            'ORDER BY nspname COLLATE "C"',
+            "ORDER BY (obj->>'schema') COLLATE \"C\"",
+            'ORDER BY p.polname COLLATE "C"',
+            'ORDER BY e.extname COLLATE "C"',
+            'ORDER BY e.evtname COLLATE "C"',
+            'ORDER BY p.pubname COLLATE "C"',
+            'ORDER BY f.fdwname COLLATE "C"',
+            'ORDER BY f.srvname COLLATE "C"',
+        ]
+        for ordering in required_orderings:
+            with self.subTest(ordering=ordering):
+                self.assertIn(ordering, METADATA_SQL)
 
 if __name__ == "__main__":
     unittest.main()
