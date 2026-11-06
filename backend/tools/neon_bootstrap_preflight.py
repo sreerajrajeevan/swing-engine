@@ -131,7 +131,7 @@ WITH app_schemas AS (
           'unique', i.indisunique, 'primary', i.indisprimary,
           'valid', i.indisvalid, 'ready', i.indisready,
           'replica_identity', i.indisreplident
-        ) ORDER BY pg_catalog.pg_get_indexdef(i.indexrelid))
+        ) ORDER BY pg_catalog.pg_get_indexdef(i.indexrelid) COLLATE "C")
         FROM pg_catalog.pg_index i WHERE i.indrelid = r.oid
       ), '[]'::jsonb),
       'view_definition', CASE WHEN r.relkind IN ('v', 'm')
@@ -303,7 +303,7 @@ SELECT jsonb_build_object(
         FROM pg_catalog.pg_constraint con WHERE con.conrelid = c.oid
       ), '[]'::jsonb),
       'indexes', COALESCE((
-        SELECT jsonb_agg(pg_catalog.pg_get_indexdef(i.indexrelid) ORDER BY pg_catalog.pg_get_indexdef(i.indexrelid))
+        SELECT jsonb_agg(pg_catalog.pg_get_indexdef(i.indexrelid) ORDER BY pg_catalog.pg_get_indexdef(i.indexrelid) COLLATE "C")
         FROM pg_catalog.pg_index i WHERE i.indrelid = c.oid
       ), '[]'::jsonb),
       'triggers', COALESCE((
