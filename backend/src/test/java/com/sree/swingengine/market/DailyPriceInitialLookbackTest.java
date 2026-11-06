@@ -33,7 +33,7 @@ class DailyPriceInitialLookbackTest {
         var stocks = mock(StockRepository.class); var prices = mock(DailyPriceRepository.class);
         var angel = mock(AngelOneClient.class); var mapper = mock(CandleMapper.class);
         var stock = Stock.builder().symbol("TEST").companyName("Test").nifty500(true).active(true).symbolToken("token").build();
-        when(stocks.findAll()).thenReturn(List.of(stock));
+        when(stocks.findAllByActiveTrue()).thenReturn(List.of(stock));
         when(prices.findTopByStockOrderByTradingDateDesc(stock)).thenReturn(Optional.empty());
         var response = new AngelHistoricalCandleResponse(); response.setStatus(true); response.setData(List.of());
         when(angel.downloadHistoricalCandles(eq("token"), any(), eq(TARGET))).thenReturn(response);
