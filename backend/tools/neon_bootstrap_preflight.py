@@ -839,16 +839,27 @@ def _valid_marker_structure(metadata: dict) -> bool:
         "not_null": True, "default": None,
     }]
     constraints = marker.get("constraints") or []
+    primary_key = ("p", "PRIMARY KEY (state)")
+    pg18_not_null = ("n", "NOT NULL state")
+    signatures = [
+        (item.get("type"), item.get("definition"))
+        for item in constraints if isinstance(item, dict)
+    ]
+    constraints_valid = (
+        len(signatures) == len(constraints)
+        and len(signatures) in {1, 2}
+        and primary_key in signatures
+        and len(set(signatures)) == len(signatures)
+        and all(signature in {primary_key, pg18_not_null} for signature in signatures)
+    )
     return (
         marker.get("kind") == "r"
         and marker.get("columns") == expected_columns
-        and len(constraints) == 1
+        and constraints_valid
         and len(marker.get("indexes") or []) == 1
         and marker.get("triggers") == []
         and marker.get("row_security") is False
         and marker.get("force_row_security") is False
-        and constraints[0].get("type") == "p"
-        and constraints[0].get("definition") == "PRIMARY KEY (state)"
     )
 
 
