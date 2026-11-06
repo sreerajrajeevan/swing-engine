@@ -39,7 +39,7 @@ jobs:
     timeout-minutes: 60
     services:
       reference-postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_DB: swing_reference
           POSTGRES_USER: swing_reference
