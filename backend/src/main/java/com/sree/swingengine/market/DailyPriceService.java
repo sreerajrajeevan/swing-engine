@@ -189,7 +189,7 @@ public class DailyPriceService {
             return;
         }
 
-        final List<DailyPrice> prices;
+        List<DailyPrice> prices;
         try {
             prices = response.getData().stream()
                     .map(candle -> candleMapper.toEntity(stock, candle))
