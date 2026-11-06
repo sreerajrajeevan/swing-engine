@@ -105,10 +105,13 @@ public class DailyPriceService {
                 String stage = ex instanceof RefreshFailure rf ? rf.stage : "CANDLE_VALIDATION_OR_PERSISTENCE";
                 String category = safeCategory(ex);
                 if (failOnRefreshErrors) {
-                    log.error("Bootstrap price refresh stopped for {} (stage={}, category={}, exception={})",
-                            stock.getSymbol(), stage, category, ex.getClass().getSimpleName());
+                    log.error("Bootstrap price refresh stopped for {} (stage={}, category={}, date={}, exception={})",
+                            stock.getSymbol(), stage, category,
+                            ex instanceof RefreshFailure rf ? rf.date : "n/a", ex.getClass().getSimpleName());
+                    String dateContext = ex instanceof RefreshFailure rf && rf.date != null
+                            ? ", date=" + rf.date : "";
                     throw new IllegalStateException("Bootstrap price refresh stopped for " + stock.getSymbol()
-                            + " at " + stage + " (" + category
+                            + " at " + stage + " (" + category + dateContext
                             + "); successful earlier symbols are append-only and safe to resume.");
                 }
                 log.error("[{}/{}] Failed to sync {} (stage={}, category={}, exception={})",
@@ -176,35 +179,55 @@ public class DailyPriceService {
         }
 
         if (response == null || !response.isStatus()) {
-            throw new RefreshFailure("CANDLE_RESPONSE", "PROVIDER_REJECTED_OR_EMPTY_RESPONSE", null);
+            throw new RefreshFailure("CANDLE_RESPONSE", "PROVIDER_REJECTED_OR_EMPTY_RESPONSE", (Throwable) null);
         }
         if (response.getData() == null || response.getData().isEmpty()) {
             if (failOnRefreshErrors) {
-                throw new RefreshFailure("CANDLE_RESPONSE", "NO_CANDLES_RETURNED", null);
+                throw new RefreshFailure("CANDLE_RESPONSE", "NO_CANDLES_RETURNED", (Throwable) null);
             }
             log.info("No candles found for {}", stock.getSymbol());
             return;
         }
 
-        List<DailyPrice> prices = response.getData().stream()
-                .map(candle -> candleMapper.toEntity(stock, candle))
-                .toList();
+        List<DailyPrice> prices;
+        try {
+            prices = response.getData().stream()
+                    .map(candle -> candleMapper.toEntity(stock, candle))
+                    .toList();
+        } catch (RuntimeException ex) {
+            throw new RefreshFailure("MAP_HISTORICAL_CANDLES", "CANDLE_MAPPING_FAILURE", (Throwable) ex);
+        }
 
         // Validate the complete provider batch before persistence; no synthetic bars.
         var dates = new HashSet<LocalDate>();
         for (DailyPrice price : prices) {
-            if (price.getTradingDate().isBefore(fromDate) || price.getTradingDate().isAfter(toDate)
-                    || (!price.getTradingDate().isBefore(tradingCalendar.coverageStart())
-                        && !tradingCalendar.isTradingSession(price.getTradingDate()))
-                    || !dates.add(price.getTradingDate())) {
-                throw new IllegalStateException("Duplicate or out-of-range candle date");
+            LocalDate candleDate = price.getTradingDate();
+            if (candleDate.isBefore(fromDate) || candleDate.isAfter(toDate)) {
+                throw new RefreshFailure("VALIDATE_HISTORICAL_CANDLES",
+                        "CANDLE_OUTSIDE_REQUESTED_WINDOW", candleDate);
+            }
+            if (!candleDate.isBefore(tradingCalendar.coverageStart())
+                    && !tradingCalendar.isTradingSession(candleDate)) {
+                throw new RefreshFailure("VALIDATE_HISTORICAL_CANDLES",
+                        "CANDLE_NOT_IN_CANONICAL_CALENDAR", candleDate);
+            }
+            if (!dates.add(candleDate)) {
+                throw new RefreshFailure("VALIDATE_HISTORICAL_CANDLES",
+                        "DUPLICATE_PROVIDER_CANDLE_DATE", candleDate);
             }
             if (price.getOpen().signum() <= 0 || price.getLow().signum() <= 0
-                    || price.getHigh().signum() <= 0 || price.getClose().signum() <= 0
-                    || price.getLow().compareTo(price.getOpen().min(price.getClose())) > 0
-                    || price.getHigh().compareTo(price.getOpen().max(price.getClose())) < 0
-                    || price.getVolume() < 0) {
-                throw new IllegalStateException("Invalid OHLCV candle on " + price.getTradingDate());
+                    || price.getHigh().signum() <= 0 || price.getClose().signum() <= 0) {
+                throw new RefreshFailure("VALIDATE_HISTORICAL_CANDLES",
+                        "NON_POSITIVE_OHLC_PRICE", candleDate);
+            }
+            if (price.getLow().compareTo(price.getOpen().min(price.getClose())) > 0
+                    || price.getHigh().compareTo(price.getOpen().max(price.getClose())) < 0) {
+                throw new RefreshFailure("VALIDATE_HISTORICAL_CANDLES",
+                        "INCONSISTENT_OHLC_RANGE", candleDate);
+            }
+            if (price.getVolume() < 0) {
+                throw new RefreshFailure("VALIDATE_HISTORICAL_CANDLES",
+                        "NEGATIVE_VOLUME", candleDate);
             }
         }
 
@@ -237,11 +260,21 @@ public class DailyPriceService {
     private static final class RefreshFailure extends RuntimeException {
         private final String stage;
         private final String category;
+        private final LocalDate date;
 
         private RefreshFailure(String stage, String category, Throwable cause) {
+            this(stage, category, null, cause);
+        }
+
+        private RefreshFailure(String stage, String category, LocalDate date) {
+            this(stage, category, date, null);
+        }
+
+        private RefreshFailure(String stage, String category, LocalDate date, Throwable cause) {
             super(category, cause);
             this.stage = stage;
             this.category = category;
+            this.date = date;
         }
     }
 }
