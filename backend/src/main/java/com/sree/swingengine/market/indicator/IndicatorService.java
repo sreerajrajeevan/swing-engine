@@ -29,6 +29,7 @@ public class IndicatorService {
     private final StockRepository stockRepository;
     private final DailyPriceRepository dailyPriceRepository;
     private final DailyIndicatorRepository dailyIndicatorRepository;
+    private final DailyIndicatorBatchWriter dailyIndicatorBatchWriter;
 
     private final EmaCalculator emaCalculator;
     private final RsiCalculator rsiCalculator;
@@ -280,9 +281,9 @@ public class IndicatorService {
             return;
         }
 
-        dailyIndicatorRepository.saveAll(indicators);
+        dailyIndicatorBatchWriter.insertMissing(indicators);
 
-        log.info("{} - Saved {} indicators",
+        log.info("{} - Batched {} indicators",
                 stock.getSymbol(),
                 indicators.size());
     }
