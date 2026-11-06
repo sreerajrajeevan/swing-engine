@@ -29,7 +29,7 @@ public class AngelInstrumentService {
     @Value("${bootstrap.append-only:false}")
     private boolean appendOnly;
     @Value("${bootstrap.marketdata.excluded-symbols:}")
-    private String excludedSymbols;
+    private String excludedSymbols = "";
 
     public List<AngelInstrumentDto> getNseEquities() throws JsonProcessingException {
 
