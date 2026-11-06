@@ -62,7 +62,10 @@ def valid_marker_relation():
             "position": 1, "name": "state", "type": "text",
             "not_null": True, "default": None,
         }],
-        "constraints": [{"type": "p", "definition": "PRIMARY KEY (state)"}],
+        "constraints": [
+            {"type": "n", "definition": "NOT NULL state"},
+            {"type": "p", "definition": "PRIMARY KEY (state)"},
+        ],
         "indexes": ["CREATE UNIQUE INDEX swing_engine_bootstrap_state_pkey ON public.swing_engine_bootstrap_state USING btree (state)"],
         "triggers": [],
         "row_security": False,
@@ -160,6 +163,26 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
         self.assertEqual(state, "resume")
         self.assertEqual(actual["database_size"], 4096)
         self.assertEqual(run.call_count, 2)
+
+
+    def test_marker_accepts_pg17_and_pg18_constraint_catalog_shapes_only(self):
+        from neon_bootstrap_preflight import _valid_marker_structure
+        pg18 = valid_marker_relation()
+        self.assertTrue(_valid_marker_structure({"marker_relation": pg18}))
+
+        pg17 = {**pg18, "constraints": [{"type": "p", "definition": "PRIMARY KEY (state)"}]}
+        self.assertTrue(_valid_marker_structure({"marker_relation": pg17}))
+
+        for constraints in [
+            pg18["constraints"] + [{"type": "c", "definition": "CHECK (state <> '')"}],
+            [{"type": "p", "definition": "PRIMARY KEY (other)"}],
+            [{"type": "n", "definition": "NOT NULL other"},
+             {"type": "p", "definition": "PRIMARY KEY (state)"}],
+            pg18["constraints"] + [pg18["constraints"][0]],
+        ]:
+            with self.subTest(constraints=constraints):
+                invalid = {**pg18, "constraints": constraints}
+                self.assertFalse(_valid_marker_structure({"marker_relation": invalid}))
 
     def test_schema_checkpoint_executes_literal_marker_sql_without_psql_variables(self):
         relations = [{"schema": "public", "name": "stocks", "kind": "r", "columns": []}]
