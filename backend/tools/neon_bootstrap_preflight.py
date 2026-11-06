@@ -216,6 +216,16 @@ WITH app_schemas AS (
     FROM pg_catalog.pg_type t
     JOIN app_schemas n ON n.oid = t.typnamespace
     WHERE t.typtype <> 'p'
+      -- A table's implicit composite row type is catalog metadata for that
+      -- relation, not an independent application object. Exclude only the
+      -- recovery marker's generated row type so its creation does not change
+      -- the fingerprint recorded immediately before the marker transaction.
+      AND NOT (
+        pg_catalog.to_regclass('public.swing_engine_bootstrap_state') IS NOT NULL
+        AND n.nspname = 'public'
+        AND t.typtype = 'c'
+        AND t.typrelid = pg_catalog.to_regclass('public.swing_engine_bootstrap_state')
+      )
       AND NOT EXISTS (
         SELECT 1 FROM pg_catalog.pg_depend d
         WHERE d.classid = 'pg_catalog.pg_type'::pg_catalog.regclass
