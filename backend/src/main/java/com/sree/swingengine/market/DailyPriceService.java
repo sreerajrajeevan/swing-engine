@@ -2,19 +2,23 @@ package com.sree.swingengine.market;
 
 import com.sree.swingengine.entity.DailyPrice;
 import com.sree.swingengine.entity.Stock;
+import com.sree.swingengine.market.calendar.CompletedNseSessionSelector;
+import com.sree.swingengine.market.calendar.NseTradingCalendar;
 import com.sree.swingengine.market.client.angel.AngelOneClient;
 import com.sree.swingengine.market.client.angel.dto.AngelHistoricalCandleResponse;
 import com.sree.swingengine.market.mapper.CandleMapper;
-import com.sree.swingengine.market.calendar.NseTradingCalendar;
 import com.sree.swingengine.repository.DailyPriceRepository;
 import com.sree.swingengine.repository.StockRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.time.LocalDate;
-import com.sree.swingengine.market.calendar.CompletedNseSessionSelector;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -29,6 +33,7 @@ public class DailyPriceService {
     private final CandleMapper candleMapper;
     private final NseTradingCalendar tradingCalendar;
     private final CompletedNseSessionSelector sessionSelector;
+    private final DailyPriceBatchWriter batchWriter;
     /** Optional bound for a fresh operational database; unset preserves the existing five-year bootstrap. */
     @Value("${marketdata.initial-lookback-days:0}")
     private int initialLookbackDays;
@@ -47,58 +52,67 @@ public class DailyPriceService {
                 new CompletedNseSessionSelector(tradingCalendar));
     }
 
-    @Autowired
     public DailyPriceService(AngelOneClient angelOneClient, StockRepository stockRepository,
             DailyPriceRepository dailyPriceRepository, CandleMapper candleMapper,
             NseTradingCalendar tradingCalendar, CompletedNseSessionSelector sessionSelector) {
+        this(angelOneClient, stockRepository, dailyPriceRepository, candleMapper, tradingCalendar, sessionSelector, null);
+    }
+
+    @Autowired
+    public DailyPriceService(AngelOneClient angelOneClient, StockRepository stockRepository,
+            DailyPriceRepository dailyPriceRepository, CandleMapper candleMapper,
+            NseTradingCalendar tradingCalendar, CompletedNseSessionSelector sessionSelector,
+            DailyPriceBatchWriter batchWriter) {
         this.sessionSelector = sessionSelector;
         this.angelOneClient = angelOneClient;
         this.stockRepository = stockRepository;
         this.dailyPriceRepository = dailyPriceRepository;
         this.candleMapper = candleMapper;
         this.tradingCalendar = tradingCalendar;
+        this.batchWriter = batchWriter;
     }
 
     public void loadDailyPrices(boolean fullSync) {
-
         long startTime = System.currentTimeMillis();
-
         List<Stock> stocks = stockRepository.findAllByActiveTrue();
+        if (stocks.isEmpty()) {
+            log.info("No active stocks require price refresh.");
+            return;
+        }
+
+        // Freeze one safe boundary for this whole run. A long bootstrap may cross
+        // midnight; symbols processed later must not silently target a newer session.
+        final LocalDate target;
+        try {
+            target = sessionSelector.select(date -> stocks.stream().allMatch(stock ->
+                    stock.getSymbolToken() != null && !stock.getSymbolToken().isBlank()
+                            && angelOneClient.isDailySessionFinal(stock.getSymbolToken(), date)));
+        } catch (RuntimeException failure) {
+            throw new IllegalStateException("Cannot select one safe NSE refresh session; no symbols were processed.");
+        }
+        log.info("Price refresh target fixed for this run: {}", target);
 
         int success = 0;
         int failed = 0;
-
         for (int i = 0; i < stocks.size(); i++) {
-
             Stock stock = stocks.get(i);
-
-            log.info("[{}/{}] Syncing {}",
-                    i + 1,
-                    stocks.size(),
-                    stock.getSymbol());
-
+            log.info("[{}/{}] Syncing {}", i + 1, stocks.size(), stock.getSymbol());
             try {
-
-                LocalDate target = sessionSelector.select(date ->
-                        angelOneClient.isDailySessionFinal(stock.getSymbolToken(), date));
-                log.info("{} refresh target: {}", stock.getSymbol(), target);
                 syncStock(stock, fullSync, target);
                 success++;
-
             } catch (Exception ex) {
-
                 failed++;
+                String stage = ex instanceof RefreshFailure rf ? rf.stage : "CANDLE_VALIDATION_OR_PERSISTENCE";
+                String category = safeCategory(ex);
                 if (failOnRefreshErrors) {
-                    log.error("Bootstrap price refresh stopped for {} ({})", stock.getSymbol(), ex.getClass().getSimpleName());
+                    log.error("Bootstrap price refresh stopped for {} (stage={}, category={}, exception={})",
+                            stock.getSymbol(), stage, category, ex.getClass().getSimpleName());
                     throw new IllegalStateException("Bootstrap price refresh stopped for " + stock.getSymbol()
-                            + "; successful earlier symbols are append-only and safe to resume.");
+                            + " at " + stage + " (" + category
+                            + "); successful earlier symbols are append-only and safe to resume.");
                 }
-
-                log.error("[{}/{}] Failed to sync {}",
-                        i + 1,
-                        stocks.size(),
-                        stock.getSymbol(),
-                        ex);
+                log.error("[{}/{}] Failed to sync {} (stage={}, category={}, exception={})",
+                        i + 1, stocks.size(), stock.getSymbol(), stage, category, ex.getClass().getSimpleName());
             }
 
             if (i < stocks.size() - 1) {
@@ -117,10 +131,8 @@ public class DailyPriceService {
         }
 
         long elapsedMillis = System.currentTimeMillis() - startTime;
-
         long minutes = elapsedMillis / 60000;
         long seconds = (elapsedMillis % 60000) / 1000;
-
         log.info("====================================");
         log.info("Sync Completed");
         log.info("Success : {}", success);
@@ -130,25 +142,16 @@ public class DailyPriceService {
     }
 
     private void syncStock(Stock stock, boolean fullSync, LocalDate toDate) {
-
         if (stock.getSymbolToken() == null || stock.getSymbolToken().isBlank()) {
             throw new IllegalStateException("Missing symbol token for " + stock.getSymbol());
         }
         LocalDate fromDate;
-
         if (fullSync) {
-
             fromDate = toDate.minusYears(2);
-
         } else {
-
-            Optional<DailyPrice> latestPrice =
-                    dailyPriceRepository.findTopByStockOrderByTradingDateDesc(stock);
-
+            Optional<DailyPrice> latestPrice = dailyPriceRepository.findTopByStockOrderByTradingDateDesc(stock);
             if (latestPrice.isPresent()) {
-                fromDate = latestPrice.get()
-                        .getTradingDate()
-                        .plusDays(1);
+                fromDate = latestPrice.get().getTradingDate().plusDays(1);
             } else {
                 fromDate = initialLookbackDays > 0
                         ? toDate.minusDays(initialLookbackDays)
@@ -161,19 +164,23 @@ public class DailyPriceService {
             return;
         }
 
-        AngelHistoricalCandleResponse response =
-                angelOneClient.downloadHistoricalCandles(
-                        stock.getSymbolToken(),
-                        fromDate,
-                        toDate);
+        final AngelHistoricalCandleResponse response;
+        try {
+            response = angelOneClient.downloadHistoricalCandles(stock.getSymbolToken(), fromDate, toDate);
+        } catch (RestClientResponseException ex) {
+            throw new RefreshFailure("FETCH_HISTORICAL_CANDLES", "HTTP_STATUS_" + ex.getStatusCode().value(), ex);
+        } catch (ResourceAccessException ex) {
+            throw new RefreshFailure("FETCH_HISTORICAL_CANDLES", "NETWORK_IO_FAILURE", ex);
+        } catch (RestClientException ex) {
+            throw new RefreshFailure("FETCH_HISTORICAL_CANDLES", "REST_CLIENT_FAILURE", ex);
+        }
 
         if (response == null || !response.isStatus()) {
-            throw new IllegalStateException("Historical candle request failed: "
-                    + (response == null ? "null response" : response.getMessage()));
+            throw new RefreshFailure("CANDLE_RESPONSE", "PROVIDER_REJECTED_OR_EMPTY_RESPONSE", null);
         }
         if (response.getData() == null || response.getData().isEmpty()) {
             if (failOnRefreshErrors) {
-                throw new IllegalStateException("No historical candles returned for " + stock.getSymbol());
+                throw new RefreshFailure("CANDLE_RESPONSE", "NO_CANDLES_RETURNED", null);
             }
             log.info("No candles found for {}", stock.getSymbol());
             return;
@@ -183,8 +190,7 @@ public class DailyPriceService {
                 .map(candle -> candleMapper.toEntity(stock, candle))
                 .toList();
 
-        // Validate the complete batch before persisting any row. Refuse provider
-        // duplicates/out-of-range dates instead of silently accepting partial data.
+        // Validate the complete provider batch before persistence; no synthetic bars.
         var dates = new HashSet<LocalDate>();
         for (DailyPrice price : prices) {
             if (price.getTradingDate().isBefore(fromDate) || price.getTradingDate().isAfter(toDate)
@@ -201,13 +207,41 @@ public class DailyPriceService {
                 throw new IllegalStateException("Invalid OHLCV candle on " + price.getTradingDate());
             }
         }
-        // Full sync is also append-only: never overwrite or duplicate existing history.
-        prices = prices.stream().filter(price -> dailyPriceRepository
-                .findByStockAndTradingDate(stock, price.getTradingDate()).isEmpty()).toList();
-        dailyPriceRepository.saveAll(prices);
 
-        log.info("{} - Saved {} candles",
-                stock.getSymbol(),
-                prices.size());
+        try {
+            if (batchWriter != null) {
+                int appended = batchWriter.append(stock, prices);
+                log.info("{} - Appended {} of {} validated candles", stock.getSymbol(), appended, prices.size());
+            } else {
+                // Compatibility for focused unit tests and legacy construction.
+                prices = prices.stream().filter(price -> dailyPriceRepository
+                        .findByStockAndTradingDate(stock, price.getTradingDate()).isEmpty()).toList();
+                dailyPriceRepository.saveAll(prices);
+                log.info("{} - Saved {} candles", stock.getSymbol(), prices.size());
+            }
+        } catch (DataAccessException ex) {
+            throw new RefreshFailure("APPEND_PRICE_BATCH", "DATABASE_WRITE_FAILURE", ex);
+        }
+    }
+
+    private static String safeCategory(Exception ex) {
+        if (ex instanceof RefreshFailure rf) return rf.category;
+        if (ex instanceof DataAccessException) return "DATABASE_WRITE_FAILURE";
+        if (ex instanceof RestClientResponseException response) return "HTTP_STATUS_" + response.getStatusCode().value();
+        if (ex instanceof ResourceAccessException) return "NETWORK_IO_FAILURE";
+        if (ex instanceof RestClientException) return "REST_CLIENT_FAILURE";
+        if (ex instanceof IllegalStateException || ex instanceof IllegalArgumentException) return "DATA_VALIDATION_FAILURE";
+        return "UNEXPECTED_FAILURE";
+    }
+
+    private static final class RefreshFailure extends RuntimeException {
+        private final String stage;
+        private final String category;
+
+        private RefreshFailure(String stage, String category, Throwable cause) {
+            super(category, cause);
+            this.stage = stage;
+            this.category = category;
+        }
     }
 }

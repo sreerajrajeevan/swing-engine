@@ -157,6 +157,24 @@ class DailyPriceServiceTest {
         response(true,List.of(candle(LocalDate.of(2026,9,19))));
         service.loadDailyPrices(false);verify(prices,never()).saveAll(any());
     }
+    @Test void selectsOneRefreshTargetForAllStocks() {
+        Stock second = Stock.builder().symbol("TEST2").symbolToken("456").build();
+        when(stocks.findAllByActiveTrue()).thenReturn(List.of(stock, second));
+        when(prices.findTopByStockOrderByTradingDateDesc(any())).thenReturn(Optional.of(
+                DailyPrice.builder().tradingDate(yesterday.minusDays(1)).build()));
+        response(true, List.of(candle(yesterday)));
+
+        CompletedNseSessionSelector selector = mock(CompletedNseSessionSelector.class);
+        when(selector.select(any())).thenReturn(yesterday);
+        DailyPriceService run = new DailyPriceService(client, stocks, prices, new CandleMapper(), calendar, selector);
+
+        run.loadDailyPrices(false);
+
+        verify(selector, times(1)).select(any());
+        verify(client).downloadHistoricalCandles("123", yesterday, yesterday);
+        verify(client).downloadHistoricalCandles("456", yesterday, yesterday);
+    }
+
     @Test void refreshUsesOnlyOperationallyActiveStocks() {
         response(true, List.of(candle(yesterday)));
         service.loadDailyPrices(false);
