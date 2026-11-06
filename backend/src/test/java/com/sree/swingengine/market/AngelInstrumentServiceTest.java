@@ -53,7 +53,10 @@ class AngelInstrumentServiceTest {
         assertEquals(false, bagmane.getActive());
         assertEquals("2885", valid.getSymbolToken());
         assertEquals(true, valid.getActive());
-        verify(repository).saveAll(argThat(rows -> {\n            var iterator = rows.iterator();\n            return iterator.hasNext() && iterator.next() != null && iterator.hasNext() && iterator.next() != null && !iterator.hasNext();\n        }));
+        verify(repository).saveAll(argThat(rows -> {
+            var iterator = rows.iterator();
+            return iterator.hasNext() && iterator.next() != null && iterator.hasNext() && iterator.next() != null && !iterator.hasNext();
+        }));
     }
 
     @Test
