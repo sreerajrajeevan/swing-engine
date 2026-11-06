@@ -33,10 +33,11 @@ MARKER_RE = re.compile(r"^SWING_ENGINE_BOOTSTRAP_V1\|OPERATIONAL_SCHEMA_V1\|[0-9
 
 
 class PreflightFailure(Exception):
-    def __init__(self, stage: str, category: str):
+    def __init__(self, stage: str, category: str, *, details: dict | None = None):
         super().__init__(f"{stage}:{category}")
         self.stage = stage
         self.category = category
+        self.details = details
 
 
 def validate_environment(env: dict[str, str], *, require_market_secrets: bool = True):
@@ -583,6 +584,92 @@ def load_reference(path: str, source_commit: str) -> dict:
     return reference
 
 
+def _safe_schema_identifier(value: object) -> str:
+    text = str(value)
+    return text if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.$-]{0,127}", text) else "<nonstandard_identifier>"
+
+
+def _schema_object_key(item: dict) -> tuple:
+    return (
+        item.get("schema", ""), item.get("kind", ""), item.get("name", ""),
+        item.get("identity_arguments", ""),
+    )
+
+
+def _schema_field_paths(expected: object, actual: object, prefix: str, *, limit: int = 100) -> list[str]:
+    """Return metadata paths only; never include SQL definitions or field values."""
+    if expected == actual:
+        return []
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        paths: list[str] = []
+        for key in sorted(set(expected) | set(actual)):
+            child = f"{prefix}.{key}" if prefix else str(key)
+            if key not in expected or key not in actual:
+                paths.append(child)
+            else:
+                paths.extend(_schema_field_paths(expected[key], actual[key], child, limit=limit-len(paths)))
+            if len(paths) >= limit:
+                return paths[:limit]
+        return paths
+    if isinstance(expected, list) and isinstance(actual, list):
+        if all(isinstance(item, dict) and "name" in item for item in expected + actual):
+            left = {str(item["name"]): item for item in expected}
+            right = {str(item["name"]): item for item in actual}
+            paths: list[str] = []
+            for name in sorted(set(left) | set(right)):
+                child = f"{prefix}[{_safe_schema_identifier(name)}]"
+                if name not in left or name not in right:
+                    paths.append(child)
+                else:
+                    paths.extend(_schema_field_paths(left[name], right[name], child, limit=limit-len(paths)))
+                if len(paths) >= limit:
+                    return paths[:limit]
+            return paths
+    return [prefix or "<root>"]
+
+
+def schema_diff_summary(reference: dict, metadata: dict, *, max_items: int = 50) -> dict:
+    """Produce bounded schema differences without values, SQL, row data, or credentials."""
+    expected_items = reference.get("schema_document", [])
+    actual_items = metadata.get("schema_document", [])
+    expected = {_schema_object_key(item): item for item in expected_items}
+    actual = {_schema_object_key(item): item for item in actual_items}
+    missing_keys = sorted(set(expected) - set(actual))
+    unexpected_keys = sorted(set(actual) - set(expected))
+    changed = []
+    for key in sorted(set(expected) & set(actual)):
+        fields = _schema_field_paths(expected[key], actual[key], "")
+        if fields:
+            schema, kind, name, signature = key
+            object_name = f"{_safe_schema_identifier(schema)}.{_safe_schema_identifier(name)}"
+            if signature:
+                object_name += "(overload)"
+            changed.append({"object": object_name, "kind": _safe_schema_identifier(kind), "fields": fields[:20]})
+    db_fields = _schema_field_paths(
+        reference.get("database_objects", {}), metadata.get("database_objects", {}),
+        "database_objects", limit=100,
+    )
+    def label(key: tuple) -> str:
+        schema, kind, name, signature = key
+        result = f"{_safe_schema_identifier(schema)}.{_safe_schema_identifier(name)}"
+        if signature:
+            result += "(overload)"
+        return result
+    return {
+        "missing_object_count": len(missing_keys),
+        "missing_objects": [label(key) for key in missing_keys[:max_items]],
+        "unexpected_object_count": len(unexpected_keys),
+        "unexpected_objects": [label(key) for key in unexpected_keys[:max_items]],
+        "changed_object_count": len(changed),
+        "changed_objects": changed[:max_items],
+        "changed_database_metadata_paths": db_fields[:max_items],
+        "truncated": (
+            len(missing_keys) > max_items or len(unexpected_keys) > max_items
+            or len(changed) > max_items or len(db_fields) > max_items
+        ),
+    }
+
+
 def audit_recovery_schema(env: dict[str, str], reference: dict, source_commit: str, run=subprocess.run) -> dict:
     validate_environment(env, require_market_secrets=False)
     _validate_reference(reference, source_commit)
@@ -598,7 +685,10 @@ def audit_recovery_schema(env: dict[str, str], reference: dict, source_commit: s
     if (metadata["schema_document"] != reference["schema_document"]
             or metadata["database_objects"] != reference["database_objects"]
             or _schema_fingerprint(metadata) != reference["schema_fingerprint"]):
-        raise PreflightFailure("schema_recovery", "schema_mismatch")
+        raise PreflightFailure(
+            "schema_recovery", "schema_mismatch",
+            details=schema_diff_summary(reference, metadata),
+        )
     counts = _table_row_counts(env, metadata["schema_document"], run=run)
     sequences = _sequence_states(env, metadata["schema_document"], run=run)
     if sequences != reference["sequence_states"]:
@@ -852,6 +942,8 @@ def main(argv: list[str]) -> int:
         return 0
     except PreflightFailure as exc:
         print(f"Neon bootstrap preflight: FAIL stage={exc.stage} category={exc.category}")
+        if exc.details is not None:
+            print("schema_diff=" + json.dumps(exc.details, sort_keys=True, separators=(",", ":")))
         return 2
 
 
