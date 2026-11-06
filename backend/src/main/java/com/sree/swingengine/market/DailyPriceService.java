@@ -177,11 +177,11 @@ public class DailyPriceService {
         }
 
         if (response == null || !response.isStatus()) {
-            throw new RefreshFailure("CANDLE_RESPONSE", "PROVIDER_REJECTED_OR_EMPTY_RESPONSE", null);
+            throw new RefreshFailure("CANDLE_RESPONSE", "PROVIDER_REJECTED_OR_EMPTY_RESPONSE", (Throwable) null);
         }
         if (response.getData() == null || response.getData().isEmpty()) {
             if (failOnRefreshErrors) {
-                throw new RefreshFailure("CANDLE_RESPONSE", "NO_CANDLES_RETURNED", null);
+                throw new RefreshFailure("CANDLE_RESPONSE", "NO_CANDLES_RETURNED", (Throwable) null);
             }
             log.info("No candles found for {}", stock.getSymbol());
             return;
