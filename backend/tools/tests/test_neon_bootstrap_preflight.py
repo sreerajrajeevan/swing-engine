@@ -552,5 +552,15 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
             with self.subTest(ordering=ordering):
                 self.assertIn(ordering, METADATA_SQL)
 
+
+    def test_marker_generated_row_type_is_excluded_from_schema_fingerprint(self):
+        from neon_bootstrap_preflight import METADATA_SQL
+        self.assertIn(
+            "t.typrelid = pg_catalog.to_regclass('public.swing_engine_bootstrap_state')",
+            METADATA_SQL,
+        )
+        self.assertIn("t.typtype = 'c'", METADATA_SQL)
+        self.assertIn("to_regclass('public.swing_engine_bootstrap_state') IS NOT NULL", METADATA_SQL)
+
 if __name__ == "__main__":
     unittest.main()
