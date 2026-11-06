@@ -502,5 +502,14 @@ class NeonBootstrapPreflightTests(unittest.TestCase):
         self.assertNotIn("CREATE INDEX", json.dumps(detail))
         self.assertNotIn("password=never-log", json.dumps(detail))
 
+
+    def test_index_metadata_aggregation_uses_locale_independent_ordering(self):
+        from neon_bootstrap_preflight import METADATA_SQL
+        self.assertEqual(METADATA_SQL.count('COLLATE "C"'), 2)
+        self.assertNotIn(
+            "ORDER BY pg_catalog.pg_get_indexdef(i.indexrelid))",
+            METADATA_SQL,
+        )
+
 if __name__ == "__main__":
     unittest.main()
