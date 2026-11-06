@@ -42,6 +42,8 @@ class PaperBootstrapConfigurationTest {
         assertEquals("false", properties.getProperty("spring.task.scheduling.enabled"));
         assertEquals("false", properties.getProperty("paper.trading.enabled"));
         assertEquals("false", properties.getProperty("paper.trading.schedule-enabled"));
+        assertTrue(java.util.Arrays.asList(properties.getProperty("bootstrap.marketdata.excluded-symbols").split(","))
+                .contains("NUVAMA"), "known invalid Angel historical OHLC must remain outside the bootstrap universe");
     }
 
     @Test
