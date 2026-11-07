@@ -88,6 +88,9 @@ class PaperRuntimeReadinessTest {
         assertThatThrownBy(service::requireRuntimeAccessAndRiskSettings)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("PAPER_JOURNAL_GAP_WITH_OPEN_POSITIONS");
+        assertThatThrownBy(service::paperReadinessReport)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("PAPER_JOURNAL_GAP_WITH_OPEN_POSITIONS");
     }
 
     private static OpsStatusService service(LocalDate latest, boolean enabled, boolean scheduler) {
