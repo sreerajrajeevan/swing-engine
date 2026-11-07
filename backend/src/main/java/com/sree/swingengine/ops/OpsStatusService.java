@@ -174,8 +174,21 @@ public class OpsStatusService {
 
     @Transactional(readOnly = true)
     public String paperReadinessReport() {
-        var snapshot = snapshot();
         var findings = new ArrayList<String>();
+        try {
+            if (databaseAccessAudit == null) findings.add("RUNTIME_DATABASE_ACCESS_AUDIT_UNAVAILABLE");
+            else findings.addAll(databaseAccessAudit.audit());
+        } catch (RuntimeException databaseAuditFailure) {
+            findings.add("RUNTIME_DATABASE_ACCESS_AUDIT_FAILED");
+        }
+        if (!findings.isEmpty())
+            throw new IllegalStateException("PAPER_READINESS_FAILED: " + String.join(", ", findings));
+        final Snapshot snapshot;
+        try {
+            snapshot = snapshot();
+        } catch (RuntimeException integrityQueryFailure) {
+            throw new IllegalStateException("PAPER_READINESS_FAILED: DATABASE_INTEGRITY_QUERY_FAILED");
+        }
         var activeStocks = stocks.findAllByActiveTrue();
         if (activeStocks.isEmpty()) findings.add("ACTIVE_UNIVERSE_EMPTY");
         if (!snapshot.staleSymbols().isEmpty()) findings.add("ACTIVE_STOCK_PRICES_STALE");
@@ -224,7 +237,7 @@ public class OpsStatusService {
             for (var signal : allSignals) {
                 if (signal.getStrategyVersion() != StrategyVersion.production()
                         || signal.getJournal() == null || !journal.equals(signal.getJournal())
-                        || signal.getEvaluationDate() == null || signal.getEvaluationDate().isBefore(start)
+                        || signal.getEvaluationDate() == null || start == null || watermark == null || signal.getEvaluationDate().isBefore(start)
                         || signal.getEvaluationDate().isAfter(watermark)
                         || !Boolean.TRUE.equals(signal.getEvaluationDataFinal())
                         || signal.getSourceLatestPriceDate() == null
@@ -241,13 +254,6 @@ public class OpsStatusService {
                         || portfolio.getCash().signum() < 0 || portfolio.getGrossExposure().signum() < 0))
                     findings.add("PAPER_PORTFOLIO_RISK_OR_BALANCE_MISMATCH");
             }
-        }
-
-        try {
-            if (databaseAccessAudit == null) findings.add("RUNTIME_DATABASE_ACCESS_AUDIT_UNAVAILABLE");
-            else findings.addAll(databaseAccessAudit.audit());
-        } catch (RuntimeException databaseAuditFailure) {
-            findings.add("RUNTIME_DATABASE_ACCESS_AUDIT_FAILED");
         }
 
         if (!findings.isEmpty())
