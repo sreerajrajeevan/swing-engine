@@ -51,6 +51,45 @@ class PaperRuntimeReadinessTest {
                 .hasMessageContaining("PAPER_SCHEDULER_MUST_REMAIN_DISABLED");
     }
 
+    @Test void paperRuntimeGuardRejectsOpenPositionWhenJournalHasMissedSessions() {
+        var prices = mock(DailyPriceRepository.class);
+        var indicators = mock(DailyIndicatorRepository.class);
+        var stocks = mock(StockRepository.class);
+        var journals = mock(PaperJournalRepository.class);
+        var signals = mock(PaperSignalRepository.class);
+        var portfolios = mock(PaperPortfolioRepository.class);
+        var selector = mock(CompletedNseSessionSelector.class);
+        var access = mock(RuntimeDatabaseAccessAudit.class);
+        var properties = new PaperTradingProperties();
+        properties.setEnabled(false);
+        properties.setScheduleEnabled(false);
+        properties.setAccountCapital(new BigDecimal("100000"));
+        properties.setRiskPercentPerTrade(new BigDecimal("0.5"));
+        properties.setMaxPositionExposurePercent(new BigDecimal("10"));
+        properties.setMaxConcurrentPositions(10);
+        properties.setMaxGrossExposurePercent(new BigDecimal("100"));
+
+        var start = LocalDate.of(2026, 10, 1);
+        var journal = PaperJournal.open(StrategyVersion.BASELINE_V1, start);
+        when(journals.findByStrategyVersion(StrategyVersion.BASELINE_V1)).thenReturn(Optional.of(journal));
+        var openSignal = mock(PaperSignal.class);
+        when(openSignal.getStrategyVersion()).thenReturn(StrategyVersion.BASELINE_V1);
+        when(openSignal.getStatus()).thenReturn(PaperSignalStatus.FILLED);
+        when(signals.findAll()).thenReturn(List.of(openSignal));
+        when(selector.select(any())).thenReturn(SAFE);
+        when(access.audit()).thenReturn(List.of());
+        var calendar = new NseTradingCalendar(List.of(
+                new NseTradingCalendar.Session(start, NseTradingCalendar.SessionType.NORMAL, "test"),
+                new NseTradingCalendar.Session(start.plusDays(1), NseTradingCalendar.SessionType.NORMAL, "test"),
+                new NseTradingCalendar.Session(SAFE, NseTradingCalendar.SessionType.NORMAL, "test")));
+        var service = new OpsStatusService(prices, indicators, stocks, journals, signals, portfolios,
+                properties, calendar, selector, access);
+
+        assertThatThrownBy(service::requireRuntimeAccessAndRiskSettings)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("PAPER_JOURNAL_GAP_WITH_OPEN_POSITIONS");
+    }
+
     private static OpsStatusService service(LocalDate latest, boolean enabled, boolean scheduler) {
         var prices = mock(DailyPriceRepository.class);
         var indicators = mock(DailyIndicatorRepository.class);
