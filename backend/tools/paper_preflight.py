@@ -45,7 +45,10 @@ def prospective_evaluation_session(sessions: dict[date, str], now: datetime) -> 
     earlier = [session for session in sessions if session < local.date()]
     if not earlier:
         raise ValueError("NSE_CALENDAR_COVERAGE: no prior completed session is available")
-    return earlier[-1]
+    previous_session = earlier[-1]
+    if sessions[previous_session] != "NORMAL":
+        raise ValueError("NSE_PREVIOUS_SPECIAL_SESSION_UNSUPPORTED: latest prior session has no frozen open-time policy")
+    return previous_session
 
 
 def main() -> int:

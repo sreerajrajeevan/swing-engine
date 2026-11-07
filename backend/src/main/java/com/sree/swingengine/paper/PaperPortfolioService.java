@@ -25,6 +25,17 @@ public class PaperPortfolioService {
         requireSamePolicy(p.policy(),policy);return p;
     }
 
+    public record Snapshot(BigDecimal cash, BigDecimal equity, BigDecimal realizedPnl, BigDecimal unrealizedPnl,
+                           BigDecimal grossExposure, int openPositions) {}
+
+    @Transactional(readOnly=true) public Snapshot snapshot(PaperJournal journal) {
+        var portfolio = portfolios.findByJournal(journal)
+                .orElseThrow(() -> new IllegalStateException("Paper portfolio is not initialized"));
+        int openPositions = Math.toIntExact(positions.countByPortfolioAndState(portfolio, PaperPosition.State.OPEN));
+        return new Snapshot(portfolio.getCash(), portfolio.getEquity(), portfolio.getRealizedPnl(),
+                portfolio.getUnrealizedPnl(), portfolio.getGrossExposure(), openPositions);
+    }
+
     @Transactional public EntryDecision recordFill(PaperSignal signal,PaperTrade trade,BacktestTrade result,boolean allowNewPosition){
         var portfolio=locked(signal);var existing=positions.findBySignal(signal);
         if(existing.isPresent()){
