@@ -47,7 +47,8 @@ public class RuntimeDatabaseAccessAudit {
 
     record AccessSnapshot(String currentUser, String database, boolean superuser, boolean createDatabase,
                           boolean createRole, boolean replication, boolean bypassRls,
-                          boolean databaseCreate, boolean publicSchemaCreate, List<TableAccess> tables) {}
+                          boolean databaseCreate, boolean publicSchemaCreate, List<String> grantedRoles,
+                          List<TableAccess> tables) {}
 
     @Transactional(readOnly = true)
     public List<String> audit() {
@@ -59,6 +60,13 @@ public class RuntimeDatabaseAccessAudit {
                        has_schema_privilege(current_user, 'public', 'CREATE') as schema_create
                 from pg_roles r where r.rolname = current_user
                 """);
+        var grantedRoles = jdbc.query("""
+                select granted.rolname
+                from pg_auth_members membership
+                join pg_roles granted on granted.oid = membership.roleid
+                where membership.member = (select oid from pg_roles where rolname = current_user)
+                order by granted.rolname
+                """, (rs, row) -> rs.getString("rolname"));
         var tables = jdbc.query("""
                 select c.relname,
                        has_table_privilege(current_user, c.oid, 'SELECT') as can_select,
@@ -82,6 +90,7 @@ public class RuntimeDatabaseAccessAudit {
                 Boolean.TRUE.equals(identity.get("rolbypassrls")),
                 Boolean.TRUE.equals(identity.get("database_create")),
                 Boolean.TRUE.equals(identity.get("schema_create")),
+                grantedRoles,
                 tables);
         return validate(url, sslRootCertificate, snapshot);
     }
@@ -98,6 +107,8 @@ public class RuntimeDatabaseAccessAudit {
             findings.add("RUNTIME_DATABASE_ELEVATED_ROLE");
         if (snapshot.databaseCreate() || snapshot.publicSchemaCreate())
             findings.add("RUNTIME_DATABASE_DDL_PRIVILEGE_PRESENT");
+        for (var role : snapshot.grantedRoles())
+            findings.add("RUNTIME_DATABASE_ROLE_MEMBERSHIP_PRESENT:" + role);
 
         var byName = new HashMap<String, TableAccess>();
         snapshot.tables().forEach(table -> byName.put(table.name(), table));
