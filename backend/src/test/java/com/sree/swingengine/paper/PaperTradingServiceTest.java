@@ -5,6 +5,7 @@ import com.sree.swingengine.analysis.planning.TradePlan;
 import com.sree.swingengine.analysis.risk.*;
 import com.sree.swingengine.repository.StockRepository;
 import org.junit.jupiter.api.Test;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import static com.sree.swingengine.paper.PaperTestFixtures.*;
@@ -20,7 +21,9 @@ class PaperTradingServiceTest {
     PaperTradingService service=new PaperTradingService(stocks,analysis,journals,execution,signals,properties,portfolios);
     void configure(){properties.setAccountCapital(n("100000"));properties.setRiskPercentPerTrade(n("0.5"));properties.setMaxPositionExposurePercent(n("10"));
         properties.setMaxConcurrentPositions(10);properties.setMaxGrossExposurePercent(n("100"));}
-    void base(){configure();var stock=stock();when(stocks.findAllByActiveTrue()).thenReturn(List.of(stock));when(journals.openOrGet(date)).thenReturn(PaperJournal.open(StrategyVersion.BASELINE_V1,date));
+    void base(){configure();when(portfolios.snapshot(any())).thenReturn(new PaperPortfolioService.Snapshot(
+            new BigDecimal("100000"),new BigDecimal("100000"),BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO,0));
+        var stock=stock();when(stocks.findAllByActiveTrue()).thenReturn(List.of(stock));when(journals.openOrGet(date)).thenReturn(PaperJournal.open(StrategyVersion.BASELINE_V1,date));
         when(signals.findByStatusIn(any())).thenReturn(List.of());when(signals.countByStatusIn(any())).thenReturn(0L);}
 
     @Test void riskUnavailableCreatesNoPaperSignal(){
