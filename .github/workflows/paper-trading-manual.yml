@@ -240,6 +240,7 @@ jobs:
           fi
 
       - name: Read-only runtime Neon integrity and Angel One candle check
+        id: runtime_readiness
         if: ${{ inputs.operation == 'runtime-readiness' }}
         env:
           SPRING_PROFILES_ACTIVE: paper-cloud
@@ -252,8 +253,10 @@ jobs:
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
         run: |
           set -euo pipefail
-          ./gradlew bootRun --args='--application.mode=DATA_INTEGRITY'
-          python3 tools/angelone_readonly_probe.py 2026-11-06
+          timeout --foreground --signal=TERM --kill-after=10s 180s ./gradlew bootRun --args='--application.mode=PAPER_READINESS' 2>&1 | tee "$RUNNER_TEMP/runtime-readiness.log"
+          grep -q "PAPER READINESS PASS" "$RUNNER_TEMP/runtime-readiness.log"
+          echo "result=PASS" >> "$GITHUB_OUTPUT"
+          timeout --foreground --signal=TERM --kill-after=10s 60s python3 tools/angelone_readonly_probe.py 2026-11-06
 
       - name: Prepare empty cloud schema
         if: ${{ inputs.operation == 'bootstrap-operational-data' && steps.bootstrap_preflight.outputs.bootstrap_state == 'fresh' }}
@@ -374,6 +377,7 @@ jobs:
           CONFIRM_PAPER_CYCLE: ${{ inputs.confirm_paper_cycle }}
           JOB_RESULT: ${{ job.status }}
           PAPER_STEP_RESULT: ${{ steps.paper.outcome }}
+          RUNTIME_READINESS_RESULT: ${{ steps.runtime_readiness.outcome }}
         run: |
           {
             echo "## BASELINE_V1 paper automation preparation"
@@ -389,7 +393,8 @@ jobs:
             elif [[ "${OPERATION}" == "bootstrap-operational-data" ]]; then
               echo "- Bootstrap: completed or failed in the step logs; paper trading was not invoked."
             elif [[ "${OPERATION}" == "runtime-readiness" ]]; then
-              echo "- Runtime checks were read-only; paper trading and journal mutation were not invoked."
+              echo "- Read-only runtime readiness: ${RUNTIME_READINESS_RESULT:-not completed}"
+              echo "- Paper trading and journal mutation: not invoked."
             else
               echo "- Paper cycle: NOT RUN."
             fi
