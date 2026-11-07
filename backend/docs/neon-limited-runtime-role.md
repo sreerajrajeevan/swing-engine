@@ -4,16 +4,17 @@ The paper-trading runtime must use `swing_paper_runtime_limited`. Create this Po
 
 ## Provision the role
 
-Run this in Neon SQL Editor as the database owner:
+Generate a strong random password in a password manager. Run this statement in Neon SQL Editor as the database owner, replacing the placeholder directly in the editor:
 
 ```sql
 CREATE ROLE swing_paper_runtime_limited
   WITH LOGIN NOINHERIT
        NOSUPERUSER NOCREATEDB NOCREATEROLE
-       NOREPLICATION NOBYPASSRLS;
+       NOREPLICATION NOBYPASSRLS
+       PASSWORD '<generated-random-password>';
 ```
 
-This creates the login without a password. Then, in the Neon Console Roles page, use **Reset password** on this already-existing role to generate its password. Password reset does not create a role. Keep the generated password out of SQL query text, shell output, workflow logs, chat, and Git. Copy it directly into the GitHub Actions secret described below.
+Do not put the actual password in chat, shell commands, source files, saved SQL snippets, or workflow logs. Do not save this SQL statement in the editor's query history. Copy the same password directly into the GitHub Actions secret described below.
 
 Next, run the contents of `backend/src/main/resources/db/cloud-paper-runtime-grants.sql` in Neon SQL Editor. The script refuses to proceed if the role is missing, has unsafe role attributes, or has direct/transitive role memberships. It replaces that role's public-schema ACLs with the minimum operational-table access and sequence `USAGE`. It does not change application rows or alter the old login.
 
