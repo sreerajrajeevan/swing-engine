@@ -194,6 +194,11 @@ public class OpsStatusService {
     public String paperReadinessReport() {
         var findings = new ArrayList<String>();
         try {
+            requireNoOpenPositionAcrossJournalGap();
+        } catch (RuntimeException gapFailure) {
+            findings.add("PAPER_JOURNAL_GAP_WITH_OPEN_POSITIONS");
+        }
+        try {
             if (databaseAccessAudit == null) findings.add("RUNTIME_DATABASE_ACCESS_AUDIT_UNAVAILABLE");
             else findings.addAll(databaseAccessAudit.audit());
         } catch (RuntimeException databaseAuditFailure) {
