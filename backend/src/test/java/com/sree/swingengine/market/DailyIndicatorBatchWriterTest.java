@@ -16,6 +16,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -27,7 +28,9 @@ class DailyIndicatorBatchWriterTest {
         JdbcTemplate jdbc = mock(JdbcTemplate.class);
         when(jdbc.batchUpdate(anyString(), any(BatchPreparedStatementSetter.class))).thenAnswer(invocation -> {
             String sql = invocation.getArgument(0);
-            assertEquals(true, sql.contains("ON CONFLICT (stock_id, trading_date) DO NOTHING"));
+            assertTrue(sql.contains("ON CONFLICT (stock_id, trading_date) DO NOTHING"));
+            assertTrue(sql.contains("stochastick, stochasticd"));
+            assertTrue(!sql.contains("stochastic_k") && !sql.contains("stochastic_d"));
             BatchPreparedStatementSetter setter = invocation.getArgument(1);
             assertEquals(2, setter.getBatchSize());
             PreparedStatement first = mock(PreparedStatement.class);

@@ -25,7 +25,7 @@ public class DailyIndicatorBatchWriter {
             INSERT INTO daily_indicator (
                 stock_id, trading_date, ema20, ema50, ema200, rsi14, macd, macd_signal,
                 macd_histogram, adx, plus_di, minus_di, atr14, bb_upper, bb_middle, bb_lower,
-                stochastic_k, stochastic_d, supertrend, supertrend_direction, obv, mfi,
+                stochastick, stochasticd, supertrend, supertrend_direction, obv, mfi,
                 volume_sma20, relative_volume, created_at, updated_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (stock_id, trading_date) DO NOTHING
