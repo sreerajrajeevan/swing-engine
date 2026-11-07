@@ -42,6 +42,12 @@ public final class PaperAutomationGuard {
             if (session.type() != NseTradingCalendar.SessionType.NORMAL) {
                 throw new IllegalStateException("NSE_SPECIAL_SESSION_UNSUPPORTED: official open time is not frozen for this session");
             }
+            var previousDate = calendar.previousTradingSession(sessionDate);
+            var previousSession = calendar.sessions().stream().filter(s -> s.date().equals(previousDate)).findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Previous NSE session is missing from the canonical calendar"));
+            if (previousSession.type() != NseTradingCalendar.SessionType.NORMAL) {
+                throw new IllegalStateException("NSE_PREVIOUS_SPECIAL_SESSION_UNSUPPORTED: the previous session has no frozen open-time policy");
+            }
         } catch (IllegalArgumentException outsideCoverage) {
             throw new IllegalStateException("NSE_CALENDAR_UNAVAILABLE: current date is outside canonical calendar coverage", outsideCoverage);
         }

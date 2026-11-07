@@ -34,5 +34,20 @@ class PaperPreflightTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "NSE_SPECIAL_SESSION_UNSUPPORTED"):
             paper_preflight.prospective_evaluation_session(sessions, now)
 
+    def test_november_9_blocks_muhurat_but_november_11_uses_november_9(self):
+        sessions = {
+            date(2026, 11, 6): "NORMAL",
+            date(2026, 11, 8): "SPECIAL",
+            date(2026, 11, 9): "NORMAL",
+            date(2026, 11, 11): "NORMAL",
+        }
+        monday = datetime(2026, 11, 9, 8, 30, tzinfo=ZoneInfo("Asia/Kolkata"))
+        with self.assertRaisesRegex(ValueError, "NSE_PREVIOUS_SPECIAL_SESSION_UNSUPPORTED"):
+            paper_preflight.prospective_evaluation_session(sessions, monday)
+
+        wednesday = datetime(2026, 11, 11, 8, 30, tzinfo=ZoneInfo("Asia/Kolkata"))
+        self.assertEqual(date(2026, 11, 9),
+                         paper_preflight.prospective_evaluation_session(sessions, wednesday))
+
 if __name__ == "__main__":
     unittest.main()

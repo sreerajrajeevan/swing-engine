@@ -43,6 +43,23 @@ class PaperAutomationGuardTest {
         assertThatThrownBy(guard::requirePreOpenTradingSession).hasMessageContaining("NSE_SPECIAL_SESSION_UNSUPPORTED");
     }
 
+    @Test void blocksMorningAfterUnsupportedMuhuratButAllowsNextNormalSession() {
+        var sessions = List.of(
+                new NseTradingCalendar.Session(LocalDate.of(2026, 11, 6), NseTradingCalendar.SessionType.NORMAL, "test"),
+                new NseTradingCalendar.Session(LocalDate.of(2026, 11, 8), NseTradingCalendar.SessionType.SPECIAL, "test"),
+                new NseTradingCalendar.Session(LocalDate.of(2026, 11, 9), NseTradingCalendar.SessionType.NORMAL, "test"),
+                new NseTradingCalendar.Session(LocalDate.of(2026, 11, 11), NseTradingCalendar.SessionType.NORMAL, "test")
+        );
+        var monday = new PaperAutomationGuard(sessionsCalendar(sessions),
+                Clock.fixed(Instant.parse("2026-11-09T03:00:00Z"), ZoneOffset.UTC));
+        assertThatThrownBy(monday::requirePreOpenTradingSession)
+                .hasMessageContaining("NSE_PREVIOUS_SPECIAL_SESSION_UNSUPPORTED");
+
+        var wednesday = new PaperAutomationGuard(sessionsCalendar(sessions),
+                Clock.fixed(Instant.parse("2026-11-11T03:00:00Z"), ZoneOffset.UTC));
+        assertThatCode(wednesday::requirePreOpenTradingSession).doesNotThrowAnyException();
+    }
+
     @Test void requiresPriceIndicatorAndSessionWatermarksToMatchWithNoWarnings() {
         var guard = guard("2026-10-20T03:00:00Z");
         assertThatCode(() -> guard.requireFreshCompletedSession(PREVIOUS, snapshot(PREVIOUS, PREVIOUS, PREVIOUS, List.of(), List.of())))
@@ -52,6 +69,10 @@ class PaperAutomationGuardTest {
         assertThatThrownBy(() -> guard.requireFreshCompletedSession(PREVIOUS, snapshot(PREVIOUS, PREVIOUS, PREVIOUS,
                 List.of(new OpsStatusService.StaleSymbol("JBCHEPHARM", PREVIOUS.minusDays(1), 1)), List.of())))
                 .hasMessageContaining("PAPER_DATA_INTEGRITY");
+    }
+
+    private static NseTradingCalendar sessionsCalendar(List<NseTradingCalendar.Session> sessions) {
+        return new NseTradingCalendar(sessions);
     }
 
     private static PaperAutomationGuard guard(String instant) {

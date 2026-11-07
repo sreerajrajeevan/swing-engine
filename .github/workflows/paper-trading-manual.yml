@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Validate, read-only bootstrap preflight, schema recovery audit, initialize a new cloud database, or run one prospective paper cycle
+        description: Validate, read-only bootstrap/runtime checks, schema recovery audit, initialize cloud data, or run one prospective paper cycle
         required: true
         type: choice
         default: validate-only
@@ -13,6 +13,7 @@ on:
           - bootstrap-preflight
           - bootstrap-recovery
           - bootstrap-operational-data
+          - runtime-readiness
           - manual-paper-cycle
       confirm_schema_recovery:
         description: Explicitly authorize creating the bootstrap checkpoint only after the exact empty-schema audit passes
@@ -195,7 +196,7 @@ jobs:
           fi
 
       - name: Resolve actual Angel One runner egress IP
-        if: ${{ inputs.operation == 'bootstrap-operational-data' || inputs.operation == 'bootstrap-preflight' }}
+        if: ${{ inputs.operation == 'bootstrap-operational-data' || inputs.operation == 'bootstrap-preflight' || inputs.operation == 'runtime-readiness' || (inputs.operation == 'manual-paper-cycle' && inputs.confirm_paper_cycle) }}
         run: python3 tools/angelone_runner_ip.py --github-env "$GITHUB_ENV"
 
       - name: Read-only Neon and Angel One preflight
@@ -214,6 +215,45 @@ jobs:
           set -euo pipefail
           python3 tools/neon_bootstrap_preflight.py --check-connection --github-output "$GITHUB_OUTPUT"
           python3 tools/angelone_readonly_probe.py 2026-09-30
+
+      - name: Validate runtime secrets before read-only readiness checks
+        if: ${{ inputs.operation == 'runtime-readiness' }}
+        env:
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+        run: |
+          set -euo pipefail
+          for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error title=Missing runtime secret::Set $name in repository Actions secrets. No database or paper-journal changes were made."
+              exit 1
+            fi
+          done
+          if [[ "$PAPER_DB_URL" != *"sslmode=verify-full"* ]]; then
+            echo "::error title=TLS required::PAPER_DB_URL must include sslmode=verify-full. No database or paper-journal changes were made."
+            exit 1
+          fi
+
+      - name: Read-only runtime Neon integrity and Angel One candle check
+        if: ${{ inputs.operation == 'runtime-readiness' }}
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+        run: |
+          set -euo pipefail
+          ./gradlew bootRun --args='--application.mode=DATA_INTEGRITY'
+          python3 tools/angelone_readonly_probe.py 2026-11-06
 
       - name: Prepare empty cloud schema
         if: ${{ inputs.operation == 'bootstrap-operational-data' && steps.bootstrap_preflight.outputs.bootstrap_state == 'fresh' }}
@@ -301,10 +341,9 @@ jobs:
           ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
           ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
-          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
         run: |
           set -euo pipefail
-          for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET ANGEL_CLIENT_PUBLIC_IP; do
+          for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET; do
             if [[ -z "${!name:-}" ]]; then echo "::error title=Missing secret::Set $name in repository Actions secrets."; exit 1; fi
           done
           if [[ "$PAPER_DB_URL" != *"sslmode=verify-full"* ]]; then
@@ -323,7 +362,6 @@ jobs:
           ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
           ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
-          ANGEL_CLIENT_PUBLIC_IP: ${{ secrets.ANGEL_CLIENT_PUBLIC_IP }}
         run: |
           set -euo pipefail
           python3 tools/paper_preflight.py --calendar src/main/resources/market-data/nse-equity-sessions-2022-2026.csv --expect-session "$PAPER_EVALUATION_SESSION"
@@ -346,10 +384,12 @@ jobs:
             if [[ "${OPERATION}" == "manual-paper-cycle" && "${CONFIRM_PAPER_CYCLE}" != "true" ]]; then
               echo "- Paper cycle: NOT RUN (confirmation was false)."
             elif [[ -f "$RUNNER_TEMP/paper-cycle.log" ]]; then
-              echo "- Paper cycle result:"
-              sed -n '/PAPER TRADING DAILY SUMMARY/,$p' "$RUNNER_TEMP/paper-cycle.log" | head -20
+                echo "- Paper cycle result:"
+              sed -n '/PAPER TRADING DAILY SUMMARY/,$p' "$RUNNER_TEMP/paper-cycle.log" | head -24
             elif [[ "${OPERATION}" == "bootstrap-operational-data" ]]; then
               echo "- Bootstrap: completed or failed in the step logs; paper trading was not invoked."
+            elif [[ "${OPERATION}" == "runtime-readiness" ]]; then
+              echo "- Runtime checks were read-only; paper trading and journal mutation were not invoked."
             else
               echo "- Paper cycle: NOT RUN."
             fi
