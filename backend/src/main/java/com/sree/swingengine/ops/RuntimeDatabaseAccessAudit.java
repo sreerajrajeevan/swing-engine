@@ -12,9 +12,6 @@ import java.util.*;
 @Component
 public class RuntimeDatabaseAccessAudit {
     private static final String EXPECTED_RUNTIME_ROLE = "swing_paper_runtime_limited";
-    private static final Set<String> SEQUENCE_TABLES = Set.of(
-            "daily_price", "daily_indicator", "paper_journal", "paper_signal",
-            "paper_trade", "paper_portfolio", "paper_position", "paper_portfolio_ledger");
     private static final Map<String, Set<String>> REQUIRED = Map.of(
             "stocks", Set.of("SELECT"),
             "daily_price", Set.of("SELECT", "INSERT"),
