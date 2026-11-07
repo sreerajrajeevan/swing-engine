@@ -136,6 +136,7 @@ public class StartupRunner implements CommandLineRunner {
                 log.info("\n{}", opsStatusService.integrityReport());
             }
             case DATA_INTEGRITY -> log.info("\n{}", opsStatusService.integrityReport());
+            case PAPER_READINESS -> log.info("\n{}", opsStatusService.paperReadinessReport());
             case OPS_STATUS -> log.info("\n{}", opsStatusService.snapshot().format());
             case RESEARCH_LIST -> log.info("\n{}", researchConsoleService.list());
             case RESEARCH_RUN -> log.info("\n{}", researchConsoleService.run());
