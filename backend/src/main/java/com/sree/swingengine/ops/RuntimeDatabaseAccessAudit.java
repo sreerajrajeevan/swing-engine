@@ -98,7 +98,7 @@ public class RuntimeDatabaseAccessAudit {
                 rs.getBoolean("can_delete"), rs.getBoolean("can_truncate"),
                 rs.getBoolean("can_references"), rs.getBoolean("can_trigger")));
         var operationalSequences = jdbc.query("""
-                select pg_get_serial_sequence(format('public.%I', t.table_name), 'id') as sequence_name
+                select (pg_get_serial_sequence(format('public.%I', t.table_name), 'id')::regclass)::text as sequence_name
                 from (values ('daily_price'), ('daily_indicator'), ('paper_journal'), ('paper_signal'),
                              ('paper_trade'), ('paper_portfolio'), ('paper_position'),
                              ('paper_portfolio_ledger')) as t(table_name)
