@@ -16,6 +16,7 @@ public enum ApplicationMode {
     PAPER_COMPLETED,
     DATA_REFRESH,
     DATA_INTEGRITY,
+    PAPER_READINESS,
     OPS_STATUS,
     RESEARCH_LIST,
     RESEARCH_RUN,

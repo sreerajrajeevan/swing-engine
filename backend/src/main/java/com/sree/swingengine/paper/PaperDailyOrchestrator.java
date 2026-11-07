@@ -29,6 +29,7 @@ public class PaperDailyOrchestrator {
         var target=sessions.select(date->false);
         if(target.isBefore(properties.getEnabledFromSession()))
             throw new IllegalStateException("Paper journal is not enabled until "+properties.getEnabledFromSession());
+        status.requireRuntimeAccessAndRiskSettings();
         prices.loadDailyPrices(false);indicators.calculateIndicators();
         // The selector's result is a completed, source-safe prior session; store that attestation with each signal.
         safety.requirePreOpenTradingSession();
