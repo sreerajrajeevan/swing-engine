@@ -147,6 +147,31 @@ public class OpsStatusService {
                 calendar.coverageStart(), calendar.coverageEnd(), List.copyOf(stale), List.copyOf(warnings));
     }
 
+    /** Runtime-cycle preflight: verifies restricted DB access and frozen portfolio settings without modifying data. */
+    @Transactional(readOnly = true)
+    public void requireRuntimeAccessAndRiskSettings() {
+        var findings = new ArrayList<String>();
+        if (paperProperties.isScheduleEnabled()) findings.add("PAPER_SCHEDULER_MUST_REMAIN_DISABLED");
+        try {
+            var policy = paperProperties.requirePortfolioPolicy();
+            if (policy.startingCapital().compareTo(new BigDecimal("100000")) != 0
+                    || policy.riskPercentPerTrade().compareTo(new BigDecimal("0.5")) != 0
+                    || policy.maxPositionAllocationPercent().compareTo(new BigDecimal("10")) != 0
+                    || policy.maxConcurrentPositions() != 10
+                    || policy.maxGrossExposurePercent().compareTo(new BigDecimal("100")) != 0)
+                findings.add("PAPER_RISK_POLICY_MISMATCH");
+        } catch (RuntimeException invalidRisk) {
+            findings.add("PAPER_RISK_POLICY_MISSING_OR_INVALID");
+        }
+        try {
+            if (databaseAccessAudit == null) findings.add("RUNTIME_DATABASE_ACCESS_AUDIT_UNAVAILABLE");
+            else findings.addAll(databaseAccessAudit.audit());
+        } catch (RuntimeException databaseAuditFailure) {
+            findings.add("RUNTIME_DATABASE_ACCESS_AUDIT_FAILED");
+        }
+        if (!findings.isEmpty()) throw new IllegalStateException("PAPER_RUNTIME_GUARD_FAILED: " + String.join(", ", findings));
+    }
+
     @Transactional(readOnly = true)
     public String paperReadinessReport() {
         var snapshot = snapshot();
