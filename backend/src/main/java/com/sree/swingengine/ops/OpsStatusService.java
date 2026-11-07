@@ -153,6 +153,11 @@ public class OpsStatusService {
         var findings = new ArrayList<String>();
         if (paperProperties.isScheduleEnabled()) findings.add("PAPER_SCHEDULER_MUST_REMAIN_DISABLED");
         try {
+            requireNoOpenPositionAcrossJournalGap();
+        } catch (RuntimeException gapFailure) {
+            findings.add("PAPER_JOURNAL_GAP_WITH_OPEN_POSITIONS");
+        }
+        try {
             var policy = paperProperties.requirePortfolioPolicy();
             if (policy.startingCapital().compareTo(new BigDecimal("100000")) != 0
                     || policy.riskPercentPerTrade().compareTo(new BigDecimal("0.5")) != 0
@@ -170,6 +175,19 @@ public class OpsStatusService {
             findings.add("RUNTIME_DATABASE_ACCESS_AUDIT_FAILED");
         }
         if (!findings.isEmpty()) throw new IllegalStateException("PAPER_RUNTIME_GUARD_FAILED: " + String.join(", ", findings));
+    }
+
+    /** Refuse to replay missed bars for an already-open position after a journal gap. */
+    private void requireNoOpenPositionAcrossJournalGap() {
+        var journal = journals.findByStrategyVersion(StrategyVersion.production()).orElse(null);
+        if (journal == null || journal.getLastProcessedSession() == null) return;
+        LocalDate safe = completedSessions.select(date -> false);
+        if (safe == null || !safe.isAfter(journal.getLastProcessedSession())) return;
+        if (calendar.sessionDistance(journal.getLastProcessedSession(), safe) <= 1) return;
+        boolean openPosition = signals.findAll().stream().anyMatch(signal ->
+                signal.getStrategyVersion() == StrategyVersion.production()
+                        && signal.getStatus() == PaperSignalStatus.FILLED);
+        if (openPosition) throw new IllegalStateException("PAPER_JOURNAL_GAP_WITH_OPEN_POSITIONS");
     }
 
     @Transactional(readOnly = true)
