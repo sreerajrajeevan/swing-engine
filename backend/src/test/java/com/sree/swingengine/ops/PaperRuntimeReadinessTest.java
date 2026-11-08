@@ -29,6 +29,30 @@ class PaperRuntimeReadinessTest {
                 .contains("scheduler: DISABLED");
     }
 
+    @Test void expectedEma200WarmupForNewListingIsReportedButDoesNotFailReadiness() {
+        var service = service(SAFE, false, false, 150, null);
+        assertThat(service.paperReadinessReport()).contains("PAPER READINESS PASS")
+                .contains("EMA200 warmup pending (<200 price observations): 1")
+                .contains("TEST");
+    }
+
+    @Test void missingEma200AfterTwoHundredPriceObservationsFailsReadiness() {
+        var service = service(SAFE, false, false, 200, null);
+        assertThatThrownBy(service::paperReadinessReport)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("MARKET_DATA_INTEGRITY_FAILURE")
+                .hasMessageContaining("incomplete or invalid required latest indicators");
+    }
+
+    @Test void missingOtherRequiredIndicatorDuringWarmupStillFailsReadiness() {
+        var service = service(SAFE, false, false, 150,
+                DailyIndicator.builder().tradingDate(SAFE).ema50(new BigDecimal("9"))
+                        .atr14(new BigDecimal("1")).build());
+        assertThatThrownBy(service::paperReadinessReport)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("MARKET_DATA_INTEGRITY_FAILURE");
+    }
+
     @Test void readinessFailsClosedForStaleStockData() {
         var service = service(SAFE.minusDays(1), false, false);
         assertThatThrownBy(service::paperReadinessReport)
@@ -94,6 +118,13 @@ class PaperRuntimeReadinessTest {
     }
 
     private static OpsStatusService service(LocalDate latest, boolean enabled, boolean scheduler) {
+        return service(latest, enabled, scheduler, 500, DailyIndicator.builder().stock(null).tradingDate(latest)
+                .ema20(new BigDecimal("10")).ema50(new BigDecimal("9"))
+                .ema200(new BigDecimal("8")).atr14(new BigDecimal("1")).build());
+    }
+
+    private static OpsStatusService service(LocalDate latest, boolean enabled, boolean scheduler,
+                                            long priceObservations, DailyIndicator latestIndicator) {
         var prices = mock(DailyPriceRepository.class);
         var indicators = mock(DailyIndicatorRepository.class);
         var stocks = mock(StockRepository.class);
@@ -116,12 +147,19 @@ class PaperRuntimeReadinessTest {
         when(selector.select(any())).thenReturn(SAFE);
         when(prices.findLatestTradingDate()).thenReturn(latest);
         when(indicators.findLatestTradingDate()).thenReturn(latest);
+        when(prices.countByStockAndTradingDateLessThanEqual(stock, SAFE)).thenReturn(priceObservations);
         when(prices.findTopByStockOrderByTradingDateDesc(stock)).thenReturn(Optional.of(DailyPrice.builder()
                 .stock(stock).tradingDate(latest).open(new BigDecimal("10")).high(new BigDecimal("11"))
                 .low(new BigDecimal("9")).close(new BigDecimal("10")).volume(100L).build()));
-        when(indicators.findTopByStockOrderByTradingDateDesc(stock)).thenReturn(Optional.of(DailyIndicator.builder()
-                .stock(stock).tradingDate(latest).ema20(new BigDecimal("10")).ema50(new BigDecimal("9"))
-                .ema200(new BigDecimal("8")).atr14(new BigDecimal("1")).build()));
+        if (latestIndicator == null) {
+            latestIndicator = DailyIndicator.builder().stock(stock).tradingDate(latest)
+                    .ema20(new BigDecimal("10")).ema50(new BigDecimal("9"))
+                    .ema200(new BigDecimal("8")).atr14(new BigDecimal("1")).build();
+        } else {
+            latestIndicator.setStock(stock);
+            latestIndicator.setTradingDate(latest);
+        }
+        when(indicators.findTopByStockOrderByTradingDateDesc(stock)).thenReturn(Optional.of(latestIndicator));
         when(journals.findByStrategyVersion(StrategyVersion.BASELINE_V1)).thenReturn(Optional.empty());
         when(signals.findAll()).thenReturn(List.of());
         when(access.audit()).thenReturn(List.of());

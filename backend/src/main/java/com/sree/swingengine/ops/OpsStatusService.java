@@ -26,7 +26,7 @@ public class OpsStatusService {
                            long activeSignals, long openTrades, long completedTrades,
                            long duplicatePrices, long duplicateIndicators, long futurePrices,
                            long futureIndicators, LocalDate calendarStart, LocalDate calendarEnd,
-                           List<StaleSymbol> staleSymbols, List<String> warnings) {
+                           List<StaleSymbol> staleSymbols, List<String> ema200WarmupSymbols, List<String> warnings) {
         public String format() {
             var out = new StringBuilder("OPS / RESEARCH CONSOLE - SYSTEM STATUS\n")
                     .append("Latest safe completed NSE session: ").append(latestSafeSession).append('\n')
@@ -43,7 +43,10 @@ public class OpsStatusService {
                     .append(duplicateIndicators).append('\n')
                     .append("Rows after safe session (price/indicator): ").append(futurePrices).append(" / ")
                     .append(futureIndicators).append('\n')
-                    .append("Stale symbols: ").append(staleSymbols.size()).append('\n');
+                    .append("Stale symbols: ").append(staleSymbols.size()).append('\n')
+                    .append("EMA200 warmup pending (<200 price observations): ").append(ema200WarmupSymbols.size()).append('\n');
+            ema200WarmupSymbols.stream().limit(50).forEach(symbol -> out.append("  ").append(symbol).append('\n'));
+            if (ema200WarmupSymbols.size() > 50) out.append("  ... ").append(ema200WarmupSymbols.size() - 50).append(" more\n");
             staleSymbols.stream().limit(50).forEach(s -> out.append("  ").append(s.symbol())
                     .append(" latest=").append(s.latestPrice()).append(" sessionsBehind=")
                     .append(s.sessionsBehind()).append('\n'));
@@ -110,6 +113,7 @@ public class OpsStatusService {
         long futureIndicators = indicators.countByTradingDateAfter(safe);
 
         var stale = new ArrayList<StaleSymbol>();
+        var ema200WarmupSymbols = new ArrayList<String>();
         var warnings = new ArrayList<String>();
         for (var stock : stocks.findAllByActiveTrue().stream()
                 .sorted(Comparator.comparing(s -> s.getSymbol() == null ? "" : s.getSymbol())).toList()) {
@@ -128,8 +132,13 @@ public class OpsStatusService {
                 warnings.add(stock.getSymbol() + " indicator is ahead of price: " + indicatorDate + " > " + priceDate);
             if (priceDate != null && priceDate.equals(safe) && !valid(price))
                 warnings.add(stock.getSymbol() + " has an invalid latest OHLCV bar");
-            if (indicatorDate != null && indicatorDate.equals(safe) && !valid(indicator))
-                warnings.add(stock.getSymbol() + " has incomplete or invalid required latest indicators");
+            if (indicatorDate != null && indicatorDate.equals(safe)) {
+                long observations = prices.countByStockAndTradingDateLessThanEqual(stock, safe);
+                if (!valid(indicator, observations)) {
+                    if (expectedEma200Warmup(indicator, observations)) ema200WarmupSymbols.add(stock.getSymbol());
+                    else warnings.add(stock.getSymbol() + " has incomplete or invalid required latest indicators");
+                }
+            }
         }
         if (duplicatePrices > 0) warnings.add("Duplicate DailyPrice stock/session keys: " + duplicatePrices);
         if (duplicateIndicators > 0) warnings.add("Duplicate DailyIndicator stock/session keys: " + duplicateIndicators);
@@ -144,7 +153,8 @@ public class OpsStatusService {
                 journal == null ? null : journal.getStartSession(),
                 journal == null ? null : journal.getLastProcessedSession(), paperProperties.isScheduleEnabled(),
                 active, open, completed, duplicatePrices, duplicateIndicators, futurePrices, futureIndicators,
-                calendar.coverageStart(), calendar.coverageEnd(), List.copyOf(stale), List.copyOf(warnings));
+                calendar.coverageStart(), calendar.coverageEnd(), List.copyOf(stale),
+                List.copyOf(ema200WarmupSymbols), List.copyOf(warnings));
     }
 
     /** Runtime-cycle preflight: verifies restricted DB access and frozen portfolio settings without modifying data. */
@@ -314,8 +324,15 @@ public class OpsStatusService {
                 && p.getLow().compareTo(p.getOpen().min(p.getClose())) <= 0;
     }
 
-    private static boolean valid(DailyIndicator i) {
-        return i.getEma20() != null && i.getEma50() != null && i.getEma200() != null
+    private static boolean valid(DailyIndicator i, long priceObservations) {
+        return i.getEma20() != null && i.getEma50() != null
+                && (priceObservations < 200 || i.getEma200() != null)
+                && i.getAtr14() != null && i.getAtr14().signum() > 0;
+    }
+
+    private static boolean expectedEma200Warmup(DailyIndicator i, long priceObservations) {
+        return priceObservations < 200 && i.getEma200() == null
+                && i.getEma20() != null && i.getEma50() != null
                 && i.getAtr14() != null && i.getAtr14().signum() > 0;
     }
 }
