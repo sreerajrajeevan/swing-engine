@@ -27,7 +27,7 @@ jobs:
       - name: Check out workflow and guard code from main
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Test the one-time authorization and timing guard
