@@ -30,14 +30,14 @@ class PaperRuntimeReadinessTest {
     }
 
     @Test void expectedEma200WarmupForNewListingIsReportedButDoesNotFailReadiness() {
-        var service = service(SAFE, false, false, 150, null);
+        var service = service(SAFE, false, false, 150, indicatorWithoutEma200());
         assertThat(service.paperReadinessReport()).contains("PAPER READINESS PASS")
                 .contains("EMA200 warmup pending (<200 price observations): 1")
                 .contains("TEST");
     }
 
     @Test void missingEma200AfterTwoHundredPriceObservationsFailsReadiness() {
-        var service = service(SAFE, false, false, 200, null);
+        var service = service(SAFE, false, false, 200, indicatorWithoutEma200());
         assertThatThrownBy(service::paperReadinessReport)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("MARKET_DATA_INTEGRITY_FAILURE")
@@ -115,6 +115,11 @@ class PaperRuntimeReadinessTest {
         assertThatThrownBy(service::paperReadinessReport)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("PAPER_JOURNAL_GAP_WITH_OPEN_POSITIONS");
+    }
+
+    private static DailyIndicator indicatorWithoutEma200() {
+        return DailyIndicator.builder().ema20(new BigDecimal("10")).ema50(new BigDecimal("9"))
+                .atr14(new BigDecimal("1")).build();
     }
 
     private static OpsStatusService service(LocalDate latest, boolean enabled, boolean scheduler) {
