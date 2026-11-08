@@ -89,6 +89,6 @@ class PaperAutomationGuardTest {
     private static OpsStatusService.Snapshot snapshot(LocalDate safe, LocalDate price, LocalDate indicator,
                                                        List<OpsStatusService.StaleSymbol> stale, List<String> warnings) {
         return new OpsStatusService.Snapshot(price, indicator, safe, null, null, false,
-                0, 0, 0, 0, 0, 0, 0, LocalDate.of(2022, 1, 1), LocalDate.of(2026, 12, 31), stale, warnings);
+                0, 0, 0, 0, 0, 0, 0, LocalDate.of(2022, 1, 1), LocalDate.of(2026, 12, 31), stale, List.of(), warnings);
     }
 }
