@@ -134,9 +134,10 @@ public class OpsStatusService {
                 warnings.add(stock.getSymbol() + " has an invalid latest OHLCV bar");
             if (indicatorDate != null && indicatorDate.equals(safe)) {
                 long observations = prices.countByStockAndTradingDateLessThanEqual(stock, safe);
-                if (!valid(indicator, observations)) {
-                    if (expectedEma200Warmup(indicator, observations)) ema200WarmupSymbols.add(stock.getSymbol());
-                    else warnings.add(stock.getSymbol() + " has incomplete or invalid required latest indicators");
+                if (expectedEma200Warmup(indicator, observations)) {
+                    ema200WarmupSymbols.add(stock.getSymbol());
+                } else if (!valid(indicator, observations)) {
+                    warnings.add(stock.getSymbol() + " has incomplete or invalid required latest indicators");
                 }
             }
         }
