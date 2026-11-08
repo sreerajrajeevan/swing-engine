@@ -23,6 +23,8 @@ public interface DailyPriceRepository extends JpaRepository<DailyPrice, Long> {
 
     long countByTradingDateAfter(LocalDate date);
 
+    long countByStockAndTradingDateLessThanEqual(Stock stock, LocalDate date);
+
     @Query(value = "select count(*) from (select stock_id, trading_date from daily_price group by stock_id, trading_date having count(*) > 1) duplicates", nativeQuery = true)
     long countDuplicateStockDates();
 
