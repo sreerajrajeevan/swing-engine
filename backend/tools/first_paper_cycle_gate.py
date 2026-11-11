@@ -12,8 +12,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 NSE_ZONE = ZoneInfo("Asia/Kolkata")
-TARGET_DATE = date(2026, 11, 11)
-EXPECTED_EVALUATION_SESSION = date(2026, 11, 9)
+TARGET_DATE = date(2026, 11, 13)
+EXPECTED_EVALUATION_SESSION = date(2026, 11, 12)
 OPEN_CUTOFF = time(9, 15)
 
 
@@ -79,12 +79,13 @@ def main() -> int:
                 output.write(f"reason={decision.reason}\n")
         print(f"FIRST_PAPER_CYCLE_GATE={'ALLOW' if decision.allowed else 'SKIP'} reason={decision.reason}")
         return 0
-    except (OSError, GateError) as error:
+    except (OSError, GateError):
         if args.github_output:
             with args.github_output.open("a", encoding="utf-8") as output:
                 output.write("allowed=false\n")
                 output.write("reason=guard_rejected\n")
-        print(str(error), file=sys.stderr)
+        # Keep diagnostics stable and avoid leaking environment details.
+        print("FIRST_PAPER_CYCLE_GATE=REJECT reason=guard_rejected", file=sys.stderr)
         return 1
 
 
