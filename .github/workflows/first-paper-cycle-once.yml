@@ -2,12 +2,12 @@ name: BASELINE_V1 first prospective paper cycle (one-time)
 
 on:
   schedule:
-    # 07:40 Asia/Kolkata on 2026-11-11. The code gate rejects every other date.
-    - cron: "10 2 11 11 *"
+    # 07:40 Asia/Kolkata on 2026-11-13. The code gate rejects every other date.
+    - cron: "10 2 13 11 *"
   workflow_dispatch:
     inputs:
       confirm_paper_cycle:
-        description: Explicitly authorize the one-time November 11 prospective paper cycle
+        description: Explicitly authorize the one-time November 13 prospective paper cycle
         required: true
         type: boolean
         default: false
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: swing-engine-first-paper-cycle-2026-11-11
+  group: swing-engine-first-paper-cycle-2026-11-13
   cancel-in-progress: false
 
 jobs:
@@ -70,8 +70,8 @@ jobs:
           set -euo pipefail
           python3 tools/paper_preflight.py \
             --calendar src/main/resources/market-data/nse-equity-sessions-2022-2026.csv \
-            --expect-session 2026-11-09
-          echo 'PAPER_EVALUATION_SESSION=2026-11-09' >> "$GITHUB_ENV"
+            --expect-session 2026-11-12
+          echo 'PAPER_EVALUATION_SESSION=2026-11-12' >> "$GITHUB_ENV"
 
       - name: Resolve actual Angel One runner egress IP
         if: ${{ steps.gate.outputs.allowed == 'true' }}
@@ -154,7 +154,7 @@ jobs:
             echo "- Branch: ${GITHUB_REF_NAME}"
             echo "- Workflow result: ${JOB_RESULT}"
             echo "- Activation gate: ${GATE_RESULT:-not allowed} (${GATE_REASON:-not authorized})"
-            echo "- Target evaluation session: 2026-11-09"
+            echo "- Target evaluation session: 2026-11-12"
             echo "- Paper cycle: ${PAPER_RESULT:-not run}"
             echo "- Persisted PAPER_PERFORMANCE readback: ${PERFORMANCE_RESULT:-not run}"
             echo "- Scheduler: disabled"
