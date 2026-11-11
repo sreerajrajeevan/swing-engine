@@ -63,7 +63,7 @@ jobs:
         if: ${{ steps.gate.outputs.allowed == 'true' }}
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Reconfirm the canonical NSE calendar selects November 9
+      - name: Reconfirm the canonical NSE calendar selects November 12
         if: ${{ steps.gate.outputs.allowed == 'true' }}
         working-directory: swing-src/backend
         run: |
