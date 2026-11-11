@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed activation gate for the one-time 2026-11-11 paper cycle."""
+"""Fail-closed activation gate for the one-time 2026-11-13 paper cycle."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def decide(
         raise GateError("FIRST_CYCLE_CLOCK_INVALID: an explicit timezone is required")
     local = now.astimezone(NSE_ZONE)
     if local.date() != TARGET_DATE:
-        raise GateError("FIRST_CYCLE_WRONG_DATE: only 2026-11-11 is allowed")
+        raise GateError("FIRST_CYCLE_WRONG_DATE: only 2026-11-13 is allowed")
     if local.time().replace(tzinfo=None) >= OPEN_CUTOFF:
         raise GateError("FIRST_CYCLE_LATE: execution must start strictly before 09:15 Asia/Kolkata")
 
