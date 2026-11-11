@@ -13,7 +13,7 @@ NSE = ZoneInfo("Asia/Kolkata")
 
 
 def local_time(hour: int, minute: int, second: int = 0) -> datetime:
-    return datetime(2026, 11, 11, hour, minute, second, tzinfo=NSE)
+    return datetime(2026, 11, 13, hour, minute, second, tzinfo=NSE)
 
 
 class FirstPaperCycleGateTest(unittest.TestCase):
@@ -82,7 +82,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
                 enabled="true",
                 confirmed="",
                 run_attempt="1",
-                now=datetime(2027, 11, 11, 2, 10, tzinfo=timezone.utc),
+                now=datetime(2027, 11, 13, 2, 10, tzinfo=timezone.utc),
             )
 
     def test_wrong_branch_is_rejected(self):
@@ -108,7 +108,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
             )
 
     def test_target_time_is_interpreted_in_ist(self):
-        utc = datetime(2026, 11, 11, 2, 10, tzinfo=timezone.utc)
+        utc = datetime(2026, 11, 13, 2, 10, tzinfo=timezone.utc)
         decision = decide(
             event="schedule",
             branch="main",
@@ -127,7 +127,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
                 enabled="true",
                 confirmed="",
                 run_attempt="1",
-                now=datetime(2026, 11, 11, 7, 40),
+                now=datetime(2026, 11, 13, 7, 40),
             )
 
 
