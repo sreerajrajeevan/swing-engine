@@ -38,6 +38,9 @@ jobs:
       - name: Run tests and checks
         run: ./gradlew test check
 
+      - name: Test one-time paper-cycle activation and timing guard
+        run: python3 -m unittest discover -s tools/tests -p 'test_first_paper_cycle_gate.py' -v
+
       - name: Upload isolated test report on failure
         if: failure()
         uses: actions/upload-artifact@v4

@@ -1,0 +1,170 @@
+name: BASELINE_V1 first prospective paper cycle (one-time)
+
+on:
+  schedule:
+    # 07:40 Asia/Kolkata on 2026-11-16. The fixed date and run-attempt gates prevent replay.
+    - cron: "10 2 13 11 *"
+permissions:
+  contents: read
+
+concurrency:
+  group: swing-engine-first-paper-cycle-2026-11-16
+  cancel-in-progress: false
+
+jobs:
+  first-cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Check out workflow and guard code from main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Test the one-time authorization and timing guard
+        working-directory: backend
+        run: python3 -m unittest discover -s tools/tests -p 'test_first_paper_cycle_gate.py' -v
+
+      - name: Enforce explicit activation, target date, branch, and pre-open cutoff
+        id: gate
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          PAPER_FIRST_CYCLE_ENABLED: ${{ vars.PAPER_FIRST_CYCLE_ENABLED }}
+          CONFIRM_PAPER_CYCLE: ${{ inputs.confirm_paper_cycle }}
+        run: python3 backend/tools/first_paper_cycle_gate.py --github-output "$GITHUB_OUTPUT"
+
+      - name: Check out the verified paper runtime
+        if: ${{ steps.gate.outputs.allowed == 'true' }}
+        uses: actions/checkout@v4
+        with:
+          ref: 643ef5994a948f73b636fa864721d5ad474c2806
+          path: swing-src
+          persist-credentials: false
+
+      - name: Set up Java 21
+        if: ${{ steps.gate.outputs.allowed == 'true' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configure Gradle
+        if: ${{ steps.gate.outputs.allowed == 'true' }}
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Reconfirm the canonical NSE calendar selects November 12
+        if: ${{ steps.gate.outputs.allowed == 'true' }}
+        working-directory: swing-src/backend
+        run: |
+          set -euo pipefail
+          python3 tools/paper_preflight.py \
+            --calendar src/main/resources/market-data/nse-equity-sessions-2022-2026.csv \
+            --expect-session 2026-11-13
+          echo 'PAPER_EVALUATION_SESSION=2026-11-13' >> "$GITHUB_ENV"
+
+      - name: Resolve actual Angel One runner egress IP
+        if: ${{ steps.gate.outputs.allowed == 'true' }}
+        working-directory: swing-src/backend
+        run: python3 tools/angelone_runner_ip.py --github-env "$GITHUB_ENV"
+
+      - name: Validate restricted database and Angel One secrets
+        if: ${{ steps.gate.outputs.allowed == 'true' }}
+        env:
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error title=Missing runtime secret::Set $name in repository Actions secrets; no journal write was attempted."
+              exit 1
+            fi
+          done
+          if [[ "$PAPER_DB_URL" != *"sslmode=verify-full"* ]]; then
+            echo "::error title=TLS required::PAPER_DB_URL must require sslmode=verify-full."
+            exit 1
+          fi
+
+      - name: Refresh completed-session prices, recalculate indicators, and run one paper cycle
+        id: paper
+        if: ${{ steps.gate.outputs.allowed == 'true' }}
+        working-directory: swing-src/backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+        run: |
+          set -euo pipefail
+          python3 tools/paper_preflight.py \
+            --calendar src/main/resources/market-data/nse-equity-sessions-2022-2026.csv \
+            --expect-session "$PAPER_EVALUATION_SESSION"
+          timeout --foreground --signal=TERM --kill-after=10s 2400s \
+            ./gradlew bootRun --args="--application.mode=PAPER_TRADING --paper.trading.enabled=true --paper.trading.enabled-from-session=$PAPER_EVALUATION_SESSION --paper.trading.schedule-enabled=false" \
+            2>&1 | tee "$RUNNER_TEMP/paper-cycle.log"
+
+      - name: Read back persisted paper performance
+        id: performance
+        if: ${{ steps.gate.outputs.allowed == 'true' && steps.paper.outcome == 'success' }}
+        working-directory: swing-src/backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          timeout --foreground --signal=TERM --kill-after=10s 600s \
+            ./gradlew bootRun --args='--application.mode=PAPER_PERFORMANCE' \
+            2>&1 | tee "$RUNNER_TEMP/paper-performance.log"
+
+      - name: Publish cycle and persisted-journal summary
+        if: always()
+        env:
+          GATE_RESULT: ${{ steps.gate.outputs.allowed }}
+          GATE_REASON: ${{ steps.gate.outputs.reason }}
+          PAPER_RESULT: ${{ steps.paper.outcome }}
+          PERFORMANCE_RESULT: ${{ steps.performance.outcome }}
+          JOB_RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "## First prospective BASELINE_V1 paper cycle"
+            echo "- Workflow: ${GITHUB_WORKFLOW}"
+            echo "- Branch: ${GITHUB_REF_NAME}"
+            echo "- Workflow result: ${JOB_RESULT}"
+            echo "- Activation gate: ${GATE_RESULT:-not allowed} (${GATE_REASON:-not authorized})"
+            echo "- Target evaluation session: 2026-11-13"
+            echo "- Paper cycle: ${PAPER_RESULT:-not run}"
+            echo "- Persisted PAPER_PERFORMANCE readback: ${PERFORMANCE_RESULT:-not run}"
+            echo "- Scheduler: disabled"
+            echo "- Real broker orders: not available in this workflow"
+            if [[ -f "$RUNNER_TEMP/paper-cycle.log" ]]; then
+              echo ""
+              echo "### Paper-cycle result"
+              sed -n '/PAPER TRADING DAILY SUMMARY/,$p' "$RUNNER_TEMP/paper-cycle.log" | head -30
+            fi
+            if [[ -f "$RUNNER_TEMP/paper-performance.log" ]]; then
+              echo ""
+              echo "### Persisted paper journal readback"
+              tail -25 "$RUNNER_TEMP/paper-performance.log"
+            fi
+            if [[ "${JOB_RESULT}" != "success" ]]; then
+              echo ""
+              echo "::error title=First paper cycle failed::Inspect this run's failed step and logs. No automatic retry or real order was placed."
+            fi
+            echo ""
+            echo "Credentials are not included in this summary."
+          } >> "$GITHUB_STEP_SUMMARY"
