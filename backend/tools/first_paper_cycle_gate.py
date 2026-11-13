@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed activation gate for the one-time 2026-11-13 paper cycle."""
+"""Fail-closed activation gate for the one-time 2026-11-16 paper cycle."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 NSE_ZONE = ZoneInfo("Asia/Kolkata")
-TARGET_DATE = date(2026, 11, 13)
-EXPECTED_EVALUATION_SESSION = date(2026, 11, 12)
+TARGET_DATE = date(2026, 11, 16)
+EXPECTED_EVALUATION_SESSION = date(2026, 11, 13)
 OPEN_CUTOFF = time(9, 15)
 
 
@@ -39,7 +39,7 @@ def decide(
     """Return a no-op decision when not authorized, otherwise fail closed."""
     if enabled != "true":
         return Decision(False, "explicit_activation_variable_not_true")
-    if event not in {"schedule", "workflow_dispatch"}:
+    if event not in {"schedule"}:
         return Decision(False, "unsupported_trigger")
     if branch != "main":
         raise GateError("FIRST_CYCLE_WRONG_BRANCH: execution is allowed from main only")
@@ -52,7 +52,7 @@ def decide(
         raise GateError("FIRST_CYCLE_CLOCK_INVALID: an explicit timezone is required")
     local = now.astimezone(NSE_ZONE)
     if local.date() != TARGET_DATE:
-        raise GateError("FIRST_CYCLE_WRONG_DATE: only 2026-11-13 is allowed")
+        raise GateError("FIRST_CYCLE_WRONG_DATE: only 2026-11-16 is allowed")
     if local.time().replace(tzinfo=None) >= OPEN_CUTOFF:
         raise GateError("FIRST_CYCLE_LATE: execution must start strictly before 09:15 Asia/Kolkata")
 
