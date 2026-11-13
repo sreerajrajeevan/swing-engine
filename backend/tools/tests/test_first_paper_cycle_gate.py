@@ -17,6 +17,13 @@ def local_time(hour: int, minute: int, second: int = 0) -> datetime:
 
 
 class FirstPaperCycleGateTest(unittest.TestCase):
+    def test_workflow_schedule_matches_one_time_target_and_has_no_manual_trigger(self):
+        repository_root = Path(__file__).resolve().parents[3]
+        workflow = (repository_root / ".github/workflows/first-paper-cycle-once.yml").read_text(encoding="utf-8")
+        self.assertIn('cron: "10 2 16 11 *"', workflow)
+        self.assertIn("--expect-session 2026-11-13", workflow)
+        self.assertNotIn("workflow_dispatch:", workflow)
+
     def test_scheduled_authorized_cycle_is_allowed_at_0740_ist(self):
         decision = decide(
             event="schedule",
