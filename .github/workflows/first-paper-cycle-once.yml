@@ -3,7 +3,7 @@ name: BASELINE_V1 first prospective paper cycle (one-time)
 on:
   schedule:
     # 07:40 Asia/Kolkata on 2026-11-16. The fixed date and run-attempt gates prevent replay.
-    - cron: "10 2 13 11 *"
+    - cron: "10 2 16 11 *"
 permissions:
   contents: read
 
@@ -55,7 +55,7 @@ jobs:
         if: ${{ steps.gate.outputs.allowed == 'true' }}
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Reconfirm the canonical NSE calendar selects November 12
+      - name: Reconfirm the canonical NSE calendar selects November 13
         if: ${{ steps.gate.outputs.allowed == 'true' }}
         working-directory: swing-src/backend
         run: |
