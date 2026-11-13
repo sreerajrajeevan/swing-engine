@@ -41,7 +41,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
                 )
                 self.assertFalse(decision.allowed)
 
-    def test_manual_dispatch_requires_confirmation(self):
+    def test_manual_dispatch_without_confirmation_is_unsupported(self):
         decision = decide(
             event="workflow_dispatch",
             branch="main",
@@ -51,6 +51,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
             now=local_time(7, 40),
         )
         self.assertFalse(decision.allowed)
+        self.assertEqual(decision.reason, "unsupported_trigger")
 
     def test_manual_dispatch_is_rejected_even_with_confirmation(self):
         decision = decide(
