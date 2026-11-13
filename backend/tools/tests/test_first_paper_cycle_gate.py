@@ -90,7 +90,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
     def test_wrong_branch_is_rejected(self):
         with self.assertRaisesRegex(GateError, "FIRST_CYCLE_WRONG_BRANCH"):
             decide(
-                event="workflow_dispatch",
+                event="schedule",
                 branch="build-with-ai",
                 enabled="true",
                 confirmed="true",
