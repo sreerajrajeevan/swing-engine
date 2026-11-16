@@ -13,15 +13,15 @@ NSE = ZoneInfo("Asia/Kolkata")
 
 
 def local_time(hour: int, minute: int, second: int = 0) -> datetime:
-    return datetime(2026, 11, 16, hour, minute, second, tzinfo=NSE)
+    return datetime(2026, 11, 17, hour, minute, second, tzinfo=NSE)
 
 
 class FirstPaperCycleGateTest(unittest.TestCase):
     def test_workflow_schedule_matches_one_time_target_and_has_no_manual_trigger(self):
         repository_root = Path(__file__).resolve().parents[3]
         workflow = (repository_root / ".github/workflows/first-paper-cycle-once.yml").read_text(encoding="utf-8")
-        self.assertIn('cron: "10 2 16 11 *"', workflow)
-        self.assertIn("--expect-session 2026-11-13", workflow)
+        self.assertIn('cron: "17 2 17 11 *"', workflow)
+        self.assertIn("--expect-session 2026-11-16", workflow)
         self.assertNotIn("workflow_dispatch:", workflow)
 
     def test_scheduled_authorized_cycle_is_allowed_at_0740_ist(self):
@@ -91,7 +91,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
                 enabled="true",
                 confirmed="",
                 run_attempt="1",
-                now=datetime(2027, 11, 16, 2, 10, tzinfo=timezone.utc),
+                now=datetime(2027, 11, 17, 2, 17, tzinfo=timezone.utc),
             )
 
     def test_wrong_branch_is_rejected(self):
@@ -117,7 +117,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
             )
 
     def test_target_time_is_interpreted_in_ist(self):
-        utc = datetime(2026, 11, 16, 2, 10, tzinfo=timezone.utc)
+        utc = datetime(2026, 11, 17, 2, 17, tzinfo=timezone.utc)
         decision = decide(
             event="schedule",
             branch="main",
