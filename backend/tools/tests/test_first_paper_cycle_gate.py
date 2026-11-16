@@ -24,7 +24,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
         self.assertIn("--expect-session 2026-11-16", workflow)
         self.assertNotIn("workflow_dispatch:", workflow)
 
-    def test_scheduled_authorized_cycle_is_allowed_at_0740_ist(self):
+    def test_scheduled_authorized_cycle_is_allowed_at_0747_ist(self):
         decision = decide(
             event="schedule",
             branch="main",
