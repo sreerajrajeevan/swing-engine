@@ -9,6 +9,8 @@ const calendar = [
   "2026-11-17,NORMAL,NSE official calendar",
   "2026-11-18,NORMAL,NSE official calendar",
   "2026-11-19,NORMAL,NSE official calendar",
+  "2026-11-25,NORMAL,NSE official calendar",
+  "2026-11-26,NORMAL,NSE official calendar",
 ].join("\n");
 
 async function fakeDate(iso, operation) {
