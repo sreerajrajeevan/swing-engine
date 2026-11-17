@@ -10,7 +10,6 @@ const calendar = [
   "2026-11-17,NORMAL,NSE official calendar",
   "2026-11-18,NORMAL,NSE official calendar",
   "2026-11-19,NORMAL,NSE official calendar",
-  "2026-11-24,NORMAL,NSE official calendar",
 ].join("\n");
 
 function fakeDate(iso, operation) {
@@ -101,7 +100,7 @@ test("calendar rejects unknown schema and duplicate sessions", () => {
 test("session selector chooses the previous completed NORMAL session", () => {
   const sessions = parseCalendar(calendar);
   assert.equal(previousNormalSession(sessions, "2026-11-18"), "2026-11-17");
-  assert.equal(previousNormalSession(sessions, "2026-11-24"), "2026-11-19");
+  assert.equal(previousNormalSession(sessions, "2026-11-25"), "2026-11-19");
   assert.equal(previousNormalSession(sessions, "2026-11-20"), null);
 });
 test("only the three independent weekday slots are accepted", () => {
