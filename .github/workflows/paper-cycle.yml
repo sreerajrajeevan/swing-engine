@@ -1,0 +1,260 @@
+name: BASELINE_V1 paper cycle (externally scheduled)
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Safe dry-run or externally authorized prospective paper cycle
+        required: true
+        type: choice
+        default: dry-run
+        options: [dry-run, paper-cycle]
+      evaluation_session:
+        description: Previous completed normal NSE session
+        required: false
+        type: string
+      attempt_slot:
+        description: External scheduler attempt slot
+        required: true
+        type: choice
+        default: dry-run
+        options: [dry-run, "0740", "0810", "0840"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swing-engine-paper-${{ inputs.evaluation_session || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  paper-cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check out verified paper runtime
+        uses: actions/checkout@v4
+        with:
+          ref: 643ef5994a948f73b636fa864721d5ad474c2806
+          path: swing-src
+          persist-credentials: false
+
+      - name: Test fail-closed dispatch gate
+        run: python3 -m unittest scheduler.test_gate -v
+
+      - name: Validate authorization, current session and pre-open cutoff
+        id: gate
+        env:
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          INPUT_OPERATION: ${{ inputs.operation }}
+          INPUT_EVALUATION_SESSION: ${{ inputs.evaluation_session }}
+          INPUT_ATTEMPT_SLOT: ${{ inputs.attempt_slot }}
+          PAPER_SCHEDULER_ENABLED: ${{ vars.PAPER_SCHEDULER_ENABLED }}
+          PAPER_SCHEDULER_ACTOR: ${{ vars.PAPER_SCHEDULER_ACTOR }}
+        run: |
+          python3 scheduler/gate.py \
+            --calendar swing-src/backend/src/main/resources/market-data/nse-equity-sessions-2022-2026.csv \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Record non-trading dry-run
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'dry-run' }}
+        run: |
+          {
+            echo "## Scheduler dry-run"
+            echo "- Dispatch and workflow gate passed"
+            echo "- No database or market-data secrets were loaded"
+            echo "- No refresh, analysis, journal write, simulated fill or broker request occurred"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Java 21
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'paper-cycle' }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Configure Gradle
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'paper-cycle' }}
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify restricted runtime secrets and strict TLS
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'paper-cycle' }}
+        env:
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+          PAPER_SCHEDULER_CALLBACK_TOKEN: ${{ secrets.PAPER_SCHEDULER_CALLBACK_TOKEN }}
+          PAPER_SCHEDULER_URL: ${{ vars.PAPER_SCHEDULER_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET PAPER_SCHEDULER_CALLBACK_TOKEN; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error title=Missing runtime secret::Required runtime configuration is absent; no journal write was attempted."
+              exit 1
+            fi
+          done
+          if [[ "$PAPER_DB_URL" != *"sslmode=verify-full"* ]]; then
+            echo "::error title=TLS required::The paper database must require sslmode=verify-full."
+            exit 1
+          fi
+          if [[ "$PAPER_SCHEDULER_URL" != https://* ]]; then
+            echo "::error title=Scheduler callback required::HTTPS scheduler URL is not configured."
+            exit 1
+          fi
+
+      - name: Resolve actual Angel One runner egress IP
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'paper-cycle' }}
+        working-directory: swing-src/backend
+        run: python3 tools/angelone_runner_ip.py --github-env "$GITHUB_ENV"
+
+      - name: Reconfirm target session before refresh
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'paper-cycle' }}
+        working-directory: swing-src/backend
+        run: |
+          python3 tools/paper_preflight.py \
+            --calendar src/main/resources/market-data/nse-equity-sessions-2022-2026.csv \
+            --expect-session "${{ inputs.evaluation_session }}"
+
+      - name: Refresh completed-session prices and indicators
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'paper-cycle' }}
+        working-directory: swing-src/backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+        run: |
+          set -euo pipefail
+          timeout --foreground --signal=TERM --kill-after=10s 1800s \
+            ./gradlew bootRun --args='--application.mode=DATA_REFRESH --paper.trading.schedule-enabled=false'
+
+      - name: Check runtime readiness before journal access
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'paper-cycle' }}
+        working-directory: swing-src/backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          timeout --foreground --signal=TERM --kill-after=10s 600s \
+            ./gradlew bootRun --args='--application.mode=PAPER_READINESS --paper.trading.schedule-enabled=false'
+
+      - name: Recheck strict pre-open cutoff before the session claim
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'paper-cycle' }}
+        working-directory: swing-src/backend
+        run: |
+          python3 tools/paper_preflight.py \
+            --calendar src/main/resources/market-data/nse-equity-sessions-2022-2026.csv \
+            --expect-session "${{ inputs.evaluation_session }}"
+
+      - name: Atomically claim this session in scheduler database
+        id: claim
+        if: ${{ steps.gate.outputs.allowed == 'true' && inputs.operation == 'paper-cycle' }}
+        env:
+          INPUT_EVALUATION_SESSION: ${{ inputs.evaluation_session }}
+          PAPER_SCHEDULER_URL: ${{ vars.PAPER_SCHEDULER_URL }}
+          PAPER_SCHEDULER_CALLBACK_TOKEN: ${{ secrets.PAPER_SCHEDULER_CALLBACK_TOKEN }}
+        run: python3 scheduler/claim.py claim
+
+      - name: Run one prospective paper cycle
+        id: paper
+        if: ${{ steps.claim.outputs.allowed == 'true' }}
+        working-directory: swing-src/backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
+          ANGEL_CLIENT_CODE: ${{ secrets.ANGEL_CLIENT_CODE }}
+          ANGEL_PIN: ${{ secrets.ANGEL_PIN }}
+          ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
+        run: |
+          set -euo pipefail
+          python3 tools/paper_preflight.py \
+            --calendar src/main/resources/market-data/nse-equity-sessions-2022-2026.csv \
+            --expect-session "${{ inputs.evaluation_session }}"
+          timeout --foreground --signal=TERM --kill-after=10s 1800s \
+            ./gradlew bootRun --args="--application.mode=PAPER_TRADING --paper.trading.enabled=true --paper.trading.enabled-from-session=${{ inputs.evaluation_session }} --paper.trading.schedule-enabled=false" \
+            2>&1 | tee "$RUNNER_TEMP/paper-cycle.log"
+
+      - name: Read persisted paper performance
+        id: performance
+        if: ${{ steps.paper.outcome == 'success' }}
+        working-directory: swing-src/backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+        run: |
+          timeout --foreground --signal=TERM --kill-after=10s 600s \
+            ./gradlew bootRun --args='--application.mode=PAPER_PERFORMANCE --paper.trading.schedule-enabled=false' \
+            2>&1 | tee "$RUNNER_TEMP/paper-performance.log"
+
+      - name: Record final scheduler claim status
+        if: ${{ always() && steps.claim.outputs.allowed == 'true' }}
+        env:
+          INPUT_EVALUATION_SESSION: ${{ inputs.evaluation_session }}
+          PAPER_SCHEDULER_URL: ${{ vars.PAPER_SCHEDULER_URL }}
+          PAPER_SCHEDULER_CALLBACK_TOKEN: ${{ secrets.PAPER_SCHEDULER_CALLBACK_TOKEN }}
+          PAPER_CYCLE_RESULT: ${{ steps.performance.outcome }}
+        run: python3 scheduler/claim.py complete
+
+      - name: Publish cycle summary
+        if: always()
+        env:
+          OPERATION: ${{ inputs.operation }}
+          EVALUATION_SESSION: ${{ inputs.evaluation_session }}
+          GATE_ALLOWED: ${{ steps.gate.outputs.allowed }}
+          GATE_REASON: ${{ steps.gate.outputs.reason }}
+          CLAIM_ALLOWED: ${{ steps.claim.outputs.allowed }}
+          PAPER_RESULT: ${{ steps.paper.outcome }}
+          PERFORMANCE_RESULT: ${{ steps.performance.outcome }}
+          JOB_RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "## BASELINE_V1 external paper cycle"
+            echo "- Result: ${JOB_RESULT}"
+            echo "- Operation: ${OPERATION}"
+            echo "- Evaluation session: ${EVALUATION_SESSION:-not selected}"
+            echo "- Gate: ${GATE_ALLOWED:-not allowed} (${GATE_REASON:-not authorized})"
+            echo "- Unique session claim: ${CLAIM_ALLOWED:-not requested}"
+            echo "- Paper cycle: ${PAPER_RESULT:-not run}"
+            echo "- Persisted performance readback: ${PERFORMANCE_RESULT:-not run}"
+            echo "- Scheduler: external only; no GitHub cron"
+            echo "- Real broker orders: not invoked"
+            if [[ -f "$RUNNER_TEMP/paper-cycle.log" ]]; then
+              echo ""
+              echo "### Paper cycle"
+              sed -n '/PAPER TRADING DAILY SUMMARY/,$p' "$RUNNER_TEMP/paper-cycle.log" | head -30
+            fi
+            if [[ -f "$RUNNER_TEMP/paper-performance.log" ]]; then
+              echo ""
+              echo "### Persisted paper performance"
+              tail -25 "$RUNNER_TEMP/paper-performance.log"
+            fi
+            if [[ "${JOB_RESULT}" != "success" ]]; then
+              echo ""
+              echo "::error title=Paper workflow failed::Inspect the failing step; automatic replay is blocked."
+            fi
+            echo ""
+            echo "Credentials are not included in this summary."
+          } >> "$GITHUB_STEP_SUMMARY"

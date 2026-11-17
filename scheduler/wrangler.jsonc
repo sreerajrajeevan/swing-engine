@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "swing-engine-paper-scheduler",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-17",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "triggers": {
+    "crons": ["10 2 * * 1-5", "40 2 * * 1-5", "10 3 * * 1-5"]
+  },
+  "d1_databases": [
+    {
+      "binding": "STATE_DB",
+      "database_name": "swing-engine-paper-scheduler",
+      "database_id": "SET_AFTER_CREATING_THE_D1_DATABASE"
+    }
+  ]
+}

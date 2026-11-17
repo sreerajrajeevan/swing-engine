@@ -1,0 +1,136 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
+import worker, { parseCalendar, previousNormalSession, ALLOWED_CRONS } from "../src/index.js";
+
+
+const calendar = [
+  "trading_date,session_type,source_reference",
+  "2026-11-17,NORMAL,NSE official calendar",
+  "2026-11-18,NORMAL,NSE official calendar",
+  "2026-11-19,NORMAL,NSE official calendar",
+  "2026-11-25,NORMAL,NSE official calendar",
+  "2026-11-26,NORMAL,NSE official calendar",
+].join("\n");
+
+async function fakeDate(iso, operation) {
+  const NativeDate = globalThis.Date;
+  const fixed = new NativeDate(iso).getTime();
+  globalThis.Date = class extends NativeDate {
+    constructor(...args) { super(...(args.length ? args : [fixed])); }
+    static now() { return fixed; }
+  };
+  try { return await operation(); } finally { globalThis.Date = NativeDate; }
+}
+async function privateKeyPem() {
+  const pair = await webcrypto.subtle.generateKey(
+    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: Uint8Array.of(1, 0, 1), hash: "SHA-256" },
+    true, ["sign", "verify"]
+  );
+  const der = new Uint8Array(await webcrypto.subtle.exportKey("pkcs8", pair.privateKey));
+  let binary = "";
+  for (const byte of der) binary += String.fromCharCode(byte);
+  return "-----BEGIN PRIVATE KEY-----\n" + btoa(binary).match(/.{1,64}/g).join("\n") + "\n-----END PRIVATE KEY-----";
+}
+function encodedCalendar() {
+  let binary = "";
+  for (const byte of new TextEncoder().encode(calendar)) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+class MemoryD1 {
+  constructor() { this.rows = new Map(); }
+  prepare(sql) {
+    const db = this;
+    return {
+      bind(...args) {
+        return {
+          async run() {
+            if (sql.startsWith("INSERT OR IGNORE INTO scheduler_attempts")) {
+              const key = args[0] + ":" + args[1];
+              if (db.rows.has("attempt:" + key)) return { meta: { changes: 0 } };
+              db.rows.set("attempt:" + key, { date: args[0], slot: args[1], outcome: args[3] });
+              return { meta: { changes: 1 } };
+            }
+            if (sql.startsWith("UPDATE scheduler_attempts")) {
+              const row = db.rows.get("attempt:" + args[1] + ":" + args[2]);
+              if (!row) return { meta: { changes: 0 } };
+              row.outcome = args[0];
+              return { meta: { changes: 1 } };
+            }
+            if (sql.startsWith("INSERT OR IGNORE INTO paper_cycle_claims")) {
+              const key = "claim:" + args[0];
+              if (db.rows.has(key)) return { meta: { changes: 0 } };
+              db.rows.set(key, { date: args[0], run: args[1], status: args[2] });
+              return { meta: { changes: 1 } };
+            }
+            if (sql.startsWith("UPDATE paper_cycle_claims")) return { meta: { changes: 1 } };
+            throw new Error("Unexpected SQL in test fake");
+          },
+        };
+      },
+    };
+  }
+}
+function installFetchMock() {
+  const original = globalThis.fetch;
+  let dispatches = 0;
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.includes("/app/installations/")) return Response.json({ token: "temporary-installation-token" });
+    if (target.includes("/contents/")) return Response.json({ encoding: "base64", content: encodedCalendar() });
+    if (target.includes("/dispatches")) { dispatches++; return new Response(null, { status: 204 }); }
+    throw new Error("Unexpected network request in test");
+  };
+  return { restore: () => { globalThis.fetch = original; }, dispatchCount: () => dispatches };
+}
+async function makeEnv() {
+  return {
+    GITHUB_APP_ID: "12345",
+    GITHUB_INSTALLATION_ID: "67890",
+    GITHUB_APP_PRIVATE_KEY: await privateKeyPem(),
+    PAPER_SCHEDULER_CALLBACK_TOKEN: "callback-test-token",
+    SCHEDULER_DRY_RUN_TOKEN: "dry-run-test-token",
+    STATE_DB: new MemoryD1(),
+  };
+}
+
+test("calendar rejects unknown schema and duplicate sessions", () => {
+  assert.throws(() => parseCalendar("wrong-header\n"), /schema is unsupported/);
+  assert.throws(() => parseCalendar(calendar + "\n2026-11-18,NORMAL,duplicate"), /invalid or duplicate/);
+});
+test("session selector chooses the previous completed NORMAL session", () => {
+  const sessions = parseCalendar(calendar);
+  assert.equal(previousNormalSession(sessions, "2026-11-18"), "2026-11-17");
+  assert.equal(previousNormalSession(sessions, "2026-11-25"), "2026-11-19");
+  assert.equal(previousNormalSession(sessions, "2026-11-20"), null);
+});
+test("only the three independent weekday slots are accepted", () => {
+  assert.deepEqual([...ALLOWED_CRONS.keys()], ["10 2 * * 1-5", "40 2 * * 1-5", "10 3 * * 1-5"]);
+});
+test("separate trigger slots dispatch independently while duplicate slot delivery is suppressed", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    await fakeDate("2026-11-18T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 1-5" }, env));
+    await fakeDate("2026-11-18T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 1-5" }, env));
+    await fakeDate("2026-11-18T02:40:00Z", async () => worker.scheduled({ cron: "40 2 * * 1-5" }, env));
+    assert.equal(mock.dispatchCount(), 2);
+  } finally { mock.restore(); }
+});
+test("session claim is unique and closed after the 09:15 IST cutoff", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    const makeRequest = (runId) => new Request("https://worker.invalid/claim", {
+      method: "POST",
+      headers: { authorization: "Bearer callback-test-token", "content-type": "application/json" },
+      body: JSON.stringify({ evaluation_session: "2026-11-17", run_id: runId }),
+    });
+    const first = await fakeDate("2026-11-18T02:10:00Z", async () => worker.fetch(makeRequest("1001"), env));
+    assert.equal((await first.json()).allowed, true);
+    const second = await fakeDate("2026-11-18T02:11:00Z", async () => worker.fetch(makeRequest("1002"), env));
+    assert.equal((await second.json()).allowed, false);
+    const late = await fakeDate("2026-11-18T03:46:00Z", async () => worker.fetch(makeRequest("1003"), env));
+    assert.equal((await late.json()).allowed, false);
+  } finally { mock.restore(); }
+});
