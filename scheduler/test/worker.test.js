@@ -19,7 +19,7 @@ function fakeDate(iso, operation) {
     constructor(...args) { super(...(args.length ? args : [fixed])); }
     static now() { return fixed; }
   };
-  try { return operation(); } finally { globalThis.Date = NativeDate; }
+  try { return await operation(); } finally { globalThis.Date = NativeDate; }
 }
 async function privateKeyPem() {
   const pair = await webcrypto.subtle.generateKey(
