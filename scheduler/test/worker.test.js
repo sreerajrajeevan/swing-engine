@@ -12,7 +12,7 @@ const calendar = [
   "2026-11-19,NORMAL,NSE official calendar",
 ].join("\n");
 
-function fakeDate(iso, operation) {
+async function fakeDate(iso, operation) {
   const NativeDate = globalThis.Date;
   const fixed = new NativeDate(iso).getTime();
   globalThis.Date = class extends NativeDate {
