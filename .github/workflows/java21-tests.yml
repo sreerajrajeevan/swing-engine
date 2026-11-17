@@ -32,6 +32,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Node.js for scheduler tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Configure Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -40,6 +45,12 @@ jobs:
 
       - name: Test one-time paper-cycle activation and timing guard
         run: python3 -m unittest discover -s tools/tests -p 'test_first_paper_cycle_gate.py' -v
+
+      - name: Test external scheduler and dispatch gate
+        run: |
+          cd ../scheduler
+          npm test
+          python3 test_gate.py
 
       - name: Upload isolated test report on failure
         if: failure()
