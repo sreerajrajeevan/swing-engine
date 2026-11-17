@@ -99,7 +99,7 @@ jobs:
         run: |
           set -euo pipefail
           for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD ANGEL_API_KEY ANGEL_CLIENT_CODE ANGEL_PIN ANGEL_TOTP_SECRET PAPER_SCHEDULER_CALLBACK_TOKEN; do
-            if [[ -z "$${!name:-}" ]]; then
+            if [[ -z "${!name:-}" ]]; then
               echo "::error title=Missing runtime secret::Required runtime configuration is absent; no journal write was attempted."
               exit 1
             fi
