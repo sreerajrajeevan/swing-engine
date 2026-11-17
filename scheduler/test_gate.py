@@ -2,7 +2,7 @@ import unittest
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from gate import evaluate
+from scheduler.gate import evaluate
 
 IST = ZoneInfo("Asia/Kolkata")
 SESSIONS = {
