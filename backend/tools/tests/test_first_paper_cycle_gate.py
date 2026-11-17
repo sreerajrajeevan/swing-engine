@@ -17,12 +17,19 @@ def local_time(hour: int, minute: int, second: int = 0) -> datetime:
 
 
 class FirstPaperCycleGateTest(unittest.TestCase):
-    def test_workflow_schedule_matches_one_time_target_and_has_no_manual_trigger(self):
+    def test_workflow_is_dispatch_only_and_exposes_safe_dry_run(self):
         repository_root = Path(__file__).resolve().parents[3]
-        workflow = (repository_root / ".github/workflows/first-paper-cycle-once.yml").read_text(encoding="utf-8")
-        self.assertIn('cron: "17 2 17 11 *"', workflow)
-        self.assertIn("--expect-session 2026-11-16", workflow)
-        self.assertNotIn("workflow_dispatch:", workflow)
+        workflow_path = repository_root / ".github/workflows/paper-cycle.yml"
+        workflow = workflow_path.read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("- dry-run", workflow)
+        self.assertIn("- paper-cycle", workflow)
+        self.assertNotIn("schedule:\n", workflow)
+        self.assertFalse((repository_root / ".github/workflows/first-paper-cycle-once.yml").exists())
+        scheduler = (repository_root / "scheduler/wrangler.jsonc").read_text(encoding="utf-8")
+        self.assertIn('"10 2 * * 1-5"', scheduler)
+        self.assertIn('"40 2 * * 1-5"', scheduler)
+        self.assertIn('"10 3 * * 1-5"', scheduler)
 
     def test_scheduled_authorized_cycle_is_allowed_at_0747_ist(self):
         decision = decide(
