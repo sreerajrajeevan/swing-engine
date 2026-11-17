@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "swing-engine-paper-scheduler",
+  "name": "swing-engine",
   "main": "src/index.js",
   "compatibility_date": "2026-11-17",
   "workers_dev": true,
@@ -12,7 +12,7 @@
     {
       "binding": "STATE_DB",
       "database_name": "swing-engine-paper-scheduler",
-      "database_id": "SET_AFTER_CREATING_THE_D1_DATABASE"
+      "database_id": "e3649a34-a078-4f21-a3f4-9ea4afe6020f"
     }
   ]
 }
