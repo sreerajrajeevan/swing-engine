@@ -22,8 +22,7 @@ class FirstPaperCycleGateTest(unittest.TestCase):
         workflow_path = repository_root / ".github/workflows/paper-cycle.yml"
         workflow = workflow_path.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("- dry-run", workflow)
-        self.assertIn("- paper-cycle", workflow)
+        self.assertIn("options: [dry-run, paper-cycle]", workflow)
         self.assertNotIn("schedule:\n", workflow)
         self.assertFalse((repository_root / ".github/workflows/first-paper-cycle-once.yml").exists())
         scheduler = (repository_root / "scheduler/wrangler.jsonc").read_text(encoding="utf-8")
