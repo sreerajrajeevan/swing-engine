@@ -48,9 +48,9 @@ jobs:
 
       - name: Test external scheduler and dispatch gate
         run: |
-          cd ../scheduler
-          npm test
-          python3 test_gate.py
+          cd ..
+          npm --prefix scheduler test
+          python3 -m unittest scheduler.test_gate -v
 
       - name: Upload isolated test report on failure
         if: failure()
