@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import worker, { parseCalendar, previousNormalSession, ALLOWED_CRONS } from "../src/index.js";
 
-globalThis.crypto = webcrypto;
 
 const calendar = [
   "trading_date,session_type,source_reference",
