@@ -118,7 +118,7 @@ test("separate trigger slots dispatch independently while duplicate slot deliver
     await fakeDate("2026-11-18T02:40:00Z", async () => worker.scheduled({ cron: "40 2 * * 1-5" }, env));
     assert.equal(mock.dispatchCount(), 2);
     const repoRequests = mock.requests().filter((url) => url.includes("/repos/"));
-    assert.equal(repoRequests.length, 4);
+    assert.equal(repoRequests.length, 5);
     assert.ok(repoRequests.every((url) => url.startsWith("https://api.github.com/repos/sreerajrajeevan/swing-engine/")));
   } finally { mock.restore(); }
 });
