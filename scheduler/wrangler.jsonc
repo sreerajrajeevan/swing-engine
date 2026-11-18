@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Cloudflare Workers Builds deploy this source from the scheduler project root.
-  // Production and PR preview builds share this Wrangler configuration.
+  // Preview uses isolated D1 state; production owns the live scheduler claims.
   "name": "swing-engine",
   "main": "src/index.js",
   "compatibility_date": "2026-11-17",
@@ -16,5 +16,13 @@
       "database_name": "swing-engine-paper-scheduler",
       "database_id": "e3649a34-a078-4f21-a3f4-9ea4afe6020f"
     }
-  ]
+  ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "STATE_DB",
+        "database_id": "a9302828-92cd-4ff1-9af3-77b7d9518cb8"
+      }
+    ]
+  }
 }
