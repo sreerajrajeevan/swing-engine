@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Cloudflare Workers Builds deploy this source from the scheduler project root.
+  // Production and PR preview builds share this Wrangler configuration.
   "name": "swing-engine",
   "main": "src/index.js",
   "compatibility_date": "2026-11-17",
