@@ -1,5 +1,5 @@
 const API = "https://api.github.com";
-const OWNER = "sreerajrajevan";
+const OWNER = "sreerajrajeevan";
 const REPOSITORY = "swing-engine";
 const WORKFLOW = "paper-cycle.yml";
 const CALENDAR_PATH = "backend/src/main/resources/market-data/nse-equity-sessions-2022-2026.csv";

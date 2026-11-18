@@ -74,14 +74,16 @@ class MemoryD1 {
 function installFetchMock() {
   const original = globalThis.fetch;
   let dispatches = 0;
+  const requests = [];
   globalThis.fetch = async (url, options = {}) => {
     const target = String(url);
+    requests.push(target);
     if (target.includes("/app/installations/")) return Response.json({ token: "temporary-installation-token" });
     if (target.includes("/contents/")) return Response.json({ encoding: "base64", content: encodedCalendar() });
     if (target.includes("/dispatches")) { dispatches++; return new Response(null, { status: 204 }); }
     throw new Error("Unexpected network request in test");
   };
-  return { restore: () => { globalThis.fetch = original; }, dispatchCount: () => dispatches };
+  return { restore: () => { globalThis.fetch = original; }, dispatchCount: () => dispatches, requests: () => requests };
 }
 async function makeEnv() {
   return {
@@ -115,6 +117,9 @@ test("separate trigger slots dispatch independently while duplicate slot deliver
     await fakeDate("2026-11-18T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 1-5" }, env));
     await fakeDate("2026-11-18T02:40:00Z", async () => worker.scheduled({ cron: "40 2 * * 1-5" }, env));
     assert.equal(mock.dispatchCount(), 2);
+    const repoRequests = mock.requests().filter((url) => url.includes("/repos/"));
+    assert.equal(repoRequests.length, 5);
+    assert.ok(repoRequests.every((url) => url.startsWith("https://api.github.com/repos/sreerajrajeevan/swing-engine/")));
   } finally { mock.restore(); }
 });
 test("session claim is unique and closed after the 09:15 IST cutoff", async () => {
