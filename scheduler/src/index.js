@@ -123,6 +123,45 @@ async function dispatch(token, operation, session, slot) {
     body: JSON.stringify({ ref: "main", inputs: { operation, evaluation_session: session, attempt_slot: slot } }),
   });
 }
+async function claimCheck(request, env) {
+  if (!await authorized(request, env.PAPER_SCHEDULER_CALLBACK_TOKEN)) {
+    console.log("claim_check blocked stage=callback_authorization");
+    return response({ ok: false, stage: "callback_authorization", writes: "NONE" }, 401);
+  }
+  let token;
+  try {
+    token = await createAppToken(env);
+  } catch {
+    console.log("claim_check blocked stage=github_app_auth");
+    return response({ ok: false, stage: "github_app_auth", writes: "NONE" }, 503);
+  }
+  let sessions;
+  try {
+    sessions = await loadCalendar(token);
+  } catch {
+    console.log("claim_check blocked stage=pinned_calendar");
+    return response({ ok: false, stage: "pinned_calendar", writes: "NONE" }, 503);
+  }
+  try {
+    await env.STATE_DB.prepare(
+      "SELECT session_date, run_id, status, claimed_at, updated_at FROM paper_cycle_claims LIMIT 0"
+    ).all();
+  } catch {
+    console.log("claim_check blocked stage=d1_claim_schema_read");
+    return response({ ok: false, stage: "d1_claim_schema_read", writes: "NONE" }, 503);
+  }
+  console.log("claim_check callback=ok github_app=ok calendar=ok d1_schema_read=ok writes=none");
+  return response({
+    ok: true,
+    callback_authorization: "PASS",
+    github_app: "PASS",
+    pinned_calendar: "PASS",
+    d1_claim_schema_read: "PASS",
+    calendar_session_count: sessions.size,
+    writes: "NONE",
+  });
+}
+
 async function claim(request, env) {
   if (!await authorized(request, env.PAPER_SCHEDULER_CALLBACK_TOKEN)) return response({ error: "unauthorized" }, 401);
   const data = await request.json().catch(() => null);
@@ -214,7 +253,7 @@ export default {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") return response({ status: "ok", trading: false });
     if (request.method === "POST" && url.pathname === "/test-dispatch") return testDispatch(request, env);
-    if (request.method === "POST" && url.pathname === "/claim") return claim(request, env);
+    if (request.method === "POST" && url.pathname === "/claim-check") return claimCheck(request, env);\n    if (request.method === "POST" && url.pathname === "/claim") return claim(request, env);
     if (request.method === "POST" && url.pathname === "/complete") return complete(request, env);
     return response({ error: "not_found" }, 404);
   },
