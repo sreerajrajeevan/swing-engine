@@ -78,14 +78,18 @@ class MemoryD1 {
     };
   }
 }
-function installFetchMock() {
+function installFetchMock(options = {}) {
   const original = globalThis.fetch;
   let dispatches = 0;
   const requests = [];
-  globalThis.fetch = async (url, options = {}) => {
+  globalThis.fetch = async (url, requestOptions = {}) => {
     const target = String(url);
     requests.push(target);
-    if (target.includes("/app/installations/")) return Response.json({ token: "temporary-installation-token" });
+    if (target.includes("/app/installations/")) {
+      return options.installationResponse
+        ? options.installationResponse(target, requestOptions)
+        : Response.json({ token: "temporary-installation-token" });
+    }
     if (target.includes("/contents/")) return Response.json({ encoding: "base64", content: encodedCalendar() });
     if (target.includes("/dispatches")) { dispatches++; return new Response(null, { status: 204 }); }
     throw new Error("Unexpected network request in test");
@@ -168,6 +172,53 @@ test("read-only claim diagnostic verifies callback, app, calendar and D1 schema 
     assert.equal(env.STATE_DB.schemaReads, 1);
     assert.equal(env.STATE_DB.rows.size, 0);
     assert.equal(mock.dispatchCount(), 0);
+  } finally { mock.restore(); }
+});
+
+test("read-only claim diagnostic reports GitHub App HTTP status without leaking response body", async () => {
+  const mock = installFetchMock({
+    installationResponse: async () => new Response(JSON.stringify({ message: "sensitive provider response must not leak" }), { status: 403 }),
+  });
+  try {
+    const env = await makeEnv();
+    const request = new Request("https://worker.invalid/claim-check", {
+      method: "POST",
+      headers: { authorization: "Bearer callback-test-token", "content-type": "application/json" },
+      body: "{}",
+    });
+    const result = await worker.fetch(request, env);
+    assert.equal(result.status, 503);
+    const body = await result.json();
+    assert.equal(body.stage, "github_app_auth");
+    assert.equal(body.category, "installation_token_http_error");
+    assert.equal(body.http_status, 403);
+    assert.equal(body.writes, "NONE");
+    assert.equal(JSON.stringify(body).includes("sensitive provider response"), false);
+    assert.equal(env.STATE_DB.schemaReads, 0);
+    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal(mock.dispatchCount(), 0);
+  } finally { mock.restore(); }
+});
+
+test("read-only claim diagnostic classifies unusable private key without a network call", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    env.GITHUB_APP_PRIVATE_KEY = "test-only invalid key";
+    const request = new Request("https://worker.invalid/claim-check", {
+      method: "POST",
+      headers: { authorization: "Bearer callback-test-token", "content-type": "application/json" },
+      body: "{}",
+    });
+    const result = await worker.fetch(request, env);
+    assert.equal(result.status, 503);
+    const body = await result.json();
+    assert.equal(body.stage, "github_app_auth");
+    assert.equal(body.category, "private_key_unusable");
+    assert.equal(body.writes, "NONE");
+    assert.equal(env.STATE_DB.schemaReads, 0);
+    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal(mock.requests().length, 0);
   } finally { mock.restore(); }
 });
 
