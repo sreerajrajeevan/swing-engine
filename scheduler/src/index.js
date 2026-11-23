@@ -42,26 +42,53 @@ function pemPkcs8(pem) {
   const algorithm = Uint8Array.of(0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00);
   return der(0x30, concat(Uint8Array.of(0x02, 0x01, 0x00), algorithm, der(0x04, raw)));
 }
+class SafeAppAuthError extends Error {
+  constructor(category, status = null) {
+    super("GitHub App authentication failed");
+    this.category = category;
+    this.status = status;
+  }
+}
 async function createAppToken(env) {
   if (!env.GITHUB_APP_ID || !env.GITHUB_INSTALLATION_ID || !env.GITHUB_APP_PRIVATE_KEY) {
-    throw new Error("Scheduler GitHub App credentials are not configured");
+    throw new SafeAppAuthError("credentials_missing");
   }
   const now = Math.floor(Date.now() / 1000);
   const unsigned = encodeJson({ alg: "RS256", typ: "JWT" }) + "." +
     encodeJson({ iat: now - 30, exp: now + 8 * 60, iss: env.GITHUB_APP_ID });
-  const key = await crypto.subtle.importKey(
-    "pkcs8", pemPkcs8(env.GITHUB_APP_PRIVATE_KEY),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]
-  );
-  const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+  let key;
+  try {
+    key = await crypto.subtle.importKey(
+      "pkcs8", pemPkcs8(env.GITHUB_APP_PRIVATE_KEY),
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]
+    );
+  } catch {
+    throw new SafeAppAuthError("private_key_unusable");
+  }
+  let signature;
+  try {
+    signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+  } catch {
+    throw new SafeAppAuthError("private_key_sign_failed");
+  }
   const jwt = unsigned + "." + base64Url(new Uint8Array(signature));
-  const response = await fetch(API + "/app/installations/" + encodeURIComponent(env.GITHUB_INSTALLATION_ID) + "/access_tokens", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + jwt, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "swing-engine-paper-scheduler" },
-  });
-  if (!response.ok) throw new Error("GitHub App installation-token request failed with HTTP " + response.status);
-  const body = await response.json();
-  if (!body.token) throw new Error("GitHub App installation-token response was incomplete");
+  let tokenResponse;
+  try {
+    tokenResponse = await fetch(API + "/app/installations/" + encodeURIComponent(env.GITHUB_INSTALLATION_ID) + "/access_tokens", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + jwt, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "swing-engine-paper-scheduler" },
+    });
+  } catch {
+    throw new SafeAppAuthError("github_api_unreachable");
+  }
+  if (!tokenResponse.ok) throw new SafeAppAuthError("installation_token_http_error", tokenResponse.status);
+  let body;
+  try {
+    body = await tokenResponse.json();
+  } catch {
+    throw new SafeAppAuthError("installation_token_invalid_response");
+  }
+  if (!body.token || typeof body.token !== "string") throw new SafeAppAuthError("installation_token_missing");
   return body.token;
 }
 async function gh(token, path, options = {}) {
@@ -131,9 +158,18 @@ async function claimCheck(request, env) {
   let token;
   try {
     token = await createAppToken(env);
-  } catch {
-    console.log("claim_check blocked stage=github_app_auth");
-    return response({ ok: false, stage: "github_app_auth", writes: "NONE" }, 503);
+  } catch (error) {
+    const category = error instanceof SafeAppAuthError ? error.category : "unexpected";
+    const status = error instanceof SafeAppAuthError ? error.status : null;
+    console.log("claim_check blocked stage=github_app_auth category=" + category +
+      (status === null ? "" : " http_status=" + status));
+    return response({
+      ok: false,
+      stage: "github_app_auth",
+      category,
+      http_status: status,
+      writes: "NONE",
+    }, 503);
   }
   let sessions;
   try {
