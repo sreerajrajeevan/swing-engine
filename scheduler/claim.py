@@ -21,6 +21,7 @@ SAFE_STAGES = {
     "d1_claim_insert",
     "invalid_request",
     "not_current_preopen_session",
+    "edge_forbidden",
 }
 STAGE_PATTERN = re.compile(r"^[a-z_]{1,40}$")
 
@@ -41,6 +42,9 @@ def endpoint(base: str, action: str) -> str:
 
 
 def _response_stage(error: HTTPError) -> str:
+    content_type = (error.headers.get("Content-Type", "") if error.headers else "").split(";", 1)[0].strip().lower()
+    if error.code == 403 and content_type == "text/html":
+        return "edge_forbidden"
     try:
         body = json.loads(error.read(4096).decode("utf-8"))
         stage = body.get("stage") if isinstance(body, dict) else None
@@ -74,7 +78,11 @@ def call(action: str, session: str = "", run_id: str = "", status: str | None = 
     request = Request(
         endpoint(base, route),
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+        headers={
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json",
+            "User-Agent": "swing-engine-paper-scheduler/1.0",
+        },
         method="POST",
     )
     try:
