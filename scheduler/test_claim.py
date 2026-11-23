@@ -40,6 +40,7 @@ class SchedulerCallbackTests(unittest.TestCase):
             seen["url"] = request.full_url
             seen["payload"] = request.data
             seen["timeout"] = timeout
+            seen["user_agent"] = request.get_header("User-agent")
             return FakeResponse(json.dumps({
                 "ok": True,
                 "callback_authorization": "PASS",
@@ -55,6 +56,7 @@ class SchedulerCallbackTests(unittest.TestCase):
         self.assertEqual(seen["url"], "https://worker.example/claim-check")
         self.assertEqual(json.loads(seen["payload"]), {})
         self.assertEqual(seen["timeout"], 15)
+        self.assertEqual(seen["user_agent"], "swing-engine-paper-scheduler/1.0")
         self.assertEqual(result["writes"], "NONE")
 
     def test_controlled_401_stage_is_reported_without_response_or_secret(self):
@@ -77,6 +79,19 @@ class SchedulerCallbackTests(unittest.TestCase):
         line = failure_line("claim", raised.exception)
         self.assertEqual(line, "PAPER_SESSION_CLAIM=BLOCKED stage=http_status status=503")
         self.assertNotIn("sensitive upstream detail", line)
+
+    def test_cloudflare_html_403_is_classified_without_body(self):
+        body = b"<html>edge denial details</html>"
+        error = HTTPError(
+            "https://worker.example/claim-check", 403, "Forbidden",
+            {"Content-Type": "text/html"}, io.BytesIO(body),
+        )
+        with patch("scheduler.claim.urlopen", side_effect=error):
+            with self.assertRaises(CallbackFailure) as raised:
+                call("diagnose")
+        line = failure_line("diagnose", raised.exception)
+        self.assertEqual(line, "PAPER_CALLBACK_DIAGNOSTIC=BLOCKED stage=edge_forbidden status=403")
+        self.assertNotIn("edge denial details", line)
 
     def test_invalid_url_is_rejected_without_echoing_value(self):
         with self.assertRaises(ValueError):
