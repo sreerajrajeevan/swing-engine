@@ -51,6 +51,7 @@ jobs:
           cd ..
           npm --prefix scheduler test
           python3 -m unittest scheduler.test_gate -v
+          python3 -m unittest scheduler.test_claim -v
 
       - name: Upload isolated test report on failure
         if: failure()
