@@ -38,10 +38,17 @@ function encodedCalendar() {
   return btoa(binary);
 }
 class MemoryD1 {
-  constructor() { this.rows = new Map(); }
+  constructor() { this.rows = new Map(); this.schemaReads = 0; }
   prepare(sql) {
     const db = this;
     return {
+      async all() {
+        if (sql === "SELECT session_date, run_id, status, claimed_at, updated_at FROM paper_cycle_claims LIMIT 0") {
+          db.schemaReads++;
+          return { results: [] };
+        }
+        throw new Error("Unexpected read-only SQL in test fake");
+      },
       bind(...args) {
         return {
           async run() {
@@ -137,5 +144,47 @@ test("session claim is unique and closed after the 09:15 IST cutoff", async () =
     assert.equal((await second.json()).allowed, false);
     const late = await fakeDate("2026-11-18T03:46:00Z", async () => worker.fetch(makeRequest("1003"), env));
     assert.equal((await late.json()).allowed, false);
+  } finally { mock.restore(); }
+});
+
+test("read-only claim diagnostic verifies callback, app, calendar and D1 schema without writes", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    const request = new Request("https://worker.invalid/claim-check", {
+      method: "POST",
+      headers: { authorization: "Bearer callback-test-token", "content-type": "application/json" },
+      body: "{}",
+    });
+    const result = await worker.fetch(request, env);
+    assert.equal(result.status, 200);
+    const body = await result.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.callback_authorization, "PASS");
+    assert.equal(body.github_app, "PASS");
+    assert.equal(body.pinned_calendar, "PASS");
+    assert.equal(body.d1_claim_schema_read, "PASS");
+    assert.equal(body.writes, "NONE");
+    assert.equal(env.STATE_DB.schemaReads, 1);
+    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal(mock.dispatchCount(), 0);
+  } finally { mock.restore(); }
+});
+
+test("read-only claim diagnostic rejects a bad callback token before any other access", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    const request = new Request("https://worker.invalid/claim-check", {
+      method: "POST",
+      headers: { authorization: "Bearer wrong-token", "content-type": "application/json" },
+      body: "{}",
+    });
+    const result = await worker.fetch(request, env);
+    assert.equal(result.status, 401);
+    assert.equal((await result.json()).stage, "callback_authorization");
+    assert.equal(env.STATE_DB.schemaReads, 0);
+    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal(mock.requests().length, 0);
   } finally { mock.restore(); }
 });
