@@ -253,7 +253,8 @@ export default {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") return response({ status: "ok", trading: false });
     if (request.method === "POST" && url.pathname === "/test-dispatch") return testDispatch(request, env);
-    if (request.method === "POST" && url.pathname === "/claim-check") return claimCheck(request, env);\n    if (request.method === "POST" && url.pathname === "/claim") return claim(request, env);
+    if (request.method === "POST" && url.pathname === "/claim-check") return claimCheck(request, env);
+    if (request.method === "POST" && url.pathname === "/claim") return claim(request, env);
     if (request.method === "POST" && url.pathname === "/complete") return complete(request, env);
     return response({ error: "not_found" }, 404);
   },
