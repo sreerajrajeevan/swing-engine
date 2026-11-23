@@ -1,0 +1,44 @@
+name: Scheduler callback diagnostic (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  callback-check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Test callback diagnostic
+        run: python3 -m unittest scheduler.test_claim -v
+
+      - name: Verify production callback without claiming a session
+        env:
+          PAPER_SCHEDULER_URL: ${{ vars.PAPER_SCHEDULER_URL }}
+          PAPER_SCHEDULER_CALLBACK_TOKEN: ${{ secrets.PAPER_SCHEDULER_CALLBACK_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PAPER_SCHEDULER_URL:-}" || -z "${PAPER_SCHEDULER_CALLBACK_TOKEN:-}" ]]; then
+            echo "::error::Scheduler callback configuration is missing."
+            exit 1
+          fi
+          python3 scheduler/claim.py diagnose
+
+      - name: Summarize read-only checks
+        if: always()
+        run: |
+          {
+            echo "## Scheduler callback diagnostic"
+            echo "- This workflow never called /claim or /complete."
+            echo "- It did not access Angel One or Neon trading credentials."
+            echo "- It performed only a schema-only D1 SELECT with LIMIT 0."
+            echo "- No session claim, market-data write, journal write, or broker request occurred."
+          } >> "$GITHUB_STEP_SUMMARY"
