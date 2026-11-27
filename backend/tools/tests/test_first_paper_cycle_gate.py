@@ -26,9 +26,9 @@ class FirstPaperCycleGateTest(unittest.TestCase):
         self.assertNotIn("schedule:\n", workflow)
         self.assertFalse((repository_root / ".github/workflows/first-paper-cycle-once.yml").exists())
         scheduler = (repository_root / "scheduler/wrangler.jsonc").read_text(encoding="utf-8")
-        self.assertIn('"10 2 * * 1-5"', scheduler)
-        self.assertIn('"40 2 * * 1-5"', scheduler)
-        self.assertIn('"10 3 * * 1-5"', scheduler)
+        self.assertIn('"10 2 * * 2-6"', scheduler)
+        self.assertIn('"40 2 * * 2-6"', scheduler)
+        self.assertIn('"10 3 * * 2-6"', scheduler)
 
     def test_scheduled_authorized_cycle_is_allowed_at_0747_ist(self):
         decision = decide(
