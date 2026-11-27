@@ -6,11 +6,16 @@ import worker, { parseCalendar, previousNormalSession, ALLOWED_CRONS } from "../
 
 const calendar = [
   "trading_date,session_type,source_reference",
+  "2026-11-13,NORMAL,NSE official calendar",
+  "2026-11-16,NORMAL,NSE official calendar",
   "2026-11-17,NORMAL,NSE official calendar",
   "2026-11-18,NORMAL,NSE official calendar",
   "2026-11-19,NORMAL,NSE official calendar",
+  "2026-11-20,NORMAL,NSE official calendar",
   "2026-11-25,NORMAL,NSE official calendar",
   "2026-11-26,NORMAL,NSE official calendar",
+  "2026-11-27,NORMAL,NSE official calendar",
+  "2026-11-30,NORMAL,NSE official calendar",
 ].join("\n");
 
 async function fakeDate(iso, operation) {
@@ -32,9 +37,9 @@ async function privateKeyPem() {
   for (const byte of der) binary += String.fromCharCode(byte);
   return "-----BEGIN PRIVATE KEY-----\n" + btoa(binary).match(/.{1,64}/g).join("\n") + "\n-----END PRIVATE KEY-----";
 }
-function encodedCalendar() {
+function encodedCalendar(text = calendar) {
   let binary = "";
-  for (const byte of new TextEncoder().encode(calendar)) binary += String.fromCharCode(byte);
+  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
   return btoa(binary);
 }
 class MemoryD1 {
@@ -90,7 +95,7 @@ function installFetchMock(options = {}) {
         ? options.installationResponse(target, requestOptions)
         : Response.json({ token: "temporary-installation-token" });
     }
-    if (target.includes("/contents/")) return Response.json({ encoding: "base64", content: encodedCalendar() });
+    if (target.includes("/contents/")) return Response.json({ encoding: "base64", content: encodedCalendar(options.calendar || calendar) });
     if (target.includes("/dispatches")) { dispatches++; return new Response(null, { status: 204 }); }
     throw new Error("Unexpected network request in test");
   };
@@ -114,25 +119,81 @@ test("calendar rejects unknown schema and duplicate sessions", () => {
 test("session selector chooses the previous completed NORMAL session", () => {
   const sessions = parseCalendar(calendar);
   assert.equal(previousNormalSession(sessions, "2026-11-18"), "2026-11-17");
-  assert.equal(previousNormalSession(sessions, "2026-11-25"), "2026-11-19");
-  assert.equal(previousNormalSession(sessions, "2026-11-20"), null);
+  assert.equal(previousNormalSession(sessions, "2026-11-25"), "2026-11-20");
+  assert.equal(previousNormalSession(sessions, "2026-11-24"), null);
 });
 test("only the three independent weekday slots are accepted", () => {
-  assert.deepEqual([...ALLOWED_CRONS.keys()], ["10 2 * * 1-5", "40 2 * * 1-5", "10 3 * * 1-5"]);
+  assert.deepEqual([...ALLOWED_CRONS.entries()], [
+    ["10 2 * * 2-6", "0740"],
+    ["40 2 * * 2-6", "0810"],
+    ["10 3 * * 2-6", "0840"],
+  ]);
 });
-test("separate trigger slots dispatch independently while duplicate slot delivery is suppressed", async () => {
+test("three trigger slots dispatch independently while duplicate slot delivery is suppressed", async () => {
   const mock = installFetchMock();
   try {
     const env = await makeEnv();
-    await fakeDate("2026-11-18T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 1-5" }, env));
-    await fakeDate("2026-11-18T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 1-5" }, env));
-    await fakeDate("2026-11-18T02:40:00Z", async () => worker.scheduled({ cron: "40 2 * * 1-5" }, env));
-    assert.equal(mock.dispatchCount(), 2);
+    await fakeDate("2026-11-18T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 2-6" }, env));
+    await fakeDate("2026-11-18T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 2-6" }, env));
+    await fakeDate("2026-11-18T02:40:00Z", async () => worker.scheduled({ cron: "40 2 * * 2-6" }, env));
+    await fakeDate("2026-11-18T03:10:00Z", async () => worker.scheduled({ cron: "10 3 * * 2-6" }, env));
+    assert.equal(mock.dispatchCount(), 3);
     const repoRequests = mock.requests().filter((url) => url.includes("/repos/"));
-    assert.equal(repoRequests.length, 5);
+    assert.equal(repoRequests.length, 7);
     assert.ok(repoRequests.every((url) => url.startsWith("https://api.github.com/repos/sreerajrajeevan/swing-engine/")));
   } finally { mock.restore(); }
 });
+test("Monday through Friday trigger on the configured Cloudflare weekday range", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    for (const day of ["16", "17", "18", "19", "20"]) {
+      await fakeDate(`2026-11-${day}T02:10:00Z`, async () => worker.scheduled({ cron: "10 2 * * 2-6" }, env));
+    }
+    await fakeDate("2026-11-24T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 2-6" }, env));
+    assert.equal(mock.dispatchCount(), 5);
+    assert.equal([...env.STATE_DB.rows.keys()].filter((key) => key.startsWith("attempt:")).length, 5);
+  } finally { mock.restore(); }
+});
+
+test("Saturday and Sunday cannot dispatch even if the calendar labels them NORMAL", async () => {
+  const weekendCalendar = calendar + "\n2026-11-21,NORMAL,test-only adverse calendar fixture\n2026-11-22,NORMAL,test-only adverse calendar fixture";
+  const mock = installFetchMock({ calendar: weekendCalendar });
+  try {
+    const env = await makeEnv();
+    await fakeDate("2026-11-21T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 2-6" }, env));
+    await fakeDate("2026-11-22T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 2-6" }, env));
+    assert.equal(mock.dispatchCount(), 0);
+    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal(mock.requests().length, 0);
+  } finally { mock.restore(); }
+});
+
+test("legacy Sunday-through-Thursday and unknown cron strings cannot trigger paper dispatch", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    for (const cron of ["10 2 * * 1-5", "40 2 * * 1-5", "10 3 * * 1-5", "0 2 * * 2-6"]) {
+      await fakeDate("2026-11-18T02:10:00Z", async () => worker.scheduled({ cron }, env));
+    }
+    assert.equal(mock.dispatchCount(), 0);
+    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal(mock.requests().length, 0);
+  } finally { mock.restore(); }
+});
+
+test("delayed trigger outside its slot window or after 09:15 IST is rejected", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    await fakeDate("2026-11-30T03:21:00Z", async () => worker.scheduled({ cron: "10 3 * * 2-6" }, env));
+    await fakeDate("2026-11-30T03:46:00Z", async () => worker.scheduled({ cron: "10 3 * * 2-6" }, env));
+    assert.equal(mock.dispatchCount(), 0);
+    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal(mock.requests().length, 0);
+  } finally { mock.restore(); }
+});
+
 test("session claim is unique and closed after the 09:15 IST cutoff", async () => {
   const mock = installFetchMock();
   try {
