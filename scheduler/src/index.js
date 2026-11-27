@@ -4,9 +4,9 @@ const REPOSITORY = "swing-engine";
 const WORKFLOW = "paper-cycle.yml";
 const CALENDAR_PATH = "backend/src/main/resources/market-data/nse-equity-sessions-2022-2026.csv";
 const ALLOWED_CRONS = new Map([
-  ["10 2 * * 1-5", "0740"],
-  ["40 2 * * 1-5", "0810"],
-  ["10 3 * * 1-5", "0840"],
+  ["10 2 * * 2-6", "0740"],
+  ["40 2 * * 2-6", "0810"],
+  ["10 3 * * 2-6", "0840"],
 ]);
 const ZONE = "Asia/Kolkata";
 const OPEN_CUTOFF_MINUTES = 9 * 60 + 15;
@@ -108,7 +108,7 @@ async function gh(token, path, options = {}) {
 }
 function istParts(instant) {
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit",
+    timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short",
     hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(instant);
   return Object.fromEntries(parts.map((part) => [part.type, part.value]));
@@ -250,6 +250,10 @@ async function scheduled(controller, env) {
   const local = istParts(now);
   const localDate = local.year + "-" + local.month + "-" + local.day;
   const minute = Number(local.hour) * 60 + Number(local.minute);
+  if (!["Mon", "Tue", "Wed", "Thu", "Fri"].includes(local.weekday)) {
+    console.log("Skipped non-weekday scheduler trigger");
+    return;
+  }
   const slotMinute = slot === "0740" ? 460 : slot === "0810" ? 490 : 520;
   if (minute < slotMinute || minute > slotMinute + 10 || minute >= OPEN_CUTOFF_MINUTES) {
     console.log("Skipped delayed or out-of-window scheduler trigger");
