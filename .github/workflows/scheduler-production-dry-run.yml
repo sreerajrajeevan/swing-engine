@@ -1,0 +1,117 @@
+name: Scheduler production dry-run
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: swing-engine-scheduler-production-dry-run
+  cancel-in-progress: false
+
+jobs:
+  verify-dispatch:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check production health and dispatch a non-trading dry-run
+        env:
+          PAPER_SCHEDULER_URL: ${{ vars.PAPER_SCHEDULER_URL }}
+          PAPER_SCHEDULER_CALLBACK_TOKEN: ${{ secrets.PAPER_SCHEDULER_CALLBACK_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${PAPER_SCHEDULER_URL:-}" != https://* || -z "${PAPER_SCHEDULER_CALLBACK_TOKEN:-}" ]]; then
+            echo "::error title=Scheduler configuration missing::Required HTTPS endpoint or callback credential is not configured."
+            exit 1
+          fi
+          echo "RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+
+          base = os.environ["PAPER_SCHEDULER_URL"].rstrip("/")
+          token = os.environ["PAPER_SCHEDULER_CALLBACK_TOKEN"]
+
+          def get(path):
+              request = urllib.request.Request(base + path, headers={"Accept": "application/json"})
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      return response.status, json.loads(response.read())
+              except Exception:
+                  print("PRODUCTION_DIAGNOSTIC=FAIL stage=health transport_or_response_error")
+                  sys.exit(1)
+
+          def post(path):
+              request = urllib.request.Request(
+                  base + path, data=b"{}", method="POST",
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json", "Accept": "application/json"},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      return response.status, json.loads(response.read())
+              except urllib.error.HTTPError as error:
+                  print("PRODUCTION_DIAGNOSTIC=FAIL stage=" + path.strip("/") + " status=" + str(error.code))
+                  sys.exit(1)
+              except Exception:
+                  print("PRODUCTION_DIAGNOSTIC=FAIL stage=" + path.strip("/") + " transport_or_response_error")
+                  sys.exit(1)
+
+          status, health = get("/health")
+          if status != 200 or health.get("status") != "ok" or health.get("trading") is not False:
+              print("PRODUCTION_DIAGNOSTIC=FAIL stage=health checks=" + json.dumps(health.get("checks", {}), sort_keys=True))
+              sys.exit(1)
+          print("PRODUCTION_HEALTH=PASS trading=false")
+          status, diagnostic = post("/claim-check")
+          if status != 200 or diagnostic.get("ok") is not True or diagnostic.get("writes") != "NONE":
+              print("PRODUCTION_DIAGNOSTIC=FAIL stage=claim-check")
+              sys.exit(1)
+          print("READ_ONLY_CLAIM_CHECK=PASS writes=NONE")
+          status, result = post("/test-dispatch")
+          if status != 200 or result.get("dispatched") is not True or result.get("operation") != "dry-run":
+              print("PRODUCTION_DIAGNOSTIC=FAIL stage=test-dispatch")
+              sys.exit(1)
+          print("WORKER_DISPATCH=PASS operation=dry-run")
+          PY
+
+      - name: Confirm GitHub created and completed the Worker-triggered dry-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 48); do
+            runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow paper-cycle.yml --event workflow_dispatch --limit 30 --json databaseId,url,status,conclusion,createdAt,actor,headBranch)"
+            candidate="$(printf '%s' "$runs" | jq -c --arg started "$RUN_STARTED_AT" '
+              [.[] | select((.actor.login // .actor) == "swingengine-paper-scheduler[bot]" and .headBranch == "main" and .createdAt >= $started)]
+              | sort_by(.createdAt) | last // empty')"
+            if [[ -n "$candidate" ]]; then
+              status="$(printf '%s' "$candidate" | jq -r '.status')"
+              url="$(printf '%s' "$candidate" | jq -r '.url')"
+              if [[ "$status" == "completed" ]]; then
+                conclusion="$(printf '%s' "$candidate" | jq -r '.conclusion')"
+                echo "Worker-triggered dry-run: $url"
+                if [[ "$conclusion" != "success" ]]; then
+                  echo "::error title=Dry-run workflow failed::Inspect the linked non-trading workflow run."
+                  exit 1
+                fi
+                {
+                  echo "## Production scheduler dry-run"
+                  echo "- Cloudflare production health and read-only claim diagnostics passed."
+                  echo "- Cloudflare Worker authenticated and dispatched operation=dry-run."
+                  echo "- Resulting workflow: $url"
+                  echo "- The dry-run workflow does not load database, market-data, or broker credentials."
+                  echo "- No market data, paper journal, D1 claims, or trades were written."
+                } >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          echo "::error title=Dry-run run not observed::The Worker did not produce a completed paper-cycle dry-run within four minutes."
+          exit 1

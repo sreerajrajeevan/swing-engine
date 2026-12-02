@@ -9,7 +9,10 @@ This Worker replaces GitHub's unreliable one-off schedule event. Its three UTC C
 - Prices and indicators are refreshed and PAPER_READINESS must pass before the Worker grants a unique D1 claim for that evaluation session.
 - paper_cycle_claims.session_date is the database-backed at-most-once lock across all three trigger attempts. Claims are never automatically released. A failed claimed run needs manual journal inspection; no automatic retry can create a second cycle.
 - The existing restricted Neon role, TLS, paper-only application mode, portfolio limits, and broker-order prohibition remain enforced.
-- The Worker emits only generic status messages. It never logs tokens, private keys, database credentials, or raw authorization headers.
+- Every scheduled invocation is written to the append-only `scheduler_invocations` table before authentication. Each row stores only slot, session/time, outcome, and a sanitized stage/category. The existing `scheduler_attempts` and `paper_cycle_claims` remain the dispatch and session idempotency locks.
+- The Worker emits sanitized failure categories and checks for a missing prior paper-cycle claim on normal NSE sessions. It never logs tokens, private keys, database credentials, or raw authorization headers.
+- `GET /health` performs a read-only GitHub App, pinned-calendar, and D1-schema check. It always reports `trading: false`.
+- GitHub Actions provides a manual-only production dry-run verifier. It calls `/health`, the read-only `/claim-check`, then `/test-dispatch`, and waits for the resulting app-authenticated dry-run workflow. It never loads trading secrets.
 - POST /test-dispatch dispatches operation=dry-run; it cannot request a paper cycle.
 - The pinned NSE calendar ends in 2026. The scheduler intentionally stops once its calendar has no coverage; extend and review the canonical calendar before 2027.
 - There is no GitHub cron trigger in the workflow.
@@ -18,11 +21,13 @@ This Worker replaces GitHub's unreliable one-off schedule event. Its three UTC C
 
 Create a GitHub App dedicated to this repository. Give it only repository Contents: read and Actions: write, install it only on sreerajrajeevan/swing-engine, and generate its private key. Configure these as Cloudflare Worker secrets:
 
-- GITHUB_APP_ID
-- GITHUB_INSTALLATION_ID
 - GITHUB_APP_PRIVATE_KEY
 - PAPER_SCHEDULER_CALLBACK_TOKEN — a high-entropy random value, also stored as the GitHub repository Actions secret of the same name
 - SCHEDULER_DRY_RUN_TOKEN — a separate high-entropy test token, Cloudflare only
+
+Set Cloudflare Worker variables (not secret values):
+- GITHUB_APP_ID
+- GITHUB_INSTALLATION_ID
 
 Set the GitHub repository variables:
 
@@ -30,7 +35,7 @@ Set the GitHub repository variables:
 - PAPER_SCHEDULER_ACTOR=<the installed GitHub App's exact bot login>
 - PAPER_SCHEDULER_URL=<deployed Worker base URL>
 
-Create a Cloudflare D1 database named swing-engine-paper-scheduler, put its database ID into wrangler.jsonc, apply schema.sql, then deploy the Worker. Add GitHub Actions secret PAPER_SCHEDULER_CALLBACK_TOKEN with the same generated value as the Worker secret. Do not send any secret value through chat, commits, or workflow inputs.
+Create a Cloudflare D1 database named swing-engine-paper-scheduler, put its database ID into wrangler.jsonc, apply schema.sql, then deploy the Worker. For an existing production D1 database, apply `migrations/0002_scheduler_invocations.sql` once before deploying the new Worker. Add GitHub Actions secret PAPER_SCHEDULER_CALLBACK_TOKEN with the same generated value as the Worker secret. Do not send any secret value through chat, commits, or workflow inputs.
 
 ## End-to-end verification
 
