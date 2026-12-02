@@ -182,6 +182,7 @@ async function claimCheck(request, env) {
     await env.STATE_DB.prepare(
       "SELECT session_date, run_id, status, claimed_at, updated_at FROM paper_cycle_claims LIMIT 0"
     ).all();
+    await env.STATE_DB.prepare("SELECT invocation_id FROM scheduler_invocations LIMIT 0").all();
   } catch {
     console.log("claim_check blocked stage=d1_claim_schema_read");
     return response({ ok: false, stage: "d1_claim_schema_read", writes: "NONE" }, 503);
@@ -243,55 +244,178 @@ async function complete(request, env) {
   ).bind(status, new Date().toISOString(), data.evaluation_session, String(data.run_id)).run();
   return response({ updated: Number(result.meta?.changes || 0) === 1 });
 }
+async function logInvocation(env, invocation) {
+  await env.STATE_DB.prepare(
+    "INSERT INTO scheduler_invocations(invocation_id, scheduled_at, session_date, slot, outcome, stage, category, updated_at) VALUES(?, ?, ?, ?, 'STARTED', 'trigger', 'received', ?)"
+  ).bind(invocation.id, invocation.scheduledAt, invocation.sessionDate, invocation.slot, invocation.scheduledAt).run();
+}
+async function updateInvocation(env, invocation, outcome, stage, category) {
+  await env.STATE_DB.prepare(
+    "UPDATE scheduler_invocations SET outcome = ?, stage = ?, category = ?, updated_at = ? WHERE invocation_id = ?"
+  ).bind(outcome, stage, category, new Date().toISOString(), invocation.id).run();
+}
 async function scheduled(controller, env) {
-  const slot = ALLOWED_CRONS.get(controller.cron);
-  if (!slot) { console.log("Ignored unknown scheduler trigger"); return; }
+  const slot = ALLOWED_CRONS.get(controller.cron) || "unmapped";
   const now = new Date();
   const local = istParts(now);
   const localDate = local.year + "-" + local.month + "-" + local.day;
-  const minute = Number(local.hour) * 60 + Number(local.minute);
-  if (!["Mon", "Tue", "Wed", "Thu", "Fri"].includes(local.weekday)) {
-    console.log("Skipped non-weekday scheduler trigger");
+  let scheduledAt = now.toISOString();
+  try {
+    const candidate = new Date(Number(controller.scheduledTime));
+    if (Number.isFinite(candidate.getTime())) scheduledAt = candidate.toISOString();
+  } catch { /* retain the observed invocation time */ }
+  const invocation = { id: crypto.randomUUID(), scheduledAt, sessionDate: localDate, slot };
+  try {
+    await logInvocation(env, invocation);
+  } catch {
+    console.error("scheduler_invocation stage=d1_invocation_insert category=unavailable slot=" + slot);
+    throw new Error("Scheduler invocation could not be recorded");
+  }
+  const finish = async (outcome, stage, category) => {
+    try { await updateInvocation(env, invocation, outcome, stage, category); }
+    catch {
+      console.error("scheduler_invocation stage=d1_invocation_update category=unavailable slot=" + slot);
+      throw new Error("Scheduler invocation status could not be recorded");
+    }
+  };
+  if (slot === "unmapped") {
+    await finish("SKIPPED", "cron_validation", "unknown_cron");
+    console.log("scheduler_invocation slot=unmapped stage=cron_validation category=unknown_cron outcome=SKIPPED");
     return;
   }
+  if (!["Mon", "Tue", "Wed", "Thu", "Fri"].includes(local.weekday)) {
+    await finish("SKIPPED", "weekday_check", "non_trading_weekday");
+    console.log("scheduler_invocation slot=" + slot + " stage=weekday_check category=non_trading_weekday outcome=SKIPPED");
+    return;
+  }
+  const minute = Number(local.hour) * 60 + Number(local.minute);
   const slotMinute = slot === "0740" ? 460 : slot === "0810" ? 490 : 520;
   if (minute < slotMinute || minute > slotMinute + 10 || minute >= OPEN_CUTOFF_MINUTES) {
-    console.log("Skipped delayed or out-of-window scheduler trigger");
+    await finish("SKIPPED", "timing_guard", "outside_slot_or_cutoff");
+    console.log("scheduler_invocation slot=" + slot + " stage=timing_guard category=outside_slot_or_cutoff outcome=SKIPPED");
     return;
   }
-  const token = await createAppToken(env);
-  const sessions = await loadCalendar(token);
+
+  let token;
+  try { token = await createAppToken(env); }
+  catch (error) {
+    const category = error instanceof SafeAppAuthError ? error.category : "unexpected";
+    await finish("FAILED", "github_app_auth", category);
+    console.error("scheduler_invocation slot=" + slot + " stage=github_app_auth category=" + category + " outcome=FAILED");
+    throw new Error("Scheduled dispatch blocked at GitHub App authentication");
+  }
+
+  let sessions;
+  try { sessions = await loadCalendar(token); }
+  catch {
+    await finish("FAILED", "pinned_calendar", "unavailable_or_invalid");
+    console.error("scheduler_invocation slot=" + slot + " stage=pinned_calendar category=unavailable_or_invalid outcome=FAILED");
+    throw new Error("Scheduled dispatch blocked at pinned NSE calendar");
+  }
   const evaluationSession = previousNormalSession(sessions, localDate);
-  if (!evaluationSession) { console.log("Skipped non-normal or unsupported NSE session"); return; }
-  const inserted = await env.STATE_DB.prepare(
-    "INSERT OR IGNORE INTO scheduler_attempts(session_date, slot, attempted_at, outcome) VALUES(?, ?, ?, 'DISPATCHING')"
-  ).bind(localDate, slot, now.toISOString()).run();
-  if (Number(inserted.meta?.changes || 0) !== 1) { console.log("Duplicate slot ignored"); return; }
+  if (!evaluationSession) {
+    await finish("SKIPPED", "nse_calendar", "not_normal_or_unsupported_session");
+    console.log("scheduler_invocation slot=" + slot + " stage=nse_calendar category=not_normal_or_unsupported_session outcome=SKIPPED");
+    return;
+  }
+
+  // Detect a missed prior cycle without replaying it; current session processing remains independent.
+  const priorEvaluation = previousNormalSession(sessions, evaluationSession);
+  if (priorEvaluation) {
+    try {
+      const priorClaim = await env.STATE_DB.prepare(
+        "SELECT session_date FROM paper_cycle_claims WHERE session_date = ? LIMIT 1"
+      ).bind(priorEvaluation).all();
+      if (!(priorClaim.results || []).length) {
+        console.error("scheduler_missing_paper_run session=" + priorEvaluation + " detected_on=" + localDate + " action=none_no_backfill");
+      }
+    } catch {
+      await finish("FAILED", "d1_missing_run_check", "unavailable");
+      console.error("scheduler_invocation slot=" + slot + " stage=d1_missing_run_check category=unavailable outcome=FAILED");
+      throw new Error("Scheduled dispatch blocked at D1 monitoring check");
+    }
+  }
+
+  let inserted;
+  try {
+    inserted = await env.STATE_DB.prepare(
+      "INSERT OR IGNORE INTO scheduler_attempts(session_date, slot, attempted_at, outcome) VALUES(?, ?, ?, 'DISPATCHING')"
+    ).bind(localDate, slot, now.toISOString()).run();
+  } catch {
+    await finish("FAILED", "d1_slot_claim", "unavailable");
+    console.error("scheduler_invocation slot=" + slot + " stage=d1_slot_claim category=unavailable outcome=FAILED");
+    throw new Error("Scheduled dispatch blocked at D1 slot claim");
+  }
+  if (Number(inserted.meta?.changes || 0) !== 1) {
+    await finish("DUPLICATE", "d1_slot_claim", "already_recorded");
+    console.log("scheduler_invocation slot=" + slot + " stage=d1_slot_claim category=already_recorded outcome=DUPLICATE");
+    return;
+  }
   try {
     await dispatch(token, "paper-cycle", evaluationSession, slot);
     await env.STATE_DB.prepare(
       "UPDATE scheduler_attempts SET outcome = 'DISPATCHED' WHERE session_date = ? AND slot = ?"
     ).bind(localDate, slot).run();
-    console.log("Paper workflow dispatch accepted for session " + localDate + " at slot " + slot);
+    await finish("DISPATCHED", "github_workflow_dispatch", "accepted");
+    console.log("scheduler_invocation slot=" + slot + " session=" + localDate + " evaluation_session=" + evaluationSession + " stage=github_workflow_dispatch category=accepted outcome=DISPATCHED");
   } catch {
-    await env.STATE_DB.prepare(
-      "UPDATE scheduler_attempts SET outcome = 'DISPATCH_FAILED' WHERE session_date = ? AND slot = ?"
-    ).bind(localDate, slot).run();
-    console.log("Paper workflow dispatch failed; later independent slot remains available");
+    try {
+      await env.STATE_DB.prepare(
+        "UPDATE scheduler_attempts SET outcome = 'DISPATCH_FAILED' WHERE session_date = ? AND slot = ?"
+      ).bind(localDate, slot).run();
+    } catch { /* the invocation log below preserves the failure category */ }
+    await finish("FAILED", "github_workflow_dispatch", "request_failed");
+    console.error("scheduler_invocation slot=" + slot + " stage=github_workflow_dispatch category=request_failed outcome=FAILED");
+    throw new Error("Scheduled workflow dispatch failed");
   }
 }
+async function health(env) {
+  const checks = { worker: "PASS", github_app: "NOT_CHECKED", pinned_calendar: "NOT_CHECKED", d1_schema: "NOT_CHECKED" };
+  try {
+    const token = await createAppToken(env);
+    checks.github_app = "PASS";
+    try {
+      const sessions = await loadCalendar(token);
+      checks.pinned_calendar = sessions.size > 0 ? "PASS" : "FAIL";
+    } catch { checks.pinned_calendar = "FAIL"; }
+  } catch (error) {
+    checks.github_app = error instanceof SafeAppAuthError ? error.category : "unexpected";
+  }
+  try {
+    await env.STATE_DB.prepare("SELECT invocation_id FROM scheduler_invocations LIMIT 0").all();
+    await env.STATE_DB.prepare("SELECT session_date, slot, attempted_at, outcome FROM scheduler_attempts LIMIT 0").all();
+    await env.STATE_DB.prepare("SELECT session_date, run_id, status, claimed_at, updated_at FROM paper_cycle_claims LIMIT 0").all();
+    checks.d1_schema = "PASS";
+  } catch { checks.d1_schema = "FAIL"; }
+  const ok = Object.values(checks).every((check) => check === "PASS");
+  return response({ status: ok ? "ok" : "blocked", trading: false, checks }, ok ? 200 : 503);
+}
 async function testDispatch(request, env) {
-  if (!await authorized(request, env.SCHEDULER_DRY_RUN_TOKEN)) return response({ error: "unauthorized" }, 401);
-  const token = await createAppToken(env);
+  const dryRunAuthorized = await authorized(request, env.SCHEDULER_DRY_RUN_TOKEN) ||
+    await authorized(request, env.PAPER_SCHEDULER_CALLBACK_TOKEN);
+  if (!dryRunAuthorized) return response({ error: "unauthorized" }, 401);
+  let token;
+  try { token = await createAppToken(env); }
+  catch (error) {
+    const category = error instanceof SafeAppAuthError ? error.category : "unexpected";
+    console.log("test_dispatch blocked stage=github_app_auth category=" + category);
+    return response({ error: "github_app_auth", category }, 503);
+  }
   const local = istParts(new Date());
   const session = local.year + "-" + local.month + "-" + local.day;
-  await dispatch(token, "dry-run", session, "dry-run");
-  return response({ dispatched: true, operation: "dry-run" });
+  try {
+    await dispatch(token, "dry-run", session, "dry-run");
+    console.log("test_dispatch operation=dry-run accepted");
+    return response({ dispatched: true, operation: "dry-run" });
+  } catch {
+    console.log("test_dispatch blocked stage=github_workflow_dispatch category=request_failed");
+    return response({ error: "github_workflow_dispatch", category: "request_failed" }, 503);
+  }
 }
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/health") return response({ status: "ok", trading: false });
+    if (request.method === "GET" && url.pathname === "/health") return health(env);
     if (request.method === "POST" && url.pathname === "/test-dispatch") return testDispatch(request, env);
     if (request.method === "POST" && url.pathname === "/claim-check") return claimCheck(request, env);
     if (request.method === "POST" && url.pathname === "/claim") return claim(request, env);
