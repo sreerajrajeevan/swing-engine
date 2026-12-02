@@ -7,6 +7,12 @@
   "compatibility_date": "2026-11-17",
   "workers_dev": true,
   "observability": { "enabled": true },
+  // These identifiers are public configuration, not credentials. Keeping them
+  // in source ensures Git-based deployments cannot drop dashboard-only vars.
+  "vars": {
+    "GITHUB_APP_ID": "5812622",
+    "GITHUB_INSTALLATION_ID": "183215243"
+  },
   "triggers": {
     "crons": ["10 2 * * 2-6", "40 2 * * 2-6", "10 3 * * 2-6"]
   },
