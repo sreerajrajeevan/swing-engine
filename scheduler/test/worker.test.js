@@ -43,7 +43,7 @@ function encodedCalendar(text = calendar) {
   return btoa(binary);
 }
 class MemoryD1 {
-  constructor() { this.rows = new Map(); this.schemaReads = 0; }
+  constructor() { this.rows = new Map(); this.schemaReads = 0; this.invocationSchemaReads = 0; this.attemptSchemaReads = 0; }
   prepare(sql) {
     const db = this;
     return {
@@ -52,15 +52,40 @@ class MemoryD1 {
           db.schemaReads++;
           return { results: [] };
         }
+        if (sql === "SELECT invocation_id FROM scheduler_invocations LIMIT 0") {
+          db.invocationSchemaReads++;
+          return { results: [] };
+        }
+        if (sql === "SELECT session_date, slot, attempted_at, outcome FROM scheduler_attempts LIMIT 0") {
+          db.attemptSchemaReads++;
+          return { results: [] };
+        }
         throw new Error("Unexpected read-only SQL in test fake");
       },
       bind(...args) {
         return {
+          async all() {
+            if (sql.startsWith("SELECT session_date FROM paper_cycle_claims WHERE session_date =")) {
+              return { results: db.rows.has("claim:" + args[0]) ? [{ session_date: args[0] }] : [] };
+            }
+            throw new Error("Unexpected bound read-only SQL in test fake");
+          },
           async run() {
+            if (sql.startsWith("INSERT INTO scheduler_invocations")) {
+              const key = "inv:" + args[0];
+              db.rows.set(key, { id: args[0], date: args[2], slot: args[3], outcome: "STARTED", stage: "trigger", category: "received" });
+              return { meta: { changes: 1 } };
+            }
+            if (sql.startsWith("UPDATE scheduler_invocations")) {
+              const row = db.rows.get("inv:" + args[4]);
+              if (!row) return { meta: { changes: 0 } };
+              row.outcome = args[0]; row.stage = args[1]; row.category = args[2];
+              return { meta: { changes: 1 } };
+            }
             if (sql.startsWith("INSERT OR IGNORE INTO scheduler_attempts")) {
               const key = args[0] + ":" + args[1];
               if (db.rows.has("attempt:" + key)) return { meta: { changes: 0 } };
-              db.rows.set("attempt:" + key, { date: args[0], slot: args[1], outcome: args[3] });
+              db.rows.set("attempt:" + key, { date: args[0], slot: args[1], outcome: "DISPATCHING" });
               return { meta: { changes: 1 } };
             }
             if (sql.startsWith("UPDATE scheduler_attempts")) {
@@ -153,6 +178,7 @@ test("Monday through Friday trigger on the configured Cloudflare weekday range",
     await fakeDate("2026-11-24T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 2-6" }, env));
     assert.equal(mock.dispatchCount(), 5);
     assert.equal([...env.STATE_DB.rows.keys()].filter((key) => key.startsWith("attempt:")).length, 5);
+    assert.equal([...env.STATE_DB.rows.values()].filter((row) => row.outcome === "DISPATCHED").length, 5);
   } finally { mock.restore(); }
 });
 
@@ -164,7 +190,8 @@ test("Saturday and Sunday cannot dispatch even if the calendar labels them NORMA
     await fakeDate("2026-11-21T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 2-6" }, env));
     await fakeDate("2026-11-22T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 2-6" }, env));
     assert.equal(mock.dispatchCount(), 0);
-    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal([...env.STATE_DB.rows.keys()].filter((key) => key.startsWith("attempt:")).length, 0);
+    assert.equal([...env.STATE_DB.rows.values()].filter((row) => row.outcome === "SKIPPED").length, 2);
     assert.equal(mock.requests().length, 0);
   } finally { mock.restore(); }
 });
@@ -177,7 +204,8 @@ test("legacy Sunday-through-Thursday and unknown cron strings cannot trigger pap
       await fakeDate("2026-11-18T02:10:00Z", async () => worker.scheduled({ cron }, env));
     }
     assert.equal(mock.dispatchCount(), 0);
-    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal([...env.STATE_DB.rows.keys()].filter((key) => key.startsWith("attempt:")).length, 0);
+    assert.equal([...env.STATE_DB.rows.values()].filter((row) => row.outcome === "SKIPPED").length, 4);
     assert.equal(mock.requests().length, 0);
   } finally { mock.restore(); }
 });
@@ -189,7 +217,8 @@ test("delayed trigger outside its slot window or after 09:15 IST is rejected", a
     await fakeDate("2026-11-30T03:21:00Z", async () => worker.scheduled({ cron: "10 3 * * 2-6" }, env));
     await fakeDate("2026-11-30T03:46:00Z", async () => worker.scheduled({ cron: "10 3 * * 2-6" }, env));
     assert.equal(mock.dispatchCount(), 0);
-    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal([...env.STATE_DB.rows.keys()].filter((key) => key.startsWith("attempt:")).length, 0);
+    assert.equal([...env.STATE_DB.rows.values()].filter((row) => row.outcome === "SKIPPED").length, 2);
     assert.equal(mock.requests().length, 0);
   } finally { mock.restore(); }
 });
@@ -231,6 +260,7 @@ test("read-only claim diagnostic verifies callback, app, calendar and D1 schema 
     assert.equal(body.d1_claim_schema_read, "PASS");
     assert.equal(body.writes, "NONE");
     assert.equal(env.STATE_DB.schemaReads, 1);
+    assert.equal(env.STATE_DB.invocationSchemaReads, 1);
     assert.equal(env.STATE_DB.rows.size, 0);
     assert.equal(mock.dispatchCount(), 0);
   } finally { mock.restore(); }
@@ -298,5 +328,63 @@ test("read-only claim diagnostic rejects a bad callback token before any other a
     assert.equal(env.STATE_DB.schemaReads, 0);
     assert.equal(env.STATE_DB.rows.size, 0);
     assert.equal(mock.requests().length, 0);
+  } finally { mock.restore(); }
+});
+
+
+test("scheduled authentication failures are recorded before credentials are used", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    env.GITHUB_APP_ID = "";
+    await assert.rejects(
+      fakeDate("2026-11-30T02:10:00Z", async () => worker.scheduled({ cron: "10 2 * * 2-6", scheduledTime: Date.parse("2026-11-30T02:10:00Z") }, env)),
+      /GitHub App authentication/
+    );
+    const invocations = [...env.STATE_DB.rows.values()].filter((row) => row.id);
+    assert.equal(invocations.length, 1);
+    assert.equal(invocations[0].outcome, "FAILED");
+    assert.equal(invocations[0].stage, "github_app_auth");
+    assert.equal(invocations[0].category, "credentials_missing");
+    assert.equal([...env.STATE_DB.rows.keys()].filter((key) => key.startsWith("attempt:")).length, 0);
+    assert.equal(mock.requests().length, 0);
+  } finally { mock.restore(); }
+});
+
+test("read-only production health verifies app, pinned calendar and D1 schemas without writes", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    const result = await worker.fetch(new Request("https://worker.invalid/health"), env);
+    assert.equal(result.status, 200);
+    const body = await result.json();
+    assert.equal(body.status, "ok");
+    assert.equal(body.trading, false);
+    assert.equal(body.checks.github_app, "PASS");
+    assert.equal(body.checks.pinned_calendar, "PASS");
+    assert.equal(body.checks.d1_schema, "PASS");
+    assert.equal(env.STATE_DB.schemaReads, 1);
+    assert.equal(env.STATE_DB.invocationSchemaReads, 1);
+    assert.equal(env.STATE_DB.attemptSchemaReads, 1);
+    assert.equal(env.STATE_DB.rows.size, 0);
+    assert.equal(mock.dispatchCount(), 0);
+  } finally { mock.restore(); }
+});
+
+test("callback token can request only the non-trading test dispatch", async () => {
+  const mock = installFetchMock();
+  try {
+    const env = await makeEnv();
+    const request = new Request("https://worker.invalid/test-dispatch", {
+      method: "POST",
+      headers: { authorization: "Bearer callback-test-token" },
+    });
+    const result = await worker.fetch(request, env);
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), { dispatched: true, operation: "dry-run" });
+    assert.equal(mock.dispatchCount(), 1);
+    assert.equal(env.STATE_DB.rows.size, 0);
+    const dispatchUrl = mock.requests().find((url) => url.includes("/dispatches"));
+    assert.ok(dispatchUrl);
   } finally { mock.restore(); }
 });
