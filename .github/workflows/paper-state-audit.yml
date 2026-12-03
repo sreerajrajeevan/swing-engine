@@ -1,0 +1,146 @@
+name: BASELINE_V1 read-only paper state audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/paper-state-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swing-engine-read-only-paper-state-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out verified paper runtime
+        uses: actions/checkout@v4
+        with:
+          ref: 643ef5994a948f73b636fa864721d5ad474c2806
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate restricted database configuration
+        env:
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error title=Read-only audit configuration missing::Database setting is unavailable."
+              exit 1
+            fi
+          done
+          if [[ "$PAPER_DB_URL" != *"sslmode=verify-full"* ]]; then
+            echo "::error title=TLS required::The paper database must require sslmode=verify-full."
+            exit 1
+          fi
+
+      - name: Read operational status
+        id: status
+        working-directory: backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          timeout --foreground --signal=TERM --kill-after=10s 600s \
+            ./gradlew bootRun --args='--application.mode=OPS_STATUS --paper.trading.enabled=false --paper.trading.schedule-enabled=false' \
+            2>&1 | tee "$RUNNER_TEMP/paper-ops-status.log"
+
+      - name: Read active paper positions
+        id: active
+        working-directory: backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          timeout --foreground --signal=TERM --kill-after=10s 600s \
+            ./gradlew bootRun --args='--application.mode=PAPER_ACTIVE --paper.trading.enabled=false --paper.trading.schedule-enabled=false' \
+            2>&1 | tee "$RUNNER_TEMP/paper-active.log"
+
+      - name: Read persisted paper performance
+        id: performance
+        working-directory: backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          timeout --foreground --signal=TERM --kill-after=10s 600s \
+            ./gradlew bootRun --args='--application.mode=PAPER_PERFORMANCE --paper.trading.enabled=false --paper.trading.schedule-enabled=false' \
+            2>&1 | tee "$RUNNER_TEMP/paper-performance.log"
+
+      - name: Check read-only paper readiness
+        id: readiness
+        continue-on-error: true
+        working-directory: backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+        run: |
+          timeout --foreground --signal=TERM --kill-after=10s 600s \
+            ./gradlew bootRun --args='--application.mode=PAPER_READINESS --paper.trading.enabled=false --paper.trading.schedule-enabled=false' \
+            2>&1 | tee "$RUNNER_TEMP/paper-readiness.log"
+
+      - name: Publish read-only audit summary
+        if: always()
+        env:
+          STATUS_RESULT: ${{ steps.status.outcome }}
+          ACTIVE_RESULT: ${{ steps.active.outcome }}
+          PERFORMANCE_RESULT: ${{ steps.performance.outcome }}
+          READINESS_RESULT: ${{ steps.readiness.outcome }}
+        shell: bash
+        run: |
+          {
+            echo "## BASELINE_V1 read-only paper state audit"
+            echo "- Operational status: $STATUS_RESULT"
+            echo "- Active-position read: $ACTIVE_RESULT"
+            echo "- Persisted-performance read: $PERFORMANCE_RESULT"
+            echo "- Readiness: $READINESS_RESULT"
+            echo "- Trading, data refresh, journal writes, session claims, and broker requests were not invoked."
+            echo "- Database access was restricted to read-only application modes over TLS verify-full."
+            for name in paper-ops-status paper-active paper-performance paper-readiness; do
+              file="$RUNNER_TEMP/$name.log"
+              if [[ -f "$file" ]]; then
+                echo ""
+                echo "### $name"
+                tail -n 50 "$file"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$STATUS_RESULT" != "success" || "$ACTIVE_RESULT" != "success" || "$PERFORMANCE_RESULT" != "success" ]]; then
+            exit 1
+          fi
+          if [[ "$READINESS_RESULT" != "success" ]]; then
+            echo "::error title=Paper readiness remains blocked::The read-only audit recorded the blocker; no paper cycle ran."
+            exit 1
+          fi
