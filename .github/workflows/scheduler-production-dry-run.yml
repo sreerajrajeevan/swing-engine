@@ -41,9 +41,24 @@ jobs:
               request = urllib.request.Request(base + path, headers={"Accept": "application/json"})
               try:
                   with urllib.request.urlopen(request, timeout=20) as response:
-                      return response.status, json.loads(response.read())
+                      try:
+                          body = json.loads(response.read())
+                      except Exception:
+                          print("PRODUCTION_DIAGNOSTIC=FAIL stage=health status=" + str(response.status) + " category=invalid_json")
+                          sys.exit(1)
+                      return response.status, body
+              except urllib.error.HTTPError as error:
+                  try:
+                      payload = json.loads(error.read())
+                  except Exception:
+                      payload = {}
+                  checks = payload.get("checks", {}) if isinstance(payload, dict) else {}
+                  worker_status = payload.get("status", "unknown") if isinstance(payload, dict) else "unknown"
+                  print("PRODUCTION_DIAGNOSTIC=FAIL stage=health status=" + str(error.code) +
+                        " worker_status=" + str(worker_status) + " checks=" + json.dumps(checks, sort_keys=True))
+                  sys.exit(1)
               except Exception:
-                  print("PRODUCTION_DIAGNOSTIC=FAIL stage=health transport_or_response_error")
+                  print("PRODUCTION_DIAGNOSTIC=FAIL stage=health category=transport_or_response_error")
                   sys.exit(1)
 
           def post(path):
