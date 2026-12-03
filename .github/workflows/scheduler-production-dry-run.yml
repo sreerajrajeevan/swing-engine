@@ -2,6 +2,11 @@ name: Scheduler production dry-run
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/scheduler-production-dry-run.yml"
 
 permissions:
   actions: read
@@ -130,3 +135,4 @@ jobs:
           done
           echo "::error title=Dry-run run not observed::The Worker did not produce a completed paper-cycle dry-run within four minutes."
           exit 1
+# End-to-end diagnostic remains operation=dry-run only.
