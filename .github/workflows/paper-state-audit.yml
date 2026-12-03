@@ -107,6 +107,7 @@ jobs:
           PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
           PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
         run: |
+          set -euo pipefail
           timeout --foreground --signal=TERM --kill-after=10s 600s \
             ./gradlew bootRun --args='--application.mode=PAPER_READINESS --paper.trading.enabled=false --paper.trading.schedule-enabled=false' \
             2>&1 | tee "$RUNNER_TEMP/paper-readiness.log"
