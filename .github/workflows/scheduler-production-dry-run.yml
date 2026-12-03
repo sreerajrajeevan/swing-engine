@@ -108,27 +108,40 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 48); do
-            runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow paper-cycle.yml --event workflow_dispatch --limit 30 --json databaseId,url,status,conclusion,createdAt,actor,headBranch)"
+            runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow paper-cycle.yml --event workflow_dispatch --limit 30 --json databaseId,url,status,conclusion,createdAt,headBranch)"
             candidate="$(printf '%s' "$runs" | jq -c --arg started "$RUN_STARTED_AT" '
-              [.[] | select((.actor.login // .actor) == "swingengine-paper-scheduler[bot]" and .headBranch == "main" and .createdAt >= $started)]
+              [.[] | select(.headBranch == "main" and .createdAt >= $started)]
               | sort_by(.createdAt) | last // empty')"
             if [[ -n "$candidate" ]]; then
+              run_id="$(printf '%s' "$candidate" | jq -r '.databaseId')"
+              actor="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq '.actor.login')"
+              if [[ "$actor" != "swingengine-paper-scheduler[bot]" ]]; then
+                sleep 5
+                continue
+              fi
               status="$(printf '%s' "$candidate" | jq -r '.status')"
               url="$(printf '%s' "$candidate" | jq -r '.url')"
               if [[ "$status" == "completed" ]]; then
                 conclusion="$(printf '%s' "$candidate" | jq -r '.conclusion')"
-                echo "Worker-triggered dry-run: $url"
-                if [[ "$conclusion" != "success" ]]; then
-                  echo "::error title=Dry-run workflow failed::Inspect the linked non-trading workflow run."
+                jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100")"
+                dry_run_step="$(printf '%s' "$jobs" | jq -r '[.jobs[].steps[] | select(.name == "Record non-trading dry-run") | .conclusion] | first // "missing"')"
+                paper_step="$(printf '%s' "$jobs" | jq -r '[.jobs[].steps[] | select(.name == "Run one prospective paper cycle") | .conclusion] | first // "missing"')"
+                refresh_step="$(printf '%s' "$jobs" | jq -r '[.jobs[].steps[] | select(.name == "Refresh completed-session prices and indicators") | .conclusion] | first // "missing"')"
+                claim_step="$(printf '%s' "$jobs" | jq -r '[.jobs[].steps[] | select(.name == "Atomically claim this session in scheduler database") | .conclusion] | first // "missing"')"
+                if [[ "$conclusion" != "success" || "$dry_run_step" != "success" || "$paper_step" != "skipped" || "$refresh_step" != "skipped" || "$claim_step" != "skipped" ]]; then
+                  echo "Worker-triggered workflow did not satisfy dry-run-only checks: $url"
+                  echo "::error title=Dry-run safety check failed::The resulting workflow was not a successful non-trading dry-run."
                   exit 1
                 fi
+                echo "Worker-triggered dry-run: $url"
                 {
                   echo "## Production scheduler dry-run"
                   echo "- Public health endpoint: ${PRODUCTION_HEALTH_RESULT:-unknown}."
                   echo "- Authenticated read-only claim check passed with writes=NONE."
                   echo "- Cloudflare Worker authenticated and dispatched operation=dry-run."
                   echo "- Resulting workflow: $url"
-                  echo "- The dry-run workflow does not load database, market-data, or broker credentials."
+                  echo "- The dry-run workflow did not load database, market-data, or broker credentials."
+                  echo "- Refresh, claim, paper cycle, and broker steps were not run."
                   echo "- No market data, paper journal, D1 claims, or trades were written."
                 } >> "$GITHUB_STEP_SUMMARY"
                 exit 0
@@ -138,4 +151,3 @@ jobs:
           done
           echo "::error title=Dry-run run not observed::The Worker did not produce a completed paper-cycle dry-run within four minutes."
           exit 1
-# End-to-end diagnostic remains operation=dry-run only.
