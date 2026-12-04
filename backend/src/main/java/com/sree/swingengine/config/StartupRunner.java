@@ -9,6 +9,7 @@ import com.sree.swingengine.market.indicator.IndicatorService;
 import com.sree.swingengine.market.session.AngelSessionManager;
 import com.sree.swingengine.paper.PaperDailyOrchestrator;
 import com.sree.swingengine.paper.PaperPerformanceService;
+import com.sree.swingengine.paper.PaperGapReconciliationService;
 import com.sree.swingengine.ops.OpsStatusService;
 import com.sree.swingengine.ops.PaperConsoleService;
 import com.sree.swingengine.ops.ResearchConsoleService;
@@ -33,6 +34,7 @@ public class StartupRunner implements CommandLineRunner {
     private final PaperDailyOrchestrator paperDailyOrchestrator;
     private final com.sree.swingengine.paper.PaperTradingService paperTradingService;
     private final PaperPerformanceService paperPerformanceService;
+    @org.springframework.beans.factory.annotation.Autowired private PaperGapReconciliationService paperGapReconciliationService;
     private final OpsStatusService opsStatusService;
     private final PaperConsoleService paperConsoleService;
     private final ResearchConsoleService researchConsoleService;
@@ -137,6 +139,7 @@ public class StartupRunner implements CommandLineRunner {
             }
             case DATA_INTEGRITY -> log.info("\n{}", opsStatusService.integrityReport());
             case PAPER_READINESS -> log.info("\n{}", opsStatusService.paperReadinessReport());
+            case PAPER_GAP_RECONCILIATION -> log.info("\n{}", paperGapReconciliationService.reconcile());
             case OPS_STATUS -> log.info("\n{}", opsStatusService.snapshot().format());
             case RESEARCH_LIST -> log.info("\n{}", researchConsoleService.list());
             case RESEARCH_RUN -> log.info("\n{}", researchConsoleService.run());
