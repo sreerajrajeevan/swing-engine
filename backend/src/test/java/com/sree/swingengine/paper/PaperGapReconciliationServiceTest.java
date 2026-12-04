@@ -12,6 +12,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class PaperGapReconciliationServiceTest {
     private static final LocalDate DAY = LocalDate.of(2026, 12, 3);
 
+    @Test void reconciliationRequiresExplicitConfirmationBeforeAnyDatabaseAccess() {
+        var service = new PaperGapReconciliationService(null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null);
+        assertThatThrownBy(service::reconcile)
+                .hasMessageContaining("EXPLICIT_CONFIRMATION_REQUIRED");
+    }
+
     @Test void waitingSignalCanOnlyBeRejectedWithoutAnyFillResult() {
         var update = new PaperExecutionService.Update(PaperSignalStatus.WAITING_FOR_ENTRY,
                 PaperSignalStatus.UNAVAILABLE, null);
