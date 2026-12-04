@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -132,7 +131,10 @@ public class PaperGapReconciliationService {
                 .toList();
         if (active.stream().anyMatch(s -> s.getJournal() == null || !journal.equals(s.getJournal())
                 || s.getEvaluationDate().isAfter(previous)
-                || s.getEvaluationDate().isBefore(journal.getStartSession())))
+                || s.getEvaluationDate().isBefore(journal.getStartSession())
+                || !Boolean.TRUE.equals(s.getEvaluationDataFinal())
+                || s.getSourceLatestPriceDate() == null
+                || !s.getSourceLatestPriceDate().equals(s.getEvaluationDate())))
             throw new IllegalStateException("PAPER_GAP_RECONCILIATION_SIGNAL_PROVENANCE_INVALID");
 
         int openBefore = 0;
