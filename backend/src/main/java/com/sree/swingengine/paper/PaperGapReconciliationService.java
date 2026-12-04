@@ -8,6 +8,7 @@ import com.sree.swingengine.ops.OpsStatusService;
 import com.sree.swingengine.ops.RuntimeDatabaseAccessAudit;
 import com.sree.swingengine.repository.DailyPriceRepository;
 import com.sree.swingengine.repository.StockRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,6 +50,8 @@ public class PaperGapReconciliationService {
         }
     }
 
+    @Value("${paper.gap-reconciliation.confirm:false}") private boolean confirmed;
+    @Value("${paper.gap-reconciliation.expected-session:}") private String expectedSession;
     private static final List<PaperSignalStatus> ACTIVE =
             List.of(PaperSignalStatus.WAITING_FOR_ENTRY, PaperSignalStatus.FILLED);
     private final PaperTradingProperties properties;
@@ -85,6 +88,7 @@ public class PaperGapReconciliationService {
 
     @Transactional
     public Result reconcile() {
+        if (!confirmed) throw new IllegalStateException("PAPER_GAP_RECONCILIATION_EXPLICIT_CONFIRMATION_REQUIRED");
         if (properties.isEnabled() || properties.isScheduleEnabled())
             throw new IllegalStateException("PAPER_GAP_RECONCILIATION_REQUIRES_TRADING_AND_SCHEDULER_DISABLED");
         var configuredPolicy = properties.requirePortfolioPolicy();
@@ -100,6 +104,12 @@ public class PaperGapReconciliationService {
         var target = sessions.select(date -> false);
         requireNormalSession(previous);
         requireNormalSession(target);
+        final LocalDate expected;
+        try { expected = LocalDate.parse(expectedSession); }
+        catch (RuntimeException invalid) { throw new IllegalStateException("PAPER_GAP_RECONCILIATION_EXPECTED_SESSION_REQUIRED"); }
+        if (!target.equals(expected))
+            throw new IllegalStateException("PAPER_GAP_RECONCILIATION_TARGET_MISMATCH:expected="
+                    + expected + ",safe="+ target);
         if (!target.isAfter(previous))
             throw new IllegalStateException("PAPER_GAP_RECONCILIATION_NO_FORWARD_GAP");
         if (calendar.sessionDistance(previous, target) <= 1)
