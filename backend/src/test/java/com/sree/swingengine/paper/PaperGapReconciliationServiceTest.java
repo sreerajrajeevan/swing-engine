@@ -1,6 +1,7 @@
 package com.sree.swingengine.paper;
 
 import com.sree.swingengine.backtest.BacktestTrade;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -46,8 +47,9 @@ class PaperGapReconciliationServiceTest {
     }
 
     private static BacktestTrade filledResult() {
-        return new BacktestTrade("TEST", true, 100, 90, 120, 110, 100,
-                DAY.minusDays(1), DAY, DAY, BacktestTrade.ExitReason.STOP,
-                0, null, null, null, null, null, null, null, null, false);
+        return new BacktestTrade(null, DAY.minusDays(1), new BigDecimal("100"), new BigDecimal("100"),
+                DAY, new BigDecimal("90"), new BigDecimal("90"), BacktestTrade.ExitReason.STOP,
+                1, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.TEN,
+                BigDecimal.ONE.negate(), "test");
     }
 }
