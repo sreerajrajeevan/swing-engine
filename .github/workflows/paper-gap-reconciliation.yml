@@ -1,0 +1,118 @@
+name: BASELINE_V1 paper journal gap reconciliation (one-time)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_reconciliation:
+        description: Explicitly authorize one-time reconciliation of existing records only
+        required: true
+        type: boolean
+        default: false
+      expected_completed_session:
+        description: Exact completed NSE session to reconcile through; must match the runtime selector
+        required: true
+        type: string
+        default: '2026-12-03'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swing-engine-paper-${{ inputs.expected_completed_session }}
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_reconciliation }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out isolated reconciliation runtime
+        uses: actions/checkout@v4
+        with:
+          ref: e1fe340c8b3e5ee4c39f26b87733b62ccfdfdf3d
+          path: swing-src
+          persist-credentials: false
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run focused reconciliation safeguards
+        working-directory: swing-src/backend
+        run: ./gradlew test --tests 'com.sree.swingengine.paper.PaperGapReconciliationServiceTest'
+
+      - name: Validate confirmation, target format and strict database TLS
+        env:
+          CONFIRM_RECONCILIATION: ${{ inputs.confirm_reconciliation }}
+          EXPECTED_COMPLETED_SESSION: ${{ inputs.expected_completed_session }}
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$CONFIRM_RECONCILIATION" != "true" ]]; then
+            echo "::error title=Explicit authorization required::No records were changed."
+            exit 1
+          fi
+          if [[ ! "$EXPECTED_COMPLETED_SESSION" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error title=Invalid target session::Use YYYY-MM-DD. No records were changed."
+            exit 1
+          fi
+          for name in PAPER_DB_URL PAPER_DB_USERNAME PAPER_DB_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error title=Missing restricted database setting::No records were changed."
+              exit 1
+            fi
+          done
+          if [[ "$PAPER_DB_URL" != *"sslmode=verify-full"* ]]; then
+            echo "::error title=Strict TLS required::The restricted database URL must use sslmode=verify-full. No records were changed."
+            exit 1
+          fi
+
+      - name: Reconcile existing paper lifecycle records once
+        id: reconcile
+        working-directory: swing-src/backend
+        env:
+          SPRING_PROFILES_ACTIVE: paper-cloud
+          PAPER_DB_URL: ${{ secrets.PAPER_DB_URL }}
+          PAPER_DB_USERNAME: ${{ secrets.PAPER_DB_USERNAME }}
+          PAPER_DB_PASSWORD: ${{ secrets.PAPER_DB_PASSWORD }}
+          EXPECTED_COMPLETED_SESSION: ${{ inputs.expected_completed_session }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --foreground --signal=TERM --kill-after=10s 900s \
+            ./gradlew bootRun --args="--application.mode=PAPER_GAP_RECONCILIATION --paper.gap-reconciliation.confirm=true --paper.gap-reconciliation.expected-session=$EXPECTED_COMPLETED_SESSION --paper.trading.enabled=false --paper.trading.schedule-enabled=false" \
+            2>&1 | tee "$RUNNER_TEMP/paper-gap-reconciliation.log"
+
+      - name: Publish reconciliation report
+        if: always()
+        env:
+          CONFIRM_RECONCILIATION: ${{ inputs.confirm_reconciliation }}
+          EXPECTED_COMPLETED_SESSION: ${{ inputs.expected_completed_session }}
+          RECONCILIATION_RESULT: ${{ steps.reconcile.outcome }}
+          JOB_RESULT: ${{ job.status }}
+        shell: bash
+        run: |
+          {
+            echo "## One-time BASELINE_V1 paper journal reconciliation"
+            echo "- Workflow result: $JOB_RESULT"
+            echo "- Explicit confirmation: $CONFIRM_RECONCILIATION"
+            echo "- Expected completed session: $EXPECTED_COMPLETED_SESSION"
+            echo "- Reconciliation operation: $RECONCILIATION_RESULT"
+            echo "- Normal paper cycle, market-data refresh, strategy analysis, signal creation, broker requests and real orders: not invoked"
+            if [[ -f "$RUNNER_TEMP/paper-gap-reconciliation.log" ]]; then
+              echo ""
+              echo "### Reconciliation result"
+              sed -n '/PAPER JOURNAL GAP RECONCILIATION/,$p' "$RUNNER_TEMP/paper-gap-reconciliation.log" | tail -45
+            fi
+            echo ""
+            echo "Credentials are not included in this summary."
+          } >> "$GITHUB_STEP_SUMMARY"
