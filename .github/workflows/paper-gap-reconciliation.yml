@@ -30,7 +30,7 @@ jobs:
       - name: Check out isolated reconciliation runtime
         uses: actions/checkout@v4
         with:
-          ref: e1fe340c8b3e5ee4c39f26b87733b62ccfdfdf3d
+          ref: 1bff852a5236643c31c93e2d18a9603295305edc
           path: swing-src
           persist-credentials: false
 
