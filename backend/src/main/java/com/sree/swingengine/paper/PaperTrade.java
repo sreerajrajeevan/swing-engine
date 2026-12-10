@@ -81,6 +81,8 @@ public class PaperTrade extends BaseEntity {
     }
     private static BigDecimal max(BigDecimal a,BigDecimal b){return b==null?a:a==null?b:a.max(b);}
     private static void freezeOrVerify(Object existing,Object incoming,String name){
-        if(existing!=null&&!Objects.equals(existing,incoming))throw new IllegalStateException("Immutable paper "+name+" changed");
+        boolean unchanged = existing instanceof BigDecimal oldValue && incoming instanceof BigDecimal newValue
+                ? oldValue.compareTo(newValue)==0 : Objects.equals(existing,incoming);
+        if(existing!=null&&!unchanged)throw new IllegalStateException("Immutable paper "+name+" changed");
     }
 }
