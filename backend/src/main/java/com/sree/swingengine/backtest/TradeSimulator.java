@@ -94,6 +94,77 @@ public class TradeSimulator {
         return pending(plan, DATA_END, "Observation cutoff before expiry/exit; excluded from realized metrics",
                 entryDate, rawEntry, entry, holding);
     }
+
+    /**
+     * Advances an already-filled paper position from its persisted entry.
+     * Entry data is immutable: revised historical entry-day bars must never
+     * recreate or alter the original simulated fill.
+     */
+    public BacktestTrade continueOpenPosition(TradePlan plan, List<DailyPrice> prices, List<LocalDate> sessions,
+                                              BacktestConfig config, LocalDate entryDate,
+                                              BigDecimal rawEntry, BigDecimal entryFill, int priorHoldingSessions) {
+        if (plan == null || config == null || entryDate == null || !HistoricalContextBuilder.positive(rawEntry)
+                || !HistoricalContextBuilder.positive(entryFill) || priorHoldingSessions < 1)
+            throw new IllegalArgumentException("Persisted filled entry state is required");
+        if (plan.getStatus() != TradePlan.Status.ACTIONABLE || plan.getStopLoss() == null
+                || plan.getTarget1() == null || !HistoricalContextBuilder.positive(plan.getStopLoss())
+                || !HistoricalContextBuilder.positive(plan.getTarget1())
+                || plan.getStopLoss().compareTo(plan.getEntryPrice()) >= 0
+                || plan.getTarget1().compareTo(plan.getEntryPrice()) <= 0)
+            return pending(plan, INVALID, "Invalid frozen plan for open position", entryDate, rawEntry, entryFill, priorHoldingSessions);
+        if (priorHoldingSessions >= config.maxHoldingSessions())
+            return pending(plan, UNAVAILABLE, "Open position exceeded its frozen maximum holding period",
+                    entryDate, rawEntry, entryFill, priorHoldingSessions);
+
+        var risk = plan.getEntryPrice().subtract(plan.getStopLoss());
+        var byDate = new HashMap<LocalDate, DailyPrice>();
+        var duplicates = new HashSet<LocalDate>();
+        for (var p : prices) {
+            if (p != null && p.getTradingDate() != null && byDate.put(p.getTradingDate(), p) != null)
+                duplicates.add(p.getTradingDate());
+        }
+        int holding = priorHoldingSessions;
+        for (var date : sessions.stream().filter(d -> d.isAfter(entryDate) && !d.isAfter(config.end()))
+                .distinct().sorted().toList()) {
+            var p = byDate.get(date);
+            if (duplicates.contains(date) || !HistoricalContextBuilder.validBar(p))
+                return pending(plan, UNAVAILABLE, "Missing/invalid outcome session " + date,
+                        entryDate, rawEntry, entryFill, holding);
+            holding++;
+            if (p.getVolume() == 0) {
+                if (holding == config.maxHoldingSessions())
+                    return pending(plan, UNAVAILABLE, "No volume at mandatory timeout",
+                            entryDate, rawEntry, entryFill, holding);
+                continue;
+            }
+
+            BigDecimal exit = null;
+            BacktestTrade.ExitReason reason = null;
+            if (p.getOpen().compareTo(plan.getStopLoss()) <= 0) { exit = p.getOpen(); reason = STOP; }
+            else if (p.getOpen().compareTo(plan.getTarget1()) >= 0) { exit = plan.getTarget1(); reason = TARGET; }
+            if (exit == null && p.getLow().compareTo(plan.getStopLoss()) <= 0) {
+                exit = plan.getStopLoss(); reason = STOP;
+            }
+            if (exit == null && p.getHigh().compareTo(plan.getTarget1()) >= 0) {
+                exit = plan.getTarget1(); reason = TARGET;
+            }
+            if (exit == null && holding == config.maxHoldingSessions()) {
+                exit = p.getClose(); reason = TIMEOUT;
+            }
+            if (exit != null) {
+                var fill = exit.multiply(BigDecimal.ONE.subtract(config.costs().exitSlippageBps().movePointLeft(4)));
+                var fees = entryFill.add(fill).multiply(config.costs().feeBpsPerSide().movePointLeft(4));
+                var gross = exit.subtract(rawEntry);
+                var net = fill.subtract(entryFill).subtract(fees);
+                return new BacktestTrade(plan, entryDate, rawEntry, entryFill, date, exit, fill, reason, holding,
+                        gross, fees, net, risk, net.divide(risk, MathContext.DECIMAL128),
+                        "Continued persisted entry; adverse-first OHLC; original planned risk retained");
+            }
+        }
+        return pending(plan, DATA_END, "No new outcome session; persisted position remains open",
+                entryDate, rawEntry, entryFill, holding);
+    }
+
     private BacktestTrade pending(TradePlan p, BacktestTrade.ExitReason reason, String message,
                                   LocalDate date, BigDecimal raw, BigDecimal fill, int holding) {
         var risk = p.getEntryPrice() == null || p.getStopLoss() == null ? null : p.getEntryPrice().subtract(p.getStopLoss());
