@@ -58,7 +58,7 @@ class PaperExecutionServiceTest {
         service.update(s,d(1),t);var trade=trades.findBySignal(s).orElseThrow();var entryDate=trade.getActualEntryDate();
         service.update(s,d(1),t);
         assertThat(trades.findBySignal(s)).containsSame(trade);assertThat(trade.getActualEntryDate()).isEqualTo(entryDate);
-        assertThat(trade.getEntryRejectionReason()).isNull();verify(trades,times(2)).save(trade);
+        assertThat(trade.getEntryRejectionReason()).isNull();verify(trades,times(1)).save(trade);
     }
     @Test void entryExpiresOnExistingSimulatorBoundary(){
         var s=signal(TradePlan.EntryMethod.RECOVERY_HIGH_STOP);history(bar(stock,d(1),"95","99","91","95"),
