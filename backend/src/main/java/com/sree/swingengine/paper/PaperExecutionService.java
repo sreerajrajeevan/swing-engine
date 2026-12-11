@@ -66,10 +66,8 @@ public class PaperExecutionService {
             if(executionSessions.isEmpty())return new Update(before,before,null);
             result=simulator.continueOpenPosition(plan,history,executionSessions,config,trade.getActualEntryDate(),
                     trade.getRawEntryPrice(),trade.getActualEntryFill(),trade.getHoldingSessions());
-            if(result.exitReason()==BacktestTrade.ExitReason.UNAVAILABLE){
-                log.error("Open paper position for {} was not advanced: {}",signal.getSymbol(),result.reason());
-                return new Update(before,before,result);
-            }
+            if(result.exitReason()==BacktestTrade.ExitReason.UNAVAILABLE||result.exitReason()==BacktestTrade.ExitReason.INVALID)
+                throw new IllegalStateException("Open paper position cannot be safely advanced: "+result.reason());
         }else result=simulator.simulate(plan,history,sessions,config);
         if(before==PaperSignalStatus.WAITING_FOR_ENTRY&&result.filled()){
             var rejection=timingGuard.proposedEntryRejection(signal,result.entryDate());
