@@ -58,7 +58,7 @@ class PaperExecutionServiceTest {
         service.update(s,d(1),t);var trade=trades.findBySignal(s).orElseThrow();var entryDate=trade.getActualEntryDate();
         service.update(s,d(1),t);
         assertThat(trades.findBySignal(s)).containsSame(trade);assertThat(trade.getActualEntryDate()).isEqualTo(entryDate);
-        assertThat(trade.getEntryRejectionReason()).isNull();verify(trades,times(2)).save(trade);
+        assertThat(trade.getEntryRejectionReason()).isNull();verify(trades,times(1)).save(trade);
     }
     @Test void entryExpiresOnExistingSimulatorBoundary(){
         var s=signal(TradePlan.EntryMethod.RECOVERY_HIGH_STOP);history(bar(stock,d(1),"95","99","91","95"),
@@ -75,6 +75,45 @@ class PaperExecutionServiceTest {
         for(int i=1;i<=20;i++)bars.add(bar(stock,d(i),"100","110","95","105"));history(bars.toArray(DailyPrice[]::new));
         var u=service.update(s,d(20),d(19));assertThat(u.after()).isEqualTo(PaperSignalStatus.TIMEOUT);assertThat(u.result().holdingSessions()).isEqualTo(20);
     }
+    @Test void openPositionContinuesFromFrozenEntryWhenHistoricalEntryBarChanges(){
+        var s=signal(TradePlan.EntryMethod.RECOVERY_HIGH_STOP);
+        history(bar(stock,d(1),"100","105","95","101"));
+        assertThat(service.update(s,d(1),t).after()).isEqualTo(PaperSignalStatus.FILLED);
+        var trade=trades.findBySignal(s).orElseThrow();
+        var frozenDate=trade.getActualEntryDate();var frozenRaw=trade.getRawEntryPrice();var frozenFill=trade.getActualEntryFill();
+        assertThat(frozenDate).isEqualTo(d(1));
+
+        // A revised entry-day bar would create a different fill and even a target
+        // if the old signal were replayed. Only the new session may advance the position.
+        history(bar(stock,d(1),"110","140","95","130"),bar(stock,d(2),"101","108","96","103"));
+        assertThat(service.update(s,d(2),d(1)).after()).isEqualTo(PaperSignalStatus.FILLED);
+        assertThat(trade.getActualEntryDate()).isEqualTo(frozenDate);
+        assertThat(trade.getRawEntryPrice()).isEqualByComparingTo(frozenRaw);
+        assertThat(trade.getActualEntryFill()).isEqualByComparingTo(frozenFill);
+        assertThat(trade.getHoldingSessions()).isEqualTo(2);
+
+        history(bar(stock,d(1),"110","140","95","130"),bar(stock,d(2),"101","108","96","103"),
+                bar(stock,d(3),"100","105","89","95"));
+        assertThat(service.update(s,d(3),d(2)).after()).isEqualTo(PaperSignalStatus.STOPPED);
+        assertThat(trade.getActualEntryDate()).isEqualTo(frozenDate);
+        assertThat(trade.getRawEntryPrice()).isEqualByComparingTo(frozenRaw);
+        assertThat(trade.getActualEntryFill()).isEqualByComparingTo(frozenFill);
+        assertThat(trade.getHoldingSessions()).isEqualTo(3);
+    }
+
+    @Test void missingSessionBarFailsClosedWithoutChangingOpenEntry(){
+        var s=signal(TradePlan.EntryMethod.RECOVERY_HIGH_STOP);
+        history(bar(stock,d(1),"100","105","95","101"));
+        assertThat(service.update(s,d(1),t).after()).isEqualTo(PaperSignalStatus.FILLED);
+        var trade=trades.findBySignal(s).orElseThrow();var frozenEntry=trade.getRawEntryPrice();
+        history(bar(stock,d(1),"100","105","95","101"));
+        assertThatThrownBy(()->service.update(s,d(2),d(1)))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("cannot be safely advanced");
+        assertThat(s.getStatus()).isEqualTo(PaperSignalStatus.FILLED);
+        assertThat(trade.getRawEntryPrice()).isEqualByComparingTo(frozenEntry);
+        assertThat(trade.getHoldingSessions()).isEqualTo(1);
+    }
+
     @Test void dailyStopTargetAmbiguityIsAdverseFirstAndExplicit(){
         var s=signal(TradePlan.EntryMethod.RECOVERY_HIGH_STOP);history(bar(stock,d(1),"100","125","85","105"));
         var u=service.update(s,d(1),t);var pt=trades.findBySignal(s).orElseThrow();
