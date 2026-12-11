@@ -54,7 +54,23 @@ public class PaperExecutionService {
         var sessions=calendar.tradingSessionsBetween(signal.getEvaluationDate(),throughSession);
         var stock=stocks.findBySymbol(signal.getSymbol()).orElseThrow(()->new IllegalStateException("Unknown paper symbol "+signal.getSymbol()));
         var history=prices.findByStockOrderByTradingDateAsc(stock);
-        var plan=plan(signal);var result=simulator.simulate(plan,history,sessions,config);
+        var plan=plan(signal);
+        List<LocalDate> executionSessions=sessions;
+        BacktestTrade result;
+        if(before==PaperSignalStatus.FILLED){
+            if(trade.getActualEntryDate()==null||trade.getRawEntryPrice()==null||trade.getActualEntryFill()==null)
+                throw new IllegalStateException("Filled paper trade is missing its immutable entry snapshot");
+            if(lastProcessedSession!=null&&!throughSession.isAfter(lastProcessedSession))return new Update(before,before,null);
+            executionSessions=sessions.stream().filter(d->d.isAfter(trade.getActualEntryDate())
+                    &&(lastProcessedSession==null||d.isAfter(lastProcessedSession))).toList();
+            if(executionSessions.isEmpty())return new Update(before,before,null);
+            result=simulator.continueOpenPosition(plan,history,executionSessions,config,trade.getActualEntryDate(),
+                    trade.getRawEntryPrice(),trade.getActualEntryFill(),trade.getHoldingSessions());
+            if(result.exitReason()==BacktestTrade.ExitReason.UNAVAILABLE){
+                log.error("Open paper position for {} was not advanced: {}",signal.getSymbol(),result.reason());
+                return new Update(before,before,result);
+            }
+        }else result=simulator.simulate(plan,history,sessions,config);
         if(before==PaperSignalStatus.WAITING_FOR_ENTRY&&result.filled()){
             var rejection=timingGuard.proposedEntryRejection(signal,result.entryDate());
             if(rejection!=null){
@@ -72,7 +88,7 @@ public class PaperExecutionService {
             }
         }
         if(result.completed()&&portfolioService!=null)portfolioService.recordExit(signal,result);
-        var excursion=excursion(result,history,sessions);trade.apply(result,excursion);var after=status(result);
+        var excursion=excursion(result,history,executionSessions);trade.apply(result,excursion);var after=status(result);
         // A fill and exit may occur in one daily bar/run; preserve the lifecycle without inventing an extra run.
         if(before==PaperSignalStatus.WAITING_FOR_ENTRY&&result.filled()&&after!=PaperSignalStatus.FILLED)
             signal.transition(PaperSignalStatus.FILLED);
