@@ -101,6 +101,19 @@ class PaperExecutionServiceTest {
         assertThat(trade.getHoldingSessions()).isEqualTo(3);
     }
 
+    @Test void missingSessionBarFailsClosedWithoutChangingOpenEntry(){
+        var s=signal(TradePlan.EntryMethod.RECOVERY_HIGH_STOP);
+        history(bar(stock,d(1),"100","105","95","101"));
+        assertThat(service.update(s,d(1),t).after()).isEqualTo(PaperSignalStatus.FILLED);
+        var trade=trades.findBySignal(s).orElseThrow();var frozenEntry=trade.getRawEntryPrice();
+        history(bar(stock,d(1),"100","105","95","101"));
+        assertThatThrownBy(()->service.update(s,d(2),d(1)))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("cannot be safely advanced");
+        assertThat(s.getStatus()).isEqualTo(PaperSignalStatus.FILLED);
+        assertThat(trade.getRawEntryPrice()).isEqualByComparingTo(frozenEntry);
+        assertThat(trade.getHoldingSessions()).isEqualTo(1);
+    }
+
     @Test void dailyStopTargetAmbiguityIsAdverseFirstAndExplicit(){
         var s=signal(TradePlan.EntryMethod.RECOVERY_HIGH_STOP);history(bar(stock,d(1),"100","125","85","105"));
         var u=service.update(s,d(1),t);var pt=trades.findBySignal(s).orElseThrow();
