@@ -99,9 +99,12 @@ public class PaperExecutionService {
     private BacktestTrade continueOpenPosition(TradePlan plan,List<DailyPrice> history,List<LocalDate> sessions,
                                                BacktestConfig config,PaperTrade trade){
         var entryDate=trade.getActualEntryDate();var rawEntry=trade.getRawEntryPrice();var entryFill=trade.getActualEntryFill();
-        int holding=trade.getHoldingSessions();var risk=plan.getEntryPrice().subtract(plan.getStopLoss());
-        if(entryDate==null||!positive(rawEntry)||!positive(entryFill)||risk.signum()<=0||holding<1
-                ||holding>=config.maxHoldingSessions())
+        int holding=trade.getHoldingSessions();
+        var risk=plan.getEntryPrice()==null||plan.getStopLoss()==null?null:plan.getEntryPrice().subtract(plan.getStopLoss());
+        if(entryDate==null||!positive(rawEntry)||!positive(entryFill)||!positive(plan.getEntryPrice())
+                ||!positive(plan.getStopLoss())||!positive(plan.getTarget1())||risk==null||risk.signum()<=0
+                ||plan.getStopLoss().compareTo(plan.getEntryPrice())>=0||plan.getTarget1().compareTo(plan.getEntryPrice())<=0
+                ||holding<1||holding>=config.maxHoldingSessions())
             return continuationUnavailable(plan,entryDate,rawEntry,entryFill,holding,risk,"Invalid persisted open-position state");
         var byDate=new HashMap<LocalDate,DailyPrice>();var duplicates=new HashSet<LocalDate>();
         for(var price:history)if(price!=null&&price.getTradingDate()!=null&&byDate.put(price.getTradingDate(),price)!=null)
@@ -141,6 +144,7 @@ public class PaperExecutionService {
                                                   int holding,BigDecimal risk,String reason,BacktestTrade.ExitReason exitReason){
         return new BacktestTrade(plan,entryDate,rawEntry,entryFill,null,null,null,exitReason,holding,null,null,null,risk,null,reason);
     }
+    private static boolean positive(BigDecimal value){return value!=null&&value.signum()>0;}
     private boolean validOutcomeBar(DailyPrice p){
         return p!=null&&p.getTradingDate()!=null&&positive(p.getOpen())&&positive(p.getClose())&&positive(p.getHigh())&&positive(p.getLow())
                 &&p.getHigh().compareTo(p.getLow())>=0&&p.getHigh().compareTo(p.getOpen().max(p.getClose()))>=0
