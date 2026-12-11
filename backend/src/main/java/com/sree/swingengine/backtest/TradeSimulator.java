@@ -106,8 +106,8 @@ public class TradeSimulator {
         if (plan == null || config == null || entryDate == null || !HistoricalContextBuilder.positive(rawEntry)
                 || !HistoricalContextBuilder.positive(entryFill) || priorHoldingSessions < 1)
             throw new IllegalArgumentException("Persisted filled entry state is required");
-        if (plan.getStatus() != TradePlan.Status.ACTIONABLE || plan.getStopLoss() == null
-                || plan.getTarget1() == null || !HistoricalContextBuilder.positive(plan.getStopLoss())
+        if (plan.getStatus() != TradePlan.Status.ACTIONABLE || !HistoricalContextBuilder.positive(plan.getEntryPrice())
+                || plan.getStopLoss() == null || plan.getTarget1() == null || !HistoricalContextBuilder.positive(plan.getStopLoss())
                 || !HistoricalContextBuilder.positive(plan.getTarget1())
                 || plan.getStopLoss().compareTo(plan.getEntryPrice()) >= 0
                 || plan.getTarget1().compareTo(plan.getEntryPrice()) <= 0)
