@@ -94,6 +94,7 @@ public class DailyPriceService {
 
         int success = 0;
         int failed = 0;
+        var deferred = new java.util.ArrayList<Stock>();
         for (int i = 0; i < stocks.size(); i++) {
             Stock stock = stocks.get(i);
             log.info("[{}/{}] Syncing {}", i + 1, stocks.size(), stock.getSymbol());
@@ -114,6 +115,7 @@ public class DailyPriceService {
                             + " at " + stage + " (" + category + dateContext
                             + "); successful earlier symbols are append-only and safe to resume.");
                 }
+                if (!fullSync && intermittentDenial(ex)) deferred.add(stock);
                 log.error("[{}/{}] Failed to sync {} (stage={}, category={}, exception={})",
                         i + 1, stocks.size(), stock.getSymbol(), stage, category, ex.getClass().getSimpleName());
             }
@@ -133,6 +135,33 @@ public class DailyPriceService {
             }
         }
 
+        // A partial denial can clear after the initial sweep. Never replay a broad refusal.
+        if (!deferred.isEmpty() && deferred.size() <= 60 && success > 0) {
+            for (long cooldown : new long[]{15000, 45000}) {
+                if (deferred.isEmpty()) break;
+                pauseRetry(cooldown);
+                var pending = List.copyOf(deferred);
+                deferred.clear();
+                int recovered = 0;
+                for (int i = 0; i < pending.size(); i++) {
+                    if (i > 0) pauseRetry(1500);
+                    var stock = pending.get(i);
+                    try {
+                        syncStock(stock, false, target);
+                        recovered++;
+                        success++;
+                        failed--;
+                    } catch (Exception ex) {
+                        if (intermittentDenial(ex)) deferred.add(stock);
+                        log.warn("Candle retry failed for {} category={}", stock.getSymbol(), safeCategory(ex));
+                    }
+                }
+                log.info("Candle recovery through {} attempted={} recovered={} remaining failures={}",
+                        target, pending.size(), recovered, failed);
+                if (recovered == 0) break;
+            }
+        }
+
         long elapsedMillis = System.currentTimeMillis() - startTime;
         long minutes = elapsedMillis / 60000;
         long seconds = (elapsedMillis % 60000) / 1000;
@@ -142,6 +171,22 @@ public class DailyPriceService {
         log.info("Failed  : {}", failed);
         log.info("Time Taken : {} min {} sec", minutes, seconds);
         log.info("====================================");
+    }
+
+    private static boolean intermittentDenial(Exception ex) {
+        return ex instanceof RefreshFailure failure && "FETCH_HISTORICAL_CANDLES".equals(failure.stage)
+                && "HTTP_STATUS_403".equals(failure.category)
+                && failure.getCause() instanceof RestClientResponseException response
+                && (response.getResponseHeaders() == null || !response.getResponseHeaders().containsKey("Retry-After"));
+    }
+
+    void pauseRetry(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Candle recovery interrupted", interrupted);
+        }
     }
 
     private void syncStock(Stock stock, boolean fullSync, LocalDate toDate) {

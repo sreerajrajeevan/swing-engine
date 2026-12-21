@@ -194,4 +194,36 @@ class DailyPriceServiceTest {
         verify(stocks, never()).findAll();
     }
 
+
+    private void partialDenial(boolean persistent) {
+        service = spy(service);
+        doNothing().when(service).pauseRetry(anyLong());
+        var current = Stock.builder().symbol("CURRENT").symbolToken("456").build();
+        when(stocks.findAllByActiveTrue()).thenReturn(List.of(current, stock));
+        when(prices.findTopByStockOrderByTradingDateDesc(current)).thenReturn(Optional.of(
+                DailyPrice.builder().tradingDate(yesterday).build()));
+        var denied = new org.springframework.web.client.HttpClientErrorException(
+                org.springframework.http.HttpStatus.FORBIDDEN);
+        var stub = when(client.downloadHistoricalCandles("123", yesterday, yesterday)).thenThrow(denied);
+        if (!persistent) {
+            var ok = new AngelHistoricalCandleResponse();
+            ok.setStatus(true);
+            ok.setData(List.of(candle(yesterday)));
+            stub.thenReturn(ok);
+        }
+        service.loadDailyPrices(false);
+        verify(service).pauseRetry(15000);
+        verify(client,times(2)).downloadHistoricalCandles("123", yesterday, yesterday);
+        verifyNoMoreInteractions(client);
+    }
+
+    @Test void delayedRetryAppendsOnceWithFrozenDates() {
+        partialDenial(false);
+        verify(prices).saveAll(any());
+    }
+
+    @Test void persistentDenialStopsWithoutWriting() {
+        partialDenial(true);
+        verify(prices,never()).saveAll(any());
+    }
 }
