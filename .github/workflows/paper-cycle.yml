@@ -39,7 +39,7 @@ jobs:
       - name: Check out verified paper runtime
         uses: actions/checkout@v4
         with:
-          ref: 693a03b79033b5a62607f78385b83367953e98b9
+          ref: a188482c6f54ecbda454b141dcf8b2778b087df4
           path: swing-src
           persist-credentials: false
 
