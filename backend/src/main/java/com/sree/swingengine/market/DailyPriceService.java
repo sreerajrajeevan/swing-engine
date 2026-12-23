@@ -73,6 +73,7 @@ public class DailyPriceService {
     }
 
     public void loadDailyPrices(boolean fullSync) {
+        long startedNanos = nanoTime();
         long startTime = System.currentTimeMillis();
         List<Stock> stocks = stockRepository.findAllByActiveTrue();
         if (stocks.isEmpty()) {
@@ -122,7 +123,7 @@ public class DailyPriceService {
 
             if (i < stocks.size() - 1) {
                 try {
-                    Thread.sleep(1000);
+                    pauseInitialSweep();
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
                     if (failOnRefreshErrors) {
@@ -135,30 +136,38 @@ public class DailyPriceService {
             }
         }
 
-        // A partial denial can clear after the initial sweep. Never replay a broad refusal.
-        if (!deferred.isEmpty() && deferred.size() <= 60 && success > 0) {
+        // Bound retries by elapsed time and actual failures, not the size of the backlog.
+        if (!deferred.isEmpty() && success > 0) {
             for (long cooldown : new long[]{15000, 45000}) {
-                if (deferred.isEmpty()) break;
+                if (deferred.isEmpty() || !retryTimeLeft(startedNanos, cooldown)) break;
                 pauseRetry(cooldown);
                 var pending = List.copyOf(deferred);
                 deferred.clear();
-                int recovered = 0;
+                int recovered = 0, consecutiveFailures = 0, attempted = 0;
                 for (int i = 0; i < pending.size(); i++) {
+                    if (consecutiveFailures >= 5 || !retryTimeLeft(startedNanos, i == 0 ? 0 : 1500)) {
+                        log.warn("Candle recovery stopped after {} requests, consecutive failures={}", attempted, consecutiveFailures);
+                        break;
+                    }
                     if (i > 0) pauseRetry(1500);
+                    if (!retryTimeLeft(startedNanos, 0)) break;
+                    attempted++;
                     var stock = pending.get(i);
                     try {
                         syncStock(stock, false, target);
+                        consecutiveFailures = 0;
                         recovered++;
                         success++;
                         failed--;
                     } catch (Exception ex) {
+                        consecutiveFailures++;
                         if (intermittentDenial(ex)) deferred.add(stock);
                         log.warn("Candle retry failed for {} category={}", stock.getSymbol(), safeCategory(ex));
                     }
                 }
                 log.info("Candle recovery through {} attempted={} recovered={} remaining failures={}",
-                        target, pending.size(), recovered, failed);
-                if (recovered == 0) break;
+                        target, attempted, recovered, failed);
+                if (recovered == 0 || consecutiveFailures >= 5 || attempted != pending.size()) break;
             }
         }
 
@@ -171,6 +180,15 @@ public class DailyPriceService {
         log.info("Failed  : {}", failed);
         log.info("Time Taken : {} min {} sec", minutes, seconds);
         log.info("====================================");
+    }
+
+    void pauseInitialSweep() throws InterruptedException { Thread.sleep(1000); }
+    long nanoTime() { return System.nanoTime(); }
+
+    // Reserve eight minutes of the workflow's 30-minute refresh timeout for indicators and validation.
+    private boolean retryTimeLeft(long start, long delayMillis) {
+        return !Thread.currentThread().isInterrupted()
+                && nanoTime() - start < java.time.Duration.ofMinutes(22).minusMillis(delayMillis).toNanos();
     }
 
     private static boolean intermittentDenial(Exception ex) {

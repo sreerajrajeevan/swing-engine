@@ -226,4 +226,50 @@ class DailyPriceServiceTest {
         partialDenial(true);
         verify(prices,never()).saveAll(any());
     }
+
+    private void largeSweep(int deniedCount, boolean outage, boolean expired) throws Exception {
+        service = spy(service);
+        doNothing().when(service).pauseInitialSweep();
+        doNothing().when(service).pauseRetry(anyLong());
+        if (expired) doReturn(0L, Duration.ofMinutes(22).toNanos()).when(service).nanoTime();
+        var universe = new ArrayList<Stock>();
+        var ok = new AngelHistoricalCandleResponse();
+        ok.setStatus(true);
+        ok.setData(List.of(candle(yesterday)));
+        var seen = new HashSet<String>();
+        when(client.downloadHistoricalCandles(anyString(),eq(yesterday),eq(yesterday))).thenAnswer(call -> {
+            String token = call.getArgument(0);
+            if (!token.equals("good") && (outage || seen.add(token)))
+                throw new org.springframework.web.client.HttpClientErrorException(org.springframework.http.HttpStatus.FORBIDDEN);
+            return ok;
+        });
+        for (int i=0; i<=deniedCount; i++) {
+            var item = Stock.builder().symbol("S"+i).symbolToken(i==0?"good":"T"+i).build();
+            universe.add(item);
+            when(prices.findTopByStockOrderByTradingDateDesc(item)).thenReturn(Optional.of(
+                    DailyPrice.builder().tradingDate(yesterday.minusDays(1)).build()));
+        }
+        when(stocks.findAllByActiveTrue()).thenReturn(universe);
+        service.loadDailyPrices(false);
+        verify(client).downloadHistoricalCandles("good",yesterday,yesterday);
+    }
+
+    @Test void recoversAllSeventyWithoutRepeatingSuccess() throws Exception {
+        largeSweep(70,false,false);
+        verify(prices,times(71)).saveAll(any());
+        verify(service,times(69)).pauseRetry(1500);
+        verify(client,times(141)).downloadHistoricalCandles(any(),eq(yesterday),eq(yesterday));
+    }
+
+    @Test void sustainedDenialsStopAfterFiveRetryFailures() throws Exception {
+        largeSweep(70,true,false);
+        verify(client,times(76)).downloadHistoricalCandles(any(),any(),any());
+        verify(prices).saveAll(any());
+    }
+
+    @Test void exhaustedRefreshBudgetSkipsRetries() throws Exception {
+        largeSweep(70,false,true);
+        verify(client,times(71)).downloadHistoricalCandles(any(),any(),any());
+        verify(service,never()).pauseRetry(anyLong());
+    }
 }
