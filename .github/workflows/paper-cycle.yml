@@ -30,7 +30,7 @@ concurrency:
 jobs:
   paper-cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
         with:
@@ -140,7 +140,9 @@ jobs:
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
         run: |
           set -euo pipefail
-          timeout --foreground --signal=TERM --kill-after=10s 1800s \
+          # Allow price recovery plus indicators and JVM shutdown to finish.
+          # The strict pre-open checks below still reject late paper execution.
+          timeout --foreground --signal=TERM --kill-after=10s 2700s \
             ./gradlew bootRun --args='--application.mode=DATA_REFRESH --paper.trading.schedule-enabled=false'
 
       - name: Check runtime readiness before journal access
